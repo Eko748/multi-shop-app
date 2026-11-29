@@ -223,83 +223,86 @@ class PlanOrderController extends Controller
     }
 
     public function getplanorder(Request $request)
-{
-    try {
-        $orderDirection = strtolower($request->input('order', 'desc'));
-        if (! in_array($orderDirection, ['asc', 'desc'])) {
-            $orderDirection = 'desc';
-        }
+    {
+        try {
+            $orderDirection = strtolower($request->input('order', 'desc'));
+            if (! in_array($orderDirection, ['asc', 'desc'])) {
+                $orderDirection = 'desc';
+            }
 
-        $limit = $request->has('limit') && $request->limit <= 50 ? (int) $request->limit : 10;
-        $page = (int) $request->input('page', 1);
+            $limit = $request->has('limit') && (int) $request->limit <= 50 ? (int) $request->limit : 10;
+            $limit = max(1, $limit);
+            $page = max(1, (int) $request->input('page', 1));
 
-        $startDate = $request->input('startDate');
-        $endDate = $request->input('endDate');
-        $hasDate = ! empty($startDate) && ! empty($endDate);
+            $startDate = $request->input('startDate');
+            $endDate = $request->input('endDate');
+            $hasDate = ! empty($startDate) && ! empty($endDate);
 
-        // Ambikan toko_id (bisa berbentuk array atau single value dari HTTP GET)
-        $selectedTokoIds = $request->input('toko_id');
-        if (is_string($selectedTokoIds)) {
-            $selectedTokoIds = explode(',', $selectedTokoIds);
-        }
+            // Ambil toko_id (bisa berbentuk array, comma-separated string, atau single value dari HTTP GET)
+            $selectedTokoIds = $request->input('toko_id');
+            if (is_string($selectedTokoIds)) {
+                $selectedTokoIds = explode(',', $selectedTokoIds);
+            }
 
-        $selectedTokoIds = array_filter((array) $selectedTokoIds);
+            $selectedTokoIds = array_values(array_filter((array) $selectedTokoIds, function ($val) {
+                return $val !== null && $val !== '';
+            }));
 
-        // Jika tidak ada filter toko yang dipilih, default ke seluruh Toko
-        if (empty($selectedTokoIds)) {
-            $selectedTokoIds = Toko::pluck('id')->toArray();
-        }
+            // Jika tidak ada filter toko yang dipilih, default ke seluruh Toko
+            if (empty($selectedTokoIds)) {
+                $selectedTokoIds = Toko::pluck('id')->toArray();
+            }
 
-        $tokoList = Toko::whereIn('id', $selectedTokoIds)
-            ->select('id', 'singkatan', 'nama')
-            ->get();
+            $tokoList = Toko::whereIn('id', $selectedTokoIds)
+                ->select('id', 'singkatan', 'nama')
+                ->get();
 
-        // =========================================================
-        // QUERY AGGREGATION & LOGIC SELANJUTNYA SAMA...
-        // =========================================================
+            // =========================================================
+            // 1 & 2. QUERY AGGREGATION PER BARANG & TOKO
+            // =========================================================
+            $stockGrouped = StockBarangBatch::selectRaw('stock_barang.barang_id, stock_barang_batch.toko_id, SUM(qty_sisa) as total_stock')
+                ->join('stock_barang', 'stock_barang.id', '=', 'stock_barang_batch.stock_barang_id')
+                ->whereIn('stock_barang_batch.toko_id', $selectedTokoIds)
+                ->groupBy('stock_barang.barang_id', 'stock_barang_batch.toko_id')
+                ->get()
+                ->groupBy('barang_id');
 
-        $stockGrouped = StockBarangBatch::selectRaw('stock_barang.barang_id, stock_barang_batch.toko_id, SUM(qty_sisa) as total_stock')
-            ->join('stock_barang', 'stock_barang.id', '=', 'stock_barang_batch.stock_barang_id')
-            ->whereIn('stock_barang_batch.toko_id', $selectedTokoIds)
-            ->groupBy('stock_barang.barang_id', 'stock_barang_batch.toko_id')
-            ->get()
-            ->groupBy('barang_id');
+            $otwGrouped = PengirimanBarangDetail::selectRaw('pengiriman_barang_detail.barang_id, pengiriman_barang.toko_tujuan_id as toko_id, SUM(qty_send) as total_otw')
+                ->join('pengiriman_barang', 'pengiriman_barang.id', '=', 'pengiriman_barang_detail.pengiriman_barang_id')
+                ->where('pengiriman_barang.status', '!=', 'success')
+                ->whereIn('pengiriman_barang.toko_tujuan_id', $selectedTokoIds)
+                ->groupBy('pengiriman_barang_detail.barang_id', 'pengiriman_barang.toko_tujuan_id')
+                ->get()
+                ->groupBy('barang_id');
 
-        $otwGrouped = PengirimanBarangDetail::selectRaw('pengiriman_barang_detail.barang_id, pengiriman_barang.toko_tujuan_id as toko_id, SUM(qty_send) as total_otw')
-            ->join('pengiriman_barang', 'pengiriman_barang.id', '=', 'pengiriman_barang_detail.pengiriman_barang_id')
-            ->where('pengiriman_barang.status', '!=', 'success')
-            ->whereIn('pengiriman_barang.toko_tujuan_id', $selectedTokoIds)
-            ->groupBy('pengiriman_barang_detail.barang_id', 'pengiriman_barang.toko_tujuan_id')
-            ->get()
-            ->groupBy('barang_id');
+            $lastOrders = TransaksiKasirDetail::selectRaw('stock_barang.barang_id, transaksi_kasir.toko_id, MAX(transaksi_kasir.tanggal) as last_date')
+                ->join('transaksi_kasir', 'transaksi_kasir.id', '=', 'transaksi_kasir_detail.transaksi_kasir_id')
+                ->join('stock_barang_batch', 'stock_barang_batch.id', '=', 'transaksi_kasir_detail.stock_barang_batch_id')
+                ->join('stock_barang', 'stock_barang.id', '=', 'stock_barang_batch.stock_barang_id')
+                ->whereIn('transaksi_kasir.toko_id', $selectedTokoIds)
+                ->groupBy('stock_barang.barang_id', 'transaksi_kasir.toko_id')
+                ->get()
+                ->groupBy('barang_id');
 
-        $lastOrders = TransaksiKasirDetail::selectRaw('stock_barang.barang_id, transaksi_kasir.toko_id, MAX(transaksi_kasir.tanggal) as last_date')
-            ->join('transaksi_kasir', 'transaksi_kasir.id', '=', 'transaksi_kasir_detail.transaksi_kasir_id')
-            ->join('stock_barang_batch', 'stock_barang_batch.id', '=', 'transaksi_kasir_detail.stock_barang_batch_id')
-            ->join('stock_barang', 'stock_barang.id', '=', 'stock_barang_batch.stock_barang_id')
-            ->whereIn('transaksi_kasir.toko_id', $selectedTokoIds)
-            ->groupBy('stock_barang.barang_id', 'transaksi_kasir.toko_id')
-            ->get()
-            ->groupBy('barang_id');
+            $terjualQuery = TransaksiKasirDetail::selectRaw('stock_barang.barang_id, transaksi_kasir.toko_id, SUM(transaksi_kasir_detail.qty - COALESCE(retur_member_detail.qty_request, 0)) as net_terjual')
+                ->join('transaksi_kasir', 'transaksi_kasir.id', '=', 'transaksi_kasir_detail.transaksi_kasir_id')
+                ->join('stock_barang_batch', 'stock_barang_batch.id', '=', 'transaksi_kasir_detail.stock_barang_batch_id')
+                ->join('stock_barang', 'stock_barang.id', '=', 'stock_barang_batch.stock_barang_id')
+                ->leftJoin('retur_member_detail', function ($join) {
+                    $join->on('transaksi_kasir_detail.id', '=', 'retur_member_detail.transaksi_kasir_detail_id');
+                })
+                ->whereIn('transaksi_kasir.toko_id', $selectedTokoIds);
 
-        $terjualQuery = TransaksiKasirDetail::selectRaw('stock_barang.barang_id, transaksi_kasir.toko_id, SUM(transaksi_kasir_detail.qty - COALESCE(retur_member_detail.qty_request,0)) as net_terjual')
-            ->join('transaksi_kasir', 'transaksi_kasir.id', '=', 'transaksi_kasir_detail.transaksi_kasir_id')
-            ->join('stock_barang_batch', 'stock_barang_batch.id', '=', 'transaksi_kasir_detail.stock_barang_batch_id')
-            ->join('stock_barang', 'stock_barang.id', '=', 'stock_barang_batch.stock_barang_id')
-            ->leftJoin('retur_member_detail', function ($join) {
-                $join->on('transaksi_kasir_detail.id', '=', 'retur_member_detail.transaksi_kasir_detail_id');
-            })
-            ->whereIn('transaksi_kasir.toko_id', $selectedTokoIds);
+            if ($hasDate) {
+                $terjualQuery->whereBetween('transaksi_kasir_detail.created_at', [$startDate, $endDate]);
+            } else {
+                $terjualQuery->whereDate('transaksi_kasir_detail.created_at', \Carbon\Carbon::today());
+            }
 
-        if ($hasDate) {
-            $terjualQuery->whereBetween('transaksi_kasir_detail.created_at', [$startDate, $endDate]);
-        } else {
-            $terjualQuery->whereDate('transaksi_kasir_detail.created_at', \Carbon\Carbon::today());
-        }
-
-        $terjualGrouped = $terjualQuery->groupBy('stock_barang.barang_id', 'transaksi_kasir.toko_id')
-            ->get()
-            ->groupBy('barang_id');
+            $terjualGrouped = $terjualQuery
+                ->groupBy('stock_barang.barang_id', 'transaksi_kasir.toko_id')
+                ->get()
+                ->groupBy('barang_id');
 
             // =========================================================
             // 3. FETCH BARANG DENGAN FILTER SEARCH
@@ -314,11 +317,18 @@ class PlanOrderController extends Controller
             $allBarang = $queryBarang->get();
 
             // =========================================================
-            // 4. MAP & HITUNG DATA
+            // 4. MAP & HITUNG DATA (AMAN UNTUK SINGKATAN ANGKA SEPERTI "47")
             // =========================================================
             $nowStartOfDay = now()->startOfDay();
 
-            $calculatedCollection = $allBarang->map(function ($item) use ($tokoList, $stockGrouped, $otwGrouped, $lastOrders, $terjualGrouped, $nowStartOfDay) {
+            $calculatedCollection = $allBarang->map(function ($item) use (
+                $tokoList,
+                $stockGrouped,
+                $otwGrouped,
+                $lastOrders,
+                $terjualGrouped,
+                $nowStartOfDay
+            ) {
                 $bStock = $stockGrouped->get($item->id, collect())->keyBy('toko_id');
                 $bOtw = $otwGrouped->get($item->id, collect())->keyBy('toko_id');
                 $bLo = $lastOrders->get($item->id, collect())->keyBy('toko_id');
@@ -329,7 +339,11 @@ class PlanOrderController extends Controller
                 $allTerjual = 0;
                 $allLoList = [];
 
-                $stokPerToko = $tokoList->mapWithKeys(function ($tk) use ($bStock, $bOtw, $bLo, $bTerjual, &$grandTotalStock, &$allOtw, &$allTerjual, &$allLoList, $nowStartOfDay) {
+                // Gunakan array asosiatif murni dengan key string agar singkatan numerik ("47")
+                // tidak bermasalah saat di-merge atau diakses pada Collection
+                $stokPerToko = [];
+
+                foreach ($tokoList as $tk) {
                     $stock = (int) ($bStock->get($tk->id)->total_stock ?? 0);
                     $otw = (int) ($bOtw->get($tk->id)->total_otw ?? 0);
                     $loRaw = $bLo->get($tk->id)->last_date ?? null;
@@ -340,27 +354,29 @@ class PlanOrderController extends Controller
                     $allTerjual += $terjual;
 
                     // Hitung selisih hari Last Order
-                    $lo = $loRaw ? (int) abs($nowStartOfDay->diffInDays(\Carbon\Carbon::parse($loRaw)->startOfDay())) : null;
+                    $lo = $loRaw
+                        ? (int) abs($nowStartOfDay->diffInDays(\Carbon\Carbon::parse($loRaw)->startOfDay()))
+                        : null;
+
                     if ($lo !== null) {
                         $allLoList[] = $lo;
                     }
 
-                    return [
-                        $tk->singkatan => [
-                            'toko_id' => $tk->id,
-                            'stock' => $stock,
-                            'otw' => $otw,
-                            'lo' => $lo,
-                            'terjual' => $terjual,
-                        ],
+                    $keySingkatan = (string) $tk->singkatan;
+                    $stokPerToko[$keySingkatan] = [
+                        'toko_id' => $tk->id,
+                        'stock' => $stock,
+                        'otw' => $otw,
+                        'lo' => $lo,
+                        'terjual' => $terjual,
                     ];
-                });
+                }
 
                 // Ambil selisih hari terkecil (paling baru ada transaksi di antara semua toko)
                 $allLo = ! empty($allLoList) ? min($allLoList) : null;
 
-                // Gabungkan ALL di paling depan
-                $stokPerTokoCombined = collect([
+                // Gabungkan 'ALL' di paling depan menggunakan array_merge
+                $stokPerTokoCombined = array_merge([
                     'ALL' => [
                         'toko_id' => null,
                         'stock' => $grandTotalStock,
@@ -368,7 +384,7 @@ class PlanOrderController extends Controller
                         'lo' => $allLo,
                         'terjual' => $allTerjual,
                     ],
-                ])->merge($stokPerToko);
+                ], $stokPerToko);
 
                 return [
                     'id' => $item->id,
@@ -381,15 +397,14 @@ class PlanOrderController extends Controller
             // =========================================================
             // 5. STABLE SORTING LOGIC
             // =========================================================
-            $sortBy = $request->input('sort_by');   // 'stock', 'otw', 'lo', 'terjual'
-            $sortToko = $request->input('sort_toko'); // 'ALL', 'PST', 'CRB', dll.
-
+            $sortBy = $request->input('sort_by'); // 'stock', 'otw', 'lo', 'terjual'
+            $sortToko = $request->filled('sort_toko') ? (string) $request->input('sort_toko') : null;
             $isDesc = ($orderDirection === 'desc');
 
             $sortedCollection = $calculatedCollection->sort(function ($a, $b) use ($sortBy, $sortToko, $isDesc) {
                 if ($sortBy && $sortToko) {
-                    $valA = $a['stok_per_toko'][$sortToko][$sortBy] ?? null;
-                    $valB = $b['stok_per_toko'][$sortToko][$sortBy] ?? null;
+                    $valA = data_get($a, "stok_per_toko.{$sortToko}.{$sortBy}");
+                    $valB = data_get($b, "stok_per_toko.{$sortToko}.{$sortBy}");
 
                     if ($valA === null && $valB === null) {
                         $cmp = 0;
@@ -431,11 +446,10 @@ class PlanOrderController extends Controller
                 'data' => $pagedData,
                 'data_toko' => $tokoList,
             ]);
-
         } catch (\Throwable $th) {
             return response()->json([
                 'error' => true,
-                'message' => 'Server Error: '.$th->getMessage(),
+                'message' => 'Server Error: ' . $th->getMessage(),
                 'status_code' => 500,
             ], 500);
         }

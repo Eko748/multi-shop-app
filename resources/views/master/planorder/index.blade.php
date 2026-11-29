@@ -329,18 +329,26 @@
             ).then(response => response).catch(error => error.response || {});
 
             if (getDataRest && getDataRest.status == 200 && Array.isArray(getDataRest.data.data)) {
-                let allKeys = new Set();
+                const tokoKeysFromApi = Array.isArray(getDataRest.data.data_toko) ?
+                    getDataRest.data.data_toko.map(toko => String(toko.singkatan)).filter(k => k && k !== 'ALL') : [];
+
+                let extraKeys = new Set();
                 getDataRest.data.data.forEach(item => {
                     if (item.stok_per_toko) {
-                        Object.keys(item.stok_per_toko).forEach(key => allKeys.add(key));
+                        Object.keys(item.stok_per_toko).forEach(key => {
+                            const strKey = String(key);
+                            if (strKey !== 'ALL' && !tokoKeysFromApi.includes(strKey)) {
+                                extraKeys.add(strKey);
+                            }
+                        });
                     }
                 });
 
-                const dynamicKeys = Array.from(allKeys);
+                const dynamicKeys = ['ALL', ...tokoKeysFromApi, ...Array.from(extraKeys)];
                 const tokoMap = {};
                 if (getDataRest.data.data_toko) {
                     getDataRest.data.data_toko.forEach(toko => {
-                        tokoMap[toko.singkatan] = toko.nama_toko;
+                        tokoMap[String(toko.singkatan)] = toko.nama_toko || toko.nama || String(toko.singkatan);
                     });
                 }
 
@@ -545,16 +553,20 @@
                 if (headerColumn === '2') {
                     header.attr('colspan', '1');
 
-                    $(targetColumnClassStock).css('opacity', '1').css('visibility', 'visible').css('transform', 'translateX(0)').show();
-                    $(targetColumnClassOtw).css('opacity', '0').css('visibility', 'hidden').css('transform', 'translateX(100%)').hide();
+                    $(targetColumnClassStock).css('opacity', '1').css('visibility', 'visible').css('transform',
+                        'translateX(0)').show();
+                    $(targetColumnClassOtw).css('opacity', '0').css('visibility', 'hidden').css('transform',
+                        'translateX(100%)').hide();
 
                     $(this).find('i').removeClass('fa-caret-left').addClass('fa-caret-right');
                     $(this).addClass('bg-secondary text-white');
                 } else {
                     header.attr('colspan', '2');
 
-                    $(targetColumnClassStock).css('opacity', '1').css('visibility', 'visible').css('transform', 'translateX(0)').show();
-                    $(targetColumnClassOtw).css('opacity', '1').css('visibility', 'visible').css('transform', 'translateX(0)').show();
+                    $(targetColumnClassStock).css('opacity', '1').css('visibility', 'visible').css('transform',
+                        'translateX(0)').show();
+                    $(targetColumnClassOtw).css('opacity', '1').css('visibility', 'visible').css('transform',
+                        'translateX(0)').show();
 
                     $(this).find('i').removeClass('fa-caret-right').addClass('fa-caret-left');
                     $(this).removeClass('bg-secondary text-white');

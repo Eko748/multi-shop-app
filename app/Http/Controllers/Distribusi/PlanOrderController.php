@@ -317,7 +317,7 @@ class PlanOrderController extends Controller
             $allBarang = $queryBarang->get();
 
             // =========================================================
-            // 4. MAP & HITUNG DATA (AMAN UNTUK SINGKATAN ANGKA SEPERTI "47")
+            // 4. MAP & HITUNG DATA
             // =========================================================
             $nowStartOfDay = now()->startOfDay();
 
@@ -339,9 +339,8 @@ class PlanOrderController extends Controller
                 $allTerjual = 0;
                 $allLoList = [];
 
-                // Gunakan array asosiatif murni dengan key string agar singkatan numerik ("47")
-                // tidak bermasalah saat di-merge atau diakses pada Collection
-                $stokPerToko = [];
+                // Siapkan objek/stdClass agar key numerik seperti "47" tidak pernah di-reindex oleh PHP array
+                $stokPerTokoObj = new \stdClass;
 
                 foreach ($tokoList as $tk) {
                     $stock = (int) ($bStock->get($tk->id)->total_stock ?? 0);
@@ -353,7 +352,6 @@ class PlanOrderController extends Controller
                     $allOtw += $otw;
                     $allTerjual += $terjual;
 
-                    // Hitung selisih hari Last Order
                     $lo = $loRaw
                         ? (int) abs($nowStartOfDay->diffInDays(\Carbon\Carbon::parse($loRaw)->startOfDay()))
                         : null;
@@ -363,7 +361,7 @@ class PlanOrderController extends Controller
                     }
 
                     $keySingkatan = (string) $tk->singkatan;
-                    $stokPerToko[$keySingkatan] = [
+                    $stokPerTokoObj->{$keySingkatan} = [
                         'toko_id' => $tk->id,
                         'stock' => $stock,
                         'otw' => $otw,
@@ -372,19 +370,21 @@ class PlanOrderController extends Controller
                     ];
                 }
 
-                // Ambil selisih hari terkecil (paling baru ada transaksi di antara semua toko)
                 $allLo = ! empty($allLoList) ? min($allLoList) : null;
 
-                // Gabungkan 'ALL' di paling depan menggunakan array_merge
-                $stokPerTokoCombined = array_merge([
-                    'ALL' => [
-                        'toko_id' => null,
-                        'stock' => $grandTotalStock,
-                        'otw' => $allOtw,
-                        'lo' => $allLo,
-                        'terjual' => $allTerjual,
-                    ],
-                ], $stokPerToko);
+                // Gabungkan 'ALL' di depan dengan objek baru agar urutan & key "47" tetap utuh
+                $stokPerTokoCombined = new \stdClass;
+                $stokPerTokoCombined->ALL = [
+                    'toko_id' => null,
+                    'stock' => $grandTotalStock,
+                    'otw' => $allOtw,
+                    'lo' => $allLo,
+                    'terjual' => $allTerjual,
+                ];
+
+                foreach ((array) $stokPerTokoObj as $k => $v) {
+                    $stokPerTokoCombined->{(string) $k} = $v;
+                }
 
                 return [
                     'id' => $item->id,
@@ -397,14 +397,14 @@ class PlanOrderController extends Controller
             // =========================================================
             // 5. STABLE SORTING LOGIC
             // =========================================================
-            $sortBy = $request->input('sort_by'); // 'stock', 'otw', 'lo', 'terjual'
+            $sortBy = $request->input('sort_by');
             $sortToko = $request->filled('sort_toko') ? (string) $request->input('sort_toko') : null;
             $isDesc = ($orderDirection === 'desc');
 
             $sortedCollection = $calculatedCollection->sort(function ($a, $b) use ($sortBy, $sortToko, $isDesc) {
                 if ($sortBy && $sortToko) {
-                    $valA = data_get($a, "stok_per_toko.{$sortToko}.{$sortBy}");
-                    $valB = data_get($b, "stok_per_toko.{$sortToko}.{$sortBy}");
+                    $valA = data_get($a['stok_per_toko'], "{$sortToko}.{$sortBy}");
+                    $valB = data_get($b['stok_per_toko'], "{$sortToko}.{$sortBy}");
 
                     if ($valA === null && $valB === null) {
                         $cmp = 0;
@@ -449,7 +449,7 @@ class PlanOrderController extends Controller
         } catch (\Throwable $th) {
             return response()->json([
                 'error' => true,
-                'message' => 'Server Error: ' . $th->getMessage(),
+                'message' => 'Server Error: '.$th->getMessage(),
                 'status_code' => 500,
             ], 500);
         }

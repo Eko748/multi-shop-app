@@ -441,5 +441,8 @@ Route::middleware('verify.apikey')->prefix('v1')->group(function () {
         // Master pendukung kasir
         Route::get('/member', [OpenAPIController::class, 'getMember']);
         Route::get('/batch-barang', [OpenAPIController::class, 'getBatchBarang']);
+        Route::get('/batch-barang/detail', [OpenAPIController::class, 'getDetailBatchBarang']);
+        Route::get('/batch-barang/qr', [OpenAPIController::class, 'getBatchByQR']);
+        Route::get('/harga-jual', [OpenAPIController::class, 'getHargaJual']);
     });
 });

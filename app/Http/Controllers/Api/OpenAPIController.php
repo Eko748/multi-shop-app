@@ -4,10 +4,11 @@ namespace App\Http\Controllers\Api;
 
 use App\Helpers\TextGenerate;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\DataMaster\ManajemenBarang\StockBarangBatchController;
 use App\Http\Controllers\Rekapitulasi\OpnameController;
 use App\Http\Controllers\TransaksiBarang\TransaksiKasirController;
 use App\Models\Member;
-use App\Services\StockBarangBatchService; // GANTI sesuai nama service asli
+// GANTI sesuai nama service asli
 use App\Models\PenjualanNonFisikDetail;
 use App\Models\ReturMemberDetail;
 use App\Models\ReturSupplierDetail;
@@ -97,23 +98,22 @@ class OpenAPIController extends Controller
 
     public function getBatchBarang(Request $request)
     {
-        try {
-            $filter = $this->makeFilter(
-                $request,
-                30,
-                [
-                    'toko_id' => $request->input('toko_id'),
-                ]
-            );
+        return app(StockBarangBatchController::class)->get($request);
+    }
 
-            $data = app(StockBarangBatchService::class)->getAll($filter);
+    public function getHargaJual(Request $request)
+    {
+        return app(StockBarangBatchController::class)->getHargaJual($request);
+    }
 
-            return $this->success($data['data'], 200, 'Berhasil', $data['pagination']);
-        } catch (\Exception $e) {
-            return $this->error(500, 'Gagal mengambil data batch barang', [
-                'exception' => $e->getMessage(),
-            ]);
-        }
+    public function getDetailBatchBarang(Request $request)
+    {
+        return app(StockBarangBatchController::class)->getDetailBatch($request);
+    }
+
+    public function getBatchByQR(Request $request)
+    {
+        return app(StockBarangBatchController::class)->getByQR($request);
     }
 
     public function getKasir(Request $request)

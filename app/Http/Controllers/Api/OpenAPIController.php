@@ -5,13 +5,14 @@ namespace App\Http\Controllers\Api;
 use App\Helpers\TextGenerate;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Rekapitulasi\OpnameController;
+use App\Http\Controllers\TransaksiBarang\TransaksiKasirController;
 use App\Models\Member;
 use App\Models\PenjualanNonFisikDetail;
 use App\Models\ReturMemberDetail;
 use App\Models\ReturSupplierDetail;
 use App\Models\Toko;
-use App\Models\User;
 use App\Models\TransaksiKasirDetail;
+use App\Models\User;
 use App\Services\NeracaKeuanganService;
 use App\Traits\ApiResponse;
 use Carbon\Carbon;
@@ -32,18 +33,49 @@ class OpenAPIController extends Controller
         $this->neracaKeuanganService = $neracaKeuanganService;
     }
 
+    // Pendelegasian ke TransaksiKasirController
+    public function getKasir(Request $request)
+    {
+        return app(TransaksiKasirController::class)->get($request);
+    }
+
+    public function postKasir(Request $request)
+    {
+        return app(TransaksiKasirController::class)->post($request);
+    }
+
+    public function detailKasir(Request $request)
+    {
+        return app(TransaksiKasirController::class)->detail($request);
+    }
+
+    public function printKasir(Request $request)
+    {
+        return app(TransaksiKasirController::class)->print($request);
+    }
+
+    public function deleteKasir(Request $request)
+    {
+        return app(TransaksiKasirController::class)->delete($request);
+    }
+
+    public function deleteDetailKasir(Request $request)
+    {
+        return app(TransaksiKasirController::class)->deleteDetail($request);
+    }
+
     public function login(Request $request)
     {
         $request->validate([
             'username' => 'required|string',
             'password' => 'required|string',
-            'toko_id'  => 'nullable|integer|exists:toko,id',
+            'toko_id' => 'nullable|integer|exists:toko,id',
         ]);
 
         try {
             $user = User::where('username', $request->username)->first();
 
-            if (!$user || !Hash::check($request->password, $user->password)) {
+            if (! $user || ! Hash::check($request->password, $user->password)) {
                 return $this->error(401, 'Username atau password salah.');
             }
 
@@ -66,7 +98,7 @@ class OpenAPIController extends Controller
                         $showTokoSelection = true;
                     }
                 }
-            } elseif (!is_null($user->toko_id)) {
+            } elseif (! is_null($user->toko_id)) {
                 $daftarToko = Toko::select('id', 'nama', 'singkatan', 'alamat', 'mitra', 'parent_id')
                     ->where('id', $user->toko_id)
                     ->get();
@@ -88,7 +120,7 @@ class OpenAPIController extends Controller
                         'role_id' => $user->role_id,
                         'nama_role' => $user->role ? $user->role->name : null,
                         'toko_id' => $user->toko_id,
-                    ]
+                    ],
                 ],
                 code: 200,
                 message: 'Login berhasil'
@@ -117,14 +149,14 @@ class OpenAPIController extends Controller
     {
         try {
             $month = $request->input('month', now()->month);
-            $year  = $request->input('year', now()->year);
+            $year = $request->input('year', now()->year);
 
             $tokos = Toko::select('id', 'parent_id', 'nama', 'singkatan', 'wilayah', 'alamat', 'mitra')->get();
 
             $data = $tokos->map(function ($toko) use ($month, $year) {
                 return [
-                    'toko'   => $toko,
-                    'neraca' => $this->neracaKeuanganService->generateNeraca($month, $year, $toko->id)
+                    'toko' => $toko,
+                    'neraca' => $this->neracaKeuanganService->generateNeraca($month, $year, $toko->id),
                 ];
             });
 
@@ -137,12 +169,12 @@ class OpenAPIController extends Controller
     public function getLaporanToko(Request $request)
     {
         $startDateInput = $request->input('start_date', now()->toDateString());
-        $endDateInput   = $request->input('end_date', now()->toDateString());
-        $period         = $request->input('period', 'daily');
-        $idToko         = $request->input('toko_id', 'all');
+        $endDateInput = $request->input('end_date', now()->toDateString());
+        $period = $request->input('period', 'daily');
+        $idToko = $request->input('toko_id', 'all');
 
         $startDate = Carbon::parse($startDateInput)->startOfDay();
-        $endDate   = Carbon::parse($endDateInput)->endOfDay();
+        $endDate = Carbon::parse($endDateInput)->endOfDay();
 
         try {
             $queryToko = Toko::select('id', 'singkatan', 'nama', 'parent_id');
@@ -202,14 +234,14 @@ class OpenAPIController extends Controller
 
             $storesList = [];
             $summary = [
-                'grand_total'       => 0,
-                'total_laba_kotor'  => 0,
-                'total_hpp'         => 0,
+                'grand_total' => 0,
+                'total_laba_kotor' => 0,
+                'total_hpp' => 0,
                 'total_omset_kasir' => 0,
-                'total_omset_pnf'   => 0,
+                'total_omset_pnf' => 0,
                 'total_biaya_retur' => 0,
-                'total_kasbon'      => 0,
-                'total_transaksi'   => 0,
+                'total_kasbon' => 0,
+                'total_transaksi' => 0,
             ];
 
             $datePeriod = CarbonPeriod::create($startDate->toDateString(), $endDate->toDateString());
@@ -220,26 +252,26 @@ class OpenAPIController extends Controller
 
                 $txKasirToko = $kasirData->get($tokoId, collect());
                 $omsetKasirToko = (float) $txKasirToko->sum('total_penjualan');
-                $hppKasirToko   = (float) $txKasirToko->sum('total_hpp');
-                $jumlahTxKasir  = (int) $txKasirToko->sum('total_tx');
+                $hppKasirToko = (float) $txKasirToko->sum('total_hpp');
+                $jumlahTxKasir = (int) $txKasirToko->sum('total_tx');
 
                 $txPnfToko = $pnfData->get($tokoId, collect());
                 $omsetPnfToko = (float) $txPnfToko->sum('total_penjualan');
-                $hppPnfToko   = (float) $txPnfToko->sum('total_hpp');
+                $hppPnfToko = (float) $txPnfToko->sum('total_hpp');
 
-                $refundMember       = $pengurangPerToko['refund'][$tokoId] ?? 0;
+                $refundMember = $pengurangPerToko['refund'][$tokoId] ?? 0;
                 $keuntunganSupplier = $pengurangPerToko['untung'][$tokoId] ?? 0;
-                $kerugianSupplier   = $pengurangPerToko['rugi'][$tokoId] ?? 0;
-                $biayaRetur         = max($refundMember - $keuntunganSupplier + $kerugianSupplier, 0);
-                $kasbon             = 0;
+                $kerugianSupplier = $pengurangPerToko['rugi'][$tokoId] ?? 0;
+                $biayaRetur = max($refundMember - $keuntunganSupplier + $kerugianSupplier, 0);
+                $kasbon = 0;
 
                 $labaReturMember = (float) ($labaReturMemberPerToko[$tokoId] ?? 0);
-                $returLabaTotal  = $labaReturMember - $keuntunganSupplier + $kerugianSupplier;
+                $returLabaTotal = $labaReturMember - $keuntunganSupplier + $kerugianSupplier;
 
-                $totalPenjualan   = $omsetKasirToko + $omsetPnfToko;
-                $totalHpp         = $hppKasirToko + $hppPnfToko;
+                $totalPenjualan = $omsetKasirToko + $omsetPnfToko;
+                $totalHpp = $hppKasirToko + $hppPnfToko;
                 $totalOmsetBersih = max($totalPenjualan - $biayaRetur - $kasbon, 0);
-                $labaKotor        = max($totalPenjualan - $totalHpp - $returLabaTotal, 0);
+                $labaKotor = max($totalPenjualan - $totalHpp - $returLabaTotal, 0);
 
                 $timeSeriesData = [];
 
@@ -278,39 +310,39 @@ class OpenAPIController extends Controller
 
                     $activeMonthIdx = $startDate->month - 1;
                     $monthlyTotals[$activeMonthIdx] = max($monthlyTotals[$activeMonthIdx] - ($biayaRetur + $kasbon), 0);
-                    $timeSeriesData = array_map(fn($v) => round($v, 2), $monthlyTotals);
+                    $timeSeriesData = array_map(fn ($v) => round($v, 2), $monthlyTotals);
                 } elseif ($period === 'yearly') {
                     $timeSeriesData = [$startDate->year => round($totalOmsetBersih, 2)];
                 }
 
                 $storesList[] = [
-                    'toko_id'          => $toko->id,
-                    'singkatan'        => $toko->singkatan,
-                    'nama_toko'        => $toko->nama,
-                    'is_parent'        => $isParent,
-                    'parent_id'        => $toko->parent_id,
+                    'toko_id' => $toko->id,
+                    'singkatan' => $toko->singkatan,
+                    'nama_toko' => $toko->nama,
+                    'is_parent' => $isParent,
+                    'parent_id' => $toko->parent_id,
                     'jumlah_transaksi' => $jumlahTxKasir,
-                    'ringkasan_omset'  => [
+                    'ringkasan_omset' => [
                         'total_omset_bersih' => round($totalOmsetBersih, 2),
-                        'laba_kotor'         => round($labaKotor, 2),
-                        'total_hpp'          => round($totalHpp, 2),
-                        'omset_kasir'        => round($omsetKasirToko, 2),
-                        'omset_pnf'          => round($omsetPnfToko, 2),
-                        'biaya_retur'        => round($biayaRetur, 2),
-                        'kasbon'             => round($kasbon, 2),
+                        'laba_kotor' => round($labaKotor, 2),
+                        'total_hpp' => round($totalHpp, 2),
+                        'omset_kasir' => round($omsetKasirToko, 2),
+                        'omset_pnf' => round($omsetPnfToko, 2),
+                        'biaya_retur' => round($biayaRetur, 2),
+                        'kasbon' => round($kasbon, 2),
                     ],
-                    $period            => $timeSeriesData,
-                    'total_omset'      => round($totalOmsetBersih, 2),
+                    $period => $timeSeriesData,
+                    'total_omset' => round($totalOmsetBersih, 2),
                 ];
 
-                $summary['grand_total']       += $totalOmsetBersih;
-                $summary['total_laba_kotor']  += $labaKotor;
-                $summary['total_hpp']         += $totalHpp;
+                $summary['grand_total'] += $totalOmsetBersih;
+                $summary['total_laba_kotor'] += $labaKotor;
+                $summary['total_hpp'] += $totalHpp;
                 $summary['total_omset_kasir'] += $omsetKasirToko;
-                $summary['total_omset_pnf']   += $omsetPnfToko;
+                $summary['total_omset_pnf'] += $omsetPnfToko;
                 $summary['total_biaya_retur'] += $biayaRetur;
-                $summary['total_kasbon']      += $kasbon;
-                $summary['total_transaksi']   += $jumlahTxKasir;
+                $summary['total_kasbon'] += $kasbon;
+                $summary['total_transaksi'] += $jumlahTxKasir;
             }
 
             foreach ($summary as $key => $val) {
@@ -319,12 +351,12 @@ class OpenAPIController extends Controller
 
             $responseData = [
                 'periode' => [
-                    'start_date'  => $startDate->toDateString(),
-                    'end_date'    => $endDate->toDateString(),
+                    'start_date' => $startDate->toDateString(),
+                    'end_date' => $endDate->toDateString(),
                     'period_type' => $period,
                 ],
                 'summary' => $summary,
-                'stores'  => $storesList,
+                'stores' => $storesList,
             ];
 
             return $this->success($responseData, 200, 'Data laporan toko berhasil diambil!');
@@ -356,7 +388,7 @@ class OpenAPIController extends Controller
             )
                 ->join('retur_member', 'retur_member_detail.retur_id', '=', 'retur_member.id')
                 ->whereBetween(DB::raw('DATE(retur_member.tanggal)'), [$startDate->toDateString(), $endDate->toDateString()])
-                ->when(! empty($tokoIds), fn($q) => $q->whereIn('retur_member.toko_id', $tokoIds))
+                ->when(! empty($tokoIds), fn ($q) => $q->whereIn('retur_member.toko_id', $tokoIds))
                 ->groupBy('retur_member_detail.barang_id');
 
             $topBarang = TransaksiKasirDetail::select(
@@ -369,16 +401,16 @@ class OpenAPIController extends Controller
                 ->join('stock_barang', 'stock_barang_batch.stock_barang_id', '=', 'stock_barang.id')
                 ->join('barang', 'stock_barang.barang_id', '=', 'barang.id')
                 ->join('transaksi_kasir', 'transaksi_kasir_detail.transaksi_kasir_id', '=', 'transaksi_kasir.id')
-                ->leftJoinSub($subqueryReturBarang, 'retur_sub', fn($join) => $join->on('stock_barang.barang_id', '=', 'retur_sub.barang_id'))
+                ->leftJoinSub($subqueryReturBarang, 'retur_sub', fn ($join) => $join->on('stock_barang.barang_id', '=', 'retur_sub.barang_id'))
                 ->where('transaksi_kasir.total_qty', '>', 0)
                 ->whereNull('transaksi_kasir.deleted_at')
                 ->whereBetween(DB::raw('DATE(transaksi_kasir.tanggal)'), [$startDate->toDateString(), $endDate->toDateString()])
-                ->when(! empty($tokoIds), fn($q) => $q->whereIn('transaksi_kasir.toko_id', $tokoIds))
+                ->when(! empty($tokoIds), fn ($q) => $q->whereIn('transaksi_kasir.toko_id', $tokoIds))
                 ->groupBy('stock_barang.barang_id', 'barang.nama', 'retur_sub.total_qty_refund', 'retur_sub.total_nominal_refund')
                 ->orderByDesc('net_terjual')
                 ->limit(10)
                 ->get()
-                ->map(fn($item) => [
+                ->map(fn ($item) => [
                     'nama_barang' => class_exists('TextGenerate') ? TextGenerate::smartTail($item->nama) : $item->nama,
                     'jumlah' => (int) $item->net_terjual,
                     'total_retur' => (int) $item->total_retur,
@@ -391,7 +423,7 @@ class OpenAPIController extends Controller
             )
                 ->join('retur_member', 'retur_member_detail.retur_id', '=', 'retur_member.id')
                 ->whereBetween(DB::raw('DATE(retur_member.tanggal)'), [$startDate->toDateString(), $endDate->toDateString()])
-                ->when(! empty($tokoIds), fn($sub) => $sub->whereIn('retur_member.toko_id', $tokoIds))
+                ->when(! empty($tokoIds), fn ($sub) => $sub->whereIn('retur_member.toko_id', $tokoIds))
                 ->groupBy('retur_member_detail.transaksi_kasir_detail_id');
 
             $topMember = Member::select(
@@ -410,12 +442,12 @@ class OpenAPIController extends Controller
                 ->where('transaksi_kasir.total_qty', '>', 0)
                 ->whereNull('transaksi_kasir.deleted_at')
                 ->whereBetween(DB::raw('DATE(transaksi_kasir.tanggal)'), [$startDate->toDateString(), $endDate->toDateString()])
-                ->when(! empty($tokoIds), fn($q) => $q->whereIn('transaksi_kasir.toko_id', $tokoIds))
+                ->when(! empty($tokoIds), fn ($q) => $q->whereIn('transaksi_kasir.toko_id', $tokoIds))
                 ->groupBy('transaksi_kasir.toko_id', 'toko.nama', 'member.id', 'nama_member')
                 ->orderByDesc('total_pembayaran_setelah_retur')
                 ->limit(10)
                 ->get()
-                ->map(fn($item) => [
+                ->map(fn ($item) => [
                     'nama_member' => $item->nama_member,
                     'toko_id' => $item->toko_id,
                     'nama_toko' => $item->nama_toko,

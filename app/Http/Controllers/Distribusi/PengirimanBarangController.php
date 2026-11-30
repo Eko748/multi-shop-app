@@ -685,20 +685,17 @@ class PengirimanBarangController extends Controller
     public function verify(Request $request, StockBulananService $stockBulananService)
     {
         $request->validate([
-            'details' => 'required|array',
-            'details.*.id' => 'required|integer',
+            'details' => 'required|array|min:1',
+            'details.*.id' => 'required|integer|distinct',
             'details.*.qty_verified' => 'required|integer|min:0',
             'details.*.qty_problem' => 'required|integer|min:0',
             'verified_by' => 'required|integer',
+            'tipe_kas' => 'nullable|in:kecil,besar',
         ]);
 
         DB::beginTransaction();
 
         try {
-            if (empty($request->details)) {
-                throw new \Exception('Data detail verifikasi kosong');
-            }
-
             $firstRow = $request->details[0];
             $findDetail = PengirimanBarangDetail::find($firstRow['id']);
 
@@ -711,14 +708,11 @@ class PengirimanBarangController extends Controller
                 ->first();
 
             if (! $pb) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Data induk pengiriman tidak ditemukan',
-                ], 404);
+                throw new \Exception('Data induk pengiriman tidak ditemukan');
             }
 
-            if ($pb->status === 'success') {
-                throw new \Exception('Pengiriman sudah diverifikasi sebelumnya');
+            if ($pb->status !== 'progress') {
+                throw new \Exception('Pengiriman tidak dalam status progress atau sudah diverifikasi');
             }
 
             $tokoGroupId = $pb->toko_group_id;
@@ -726,7 +720,6 @@ class PengirimanBarangController extends Controller
                 throw new \Exception('Data toko_group_id pada transaksi pengiriman ini kosong');
             }
 
-            // Load data toko asal & tujuan
             $tokoAsal = Toko::find($pb->toko_asal_id);
             $tokoTujuan = Toko::find($pb->toko_tujuan_id);
 
@@ -734,22 +727,44 @@ class PengirimanBarangController extends Controller
                 throw new \Exception('Data Master Toko Asal/Tujuan tidak ditemukan');
             }
 
+            // ✅ Semua detail pengiriman wajib diverifikasi (stok asal sudah terpotong di post())
+            $semuaDetailId = PengirimanBarangDetail::where('pengiriman_barang_id', $pb->id)
+                ->pluck('id')->all();
+            $dikirimId = collect($request->details)->pluck('id')->all();
+
+            if (! empty(array_diff($semuaDetailId, $dikirimId)) || ! empty(array_diff($dikirimId, $semuaDetailId))) {
+                throw new \Exception('Detail verifikasi tidak sesuai dengan detail pengiriman');
+            }
+
+            // ✅ tipe_kas ditentukan SEKALI, dan dipakai konsisten
+            $tipeKasTujuan = $request->tipe_kas ?? 'kecil';
+            $tipeKasAsal = 'kecil'; // sesuaikan jika aturan bisnis berbeda
+
             $hutangGrouped = [];
             $kasMampuGrouped = [];
+            $saldoTersisa = [];   // saldo kas tujuan per jenis barang, dikurangi berjalan
+            $namaJenis = [];
             $waktuVerifikasi = now();
 
-            foreach ($request->details as $row) {
-                $detail = PengirimanBarangDetail::where('id', $row['id'])
-                    ->where('pengiriman_barang_id', $pb->id)
-                    ->lockForUpdate()
-                    ->first();
+            $detailMap = PengirimanBarangDetail::with('barang')
+                ->where('pengiriman_barang_id', $pb->id)
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
 
+            foreach ($request->details as $row) {
+                $detail = $detailMap->get($row['id']);
                 if (! $detail) {
-                    continue;
+                    throw new \Exception("Detail ID {$row['id']} bukan bagian dari pengiriman ini");
                 }
 
-                $qtyVerified = $row['qty_verified'];
-                $qtyProblem = $row['qty_problem'];
+                $qtyVerified = (int) $row['qty_verified'];
+                $qtyProblem = (int) $row['qty_problem'];
+
+                // ✅ Validasi qty
+                if ($qtyVerified + $qtyProblem > $detail->qty_send) {
+                    throw new \Exception("Qty verifikasi + bermasalah melebihi qty kirim untuk detail ID {$detail->id}");
+                }
 
                 $detail->qty_verified = $qtyVerified;
                 $detail->save();
@@ -759,9 +774,6 @@ class PengirimanBarangController extends Controller
                     throw new \Exception("Jenis barang tidak ditemukan untuk detail ID {$detail->id}");
                 }
 
-                // =======================================================
-                // 1. JIKA ADA BARANG YANG DITERIMA / DIVERIFIKASI
-                // =======================================================
                 if ($qtyVerified > 0) {
                     $batchOrigin = StockBarangBatch::where('id', $detail->stock_barang_batch_id)
                         ->lockForUpdate()
@@ -771,33 +783,23 @@ class PengirimanBarangController extends Controller
                         throw new \Exception("Batch asal dengan ID {$detail->stock_barang_batch_id} tidak ditemukan");
                     }
 
+                    $hargaBeliMurni = (float) $batchOrigin->harga_beli; // harga batch, BUKAN HPP
+
                     $stockDestination = StockBarang::lockForUpdate()->firstOrCreate(
-                        [
-                            'toko_group_id' => $tokoGroupId,
-                            'barang_id' => $detail->barang_id,
-                        ],
-                        [
-                            'stok' => 0,
-                            'hpp_awal' => $batchOrigin->harga_beli,
-                            'hpp_baru' => $batchOrigin->harga_beli,
-                        ]
+                        ['toko_group_id' => $tokoGroupId, 'barang_id' => $detail->barang_id],
+                        ['stok' => 0, 'hpp_awal' => $hargaBeliMurni, 'hpp_baru' => $hargaBeliMurni]
                     );
 
-                    $stokLamaTokoTujuan = $stockDestination->stok;
-                    $hppLamaTokoTujuan = $stockDestination->hpp_baru;
-                    $totalStokBaru = $stokLamaTokoTujuan + $qtyVerified;
-                    $hargaBeliMurni = $batchOrigin->harga_beli;
+                    $stokLama = $stockDestination->stok;
+                    $hppLama = $stockDestination->hpp_baru;
+                    $totalStokBaru = $stokLama + $qtyVerified;
 
-                    if ($totalStokBaru > 0) {
-                        $totalNilaiUangLama = $stokLamaTokoTujuan * $hppLamaTokoTujuan;
-                        $totalNilaiUangBaruMasuk = $qtyVerified * $hargaBeliMurni;
-                        $hppBaruKalkulasi = ($totalNilaiUangLama + $totalNilaiUangBaruMasuk) / $totalStokBaru;
-                    } else {
-                        $hppBaruKalkulasi = $hargaBeliMurni;
-                    }
+                    $hppBaru = $totalStokBaru > 0
+                        ? (($stokLama * $hppLama) + ($qtyVerified * $hargaBeliMurni)) / $totalStokBaru
+                        : $hargaBeliMurni;
 
-                    $stockDestination->hpp_awal = $hppLamaTokoTujuan;
-                    $stockDestination->hpp_baru = $hppBaruKalkulasi;
+                    $stockDestination->hpp_awal = $hppLama;
+                    $stockDestination->hpp_baru = $hppBaru;
                     $stockDestination->stok = $totalStokBaru;
                     $stockDestination->save();
 
@@ -809,52 +811,47 @@ class PengirimanBarangController extends Controller
                         'qty_masuk' => $qtyVerified,
                         'qty_sisa' => $qtyVerified,
                         'harga_beli' => $hargaBeliMurni,
-                        'hpp_awal' => $hppLamaTokoTujuan,
-                        'hpp_baru' => $hppBaruKalkulasi,
+                        'hpp_awal' => $hppLama,
+                        'hpp_baru' => $hppBaru,
                         'sumber_type' => PengirimanBarangDetail::class,
                         'sumber_id' => $detail->id,
                     ]);
 
-                    // 🟢 TAMBAH STOK MASUK (IN) PADA STOCK BULANAN TOKO TUJUAN
-                    $nilaiAsetVerified = $qtyVerified * $hargaBeliMurni;
+                    $totalBiaya = round($qtyVerified * $hargaBeliMurni, 2);
+
                     $stockBulananService->tambahStokMasuk(
                         $pb->toko_tujuan_id,
                         $jenisBarangId,
                         $qtyVerified,
-                        $nilaiAsetVerified,
+                        $totalBiaya,
                         $waktuVerifikasi->toDateString()
                     );
 
-                    // Kalkulasi Keuangan Kas / Hutang
-                    $totalBiaya = $qtyVerified * $hargaBeliMurni;
-                    $tipeKas = $request->tipe_kas ?? 'kecil';
+                    // ✅ Saldo kas tujuan di-lock sekali per jenis, lalu dikurangi berjalan
+                    if (! array_key_exists($jenisBarangId, $saldoTersisa)) {
+                        $kasTujuanCek = Kas::where('toko_id', $pb->toko_tujuan_id)
+                            ->where('jenis_barang_id', $jenisBarangId)
+                            ->where('tipe_kas', $tipeKasTujuan)
+                            ->lockForUpdate()
+                            ->first();
 
-                    $kas = Kas::where('toko_id', $pb->toko_tujuan_id)
-                        ->where('jenis_barang_id', $jenisBarangId)
-                        ->where('tipe_kas', $tipeKas)
-                        ->lockForUpdate()
-                        ->first();
+                        $saldoTersisa[$jenisBarangId] = $kasTujuanCek ? (float) $kasTujuanCek->saldo : 0.0;
+                    }
 
-                    $saldoKas = $kas ? $kas->saldo : 0;
-                    $kasMampu = min($saldoKas, $totalBiaya);
-                    $sisaHutang = $totalBiaya - $kasMampu;
+                    $kasMampu = round(min($saldoTersisa[$jenisBarangId], $totalBiaya), 2);
+                    $saldoTersisa[$jenisBarangId] -= $kasMampu;
+                    $sisaHutang = round($totalBiaya - $kasMampu, 2);
 
                     if ($kasMampu > 0) {
                         $kasMampuGrouped[$jenisBarangId] = ($kasMampuGrouped[$jenisBarangId] ?? 0) + $kasMampu;
                     }
-
                     if ($sisaHutang > 0) {
                         $hutangGrouped[$jenisBarangId] = ($hutangGrouped[$jenisBarangId] ?? 0) + $sisaHutang;
                     }
 
-                    if (method_exists($this, 'recalcHPPGlobal')) {
-                        $this->recalcHPPGlobal($stockDestination->fresh());
-                    }
+                    $this->recalcHPPGlobal($stockDestination->fresh());
                 }
 
-                // =======================================================
-                // 2. JIKA ADA BARANG BERMASALAH (HILANG / RUSAK)
-                // =======================================================
                 if ($qtyProblem > 0) {
                     StockBarangBermasalah::create([
                         'stock_barang_batch_id' => $detail->stock_barang_batch_id,
@@ -864,22 +861,22 @@ class PengirimanBarangController extends Controller
                 }
             }
 
-            // =======================================================
-            // EKSEKUSI KAS GABUNGAN
-            // =======================================================
-            $tipeKas = $request->tipe_kas ?? 'kecil';
+            // ===== Nama jenis barang (sekali query, aman dari null) =====
+            $jenisIds = array_unique(array_merge(array_keys($kasMampuGrouped), array_keys($hutangGrouped)));
+            $namaJenis = JenisBarang::whereIn('id', $jenisIds)->pluck('nama_jenis_barang', 'id')->all();
+
+            // ===== KAS: pembayaran langsung dari kas tujuan =====
             foreach ($kasMampuGrouped as $jenisBarangId => $totalKasMampu) {
-                $jb = JenisBarang::find($jenisBarangId);
-                $namaJenisBarang = $jb ? $jb->nama_jenis_barang : 'Umum';
+                $nama = $namaJenis[$jenisBarangId] ?? 'Umum';
 
                 KasService::out(
                     toko_id: $pb->toko_tujuan_id,
                     jenis_barang_id: $jenisBarangId,
-                    tipe_kas: $tipeKas,
+                    tipe_kas: $tipeKasTujuan,
                     total_nominal: $totalKasMampu,
-                    item: 'kecil',
+                    item: $tipeKasTujuan,
                     kategori: 'Pengiriman Barang',
-                    keterangan: "{$namaJenisBarang} dari Toko {$tokoAsal->singkatan}",
+                    keterangan: "{$nama} dari Toko {$tokoAsal->singkatan}",
                     sumber: $pb,
                     tanggal: $waktuVerifikasi,
                     laba: false
@@ -888,25 +885,30 @@ class PengirimanBarangController extends Controller
                 KasService::in(
                     toko_id: $pb->toko_asal_id,
                     jenis_barang_id: $jenisBarangId,
-                    tipe_kas: 'kecil',
+                    tipe_kas: $tipeKasAsal,
                     total_nominal: $totalKasMampu,
-                    item: 'kecil',
+                    item: $tipeKasAsal,
                     kategori: 'Pengiriman Barang',
-                    keterangan: "{$namaJenisBarang} ke Toko {$tokoTujuan->singkatan}",
+                    keterangan: "{$nama} ke Toko {$tokoTujuan->singkatan}",
                     sumber: $pb,
                     tanggal: $waktuVerifikasi,
                     laba: false
                 );
             }
 
-            // =======================================================
-            // EKSEKUSI HUTANG & PIUTANG GABUNGAN
-            // =======================================================
+            // ===== HUTANG & PIUTANG =====
             foreach ($hutangGrouped as $jenisBarangId => $totalHutang) {
-                $jb = JenisBarang::find($jenisBarangId);
+                $nama = $namaJenis[$jenisBarangId] ?? 'Umum';
 
-                $kasAsal = Kas::firstOrCreate(['toko_id' => $pb->toko_asal_id, 'jenis_barang_id' => $jenisBarangId, 'tipe_kas' => $tipeKas], ['saldo_awal' => 0, 'saldo' => 0]);
-                $kasTujuan = Kas::firstOrCreate(['toko_id' => $pb->toko_tujuan_id, 'jenis_barang_id' => $jenisBarangId, 'tipe_kas' => $tipeKas], ['saldo_awal' => 0, 'saldo' => 0]);
+                // ✅ kas asal memakai tipe yang SAMA dengan yang dipakai di mutasi kas
+                $kasAsal = Kas::firstOrCreate(
+                    ['toko_id' => $pb->toko_asal_id, 'jenis_barang_id' => $jenisBarangId, 'tipe_kas' => $tipeKasAsal],
+                    ['saldo_awal' => 0, 'saldo' => 0]
+                );
+                $kasTujuan = Kas::firstOrCreate(
+                    ['toko_id' => $pb->toko_tujuan_id, 'jenis_barang_id' => $jenisBarangId, 'tipe_kas' => $tipeKasTujuan],
+                    ['saldo_awal' => 0, 'saldo' => 0]
+                );
 
                 $hutangModel = Hutang::create([
                     'kas_id' => $kasTujuan->id,
@@ -915,7 +917,7 @@ class PengirimanBarangController extends Controller
                     'nominal' => $totalHutang,
                     'sisa' => $totalHutang,
                     'tanggal' => $waktuVerifikasi,
-                    'keterangan' => "Hutang barang {$jb->nama_jenis_barang} dari {$tokoAsal->nama}",
+                    'keterangan' => "Hutang barang {$nama} dari {$tokoAsal->nama}",
                     'status' => '0',
                     'jangka' => 'pendek',
                     'sumber_id' => $pb->id,
@@ -930,7 +932,7 @@ class PengirimanBarangController extends Controller
                     'nominal' => $totalHutang,
                     'sisa' => $totalHutang,
                     'tanggal' => $waktuVerifikasi,
-                    'keterangan' => "Piutang barang {$jb->nama_jenis_barang} ke {$tokoTujuan->nama}",
+                    'keterangan' => "Piutang barang {$nama} ke {$tokoTujuan->nama}",
                     'status' => '0',
                     'jangka' => 'pendek',
                     'sumber_id' => $pb->id,
@@ -941,7 +943,7 @@ class PengirimanBarangController extends Controller
                 KasService::neutralIN(
                     toko_id: $pb->toko_tujuan_id,
                     jenis_barang_id: $jenisBarangId,
-                    tipe_kas: $tipeKas,
+                    tipe_kas: $tipeKasTujuan,
                     total_nominal: $totalHutang,
                     item: 'hutang',
                     kategori: 'Hutang',
@@ -954,7 +956,7 @@ class PengirimanBarangController extends Controller
                 KasService::neutralIN(
                     toko_id: $pb->toko_asal_id,
                     jenis_barang_id: $jenisBarangId,
-                    tipe_kas: 'kecil',
+                    tipe_kas: $tipeKasAsal,
                     total_nominal: $totalHutang,
                     item: 'piutang',
                     kategori: 'Piutang',

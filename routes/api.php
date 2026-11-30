@@ -426,8 +426,16 @@ Route::middleware('verify.apikey')->prefix('v1')->group(function () {
         Route::post('/stock-opname/scan', [OpenAPIController::class, 'scanOpnameItem']);
         Route::post('/stock-opname', [OpenAPIController::class, 'storeOpname']);
 
-        // Tambahan route untuk Riwayat & Detail Stok Opname
+        // Riwayat & Detail Stok Opname
         Route::get('/stock-opname', [OpenAPIController::class, 'getOpname']);
         Route::get('/stock-opname/detail', [OpenAPIController::class, 'detailOpname']);
+
+        // Transaksi Kasir
+        Route::get('/transaksi-kasir', [OpenAPIController::class, 'getKasir']);
+        Route::post('/transaksi-kasir', [OpenAPIController::class, 'postKasir']);
+        Route::get('/transaksi-kasir/detail', [OpenAPIController::class, 'detailKasir']);
+        Route::get('/transaksi-kasir/print', [OpenAPIController::class, 'printKasir']);
+        Route::delete('/transaksi-kasir', [OpenAPIController::class, 'deleteKasir']);
+        Route::delete('/transaksi-kasir/detail', [OpenAPIController::class, 'deleteDetailKasir']);
     });
 });

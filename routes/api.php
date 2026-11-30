@@ -437,5 +437,9 @@ Route::middleware('verify.apikey')->prefix('v1')->group(function () {
         Route::get('/transaksi-kasir/print', [OpenAPIController::class, 'printKasir']);
         Route::delete('/transaksi-kasir', [OpenAPIController::class, 'deleteKasir']);
         Route::delete('/transaksi-kasir/detail', [OpenAPIController::class, 'deleteDetailKasir']);
+
+        // Master pendukung kasir
+        Route::get('/member', [OpenAPIController::class, 'getMember']);
+        Route::get('/batch-barang', [OpenAPIController::class, 'getBatchBarang']);
     });
 });

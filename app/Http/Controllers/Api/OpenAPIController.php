@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\Rekapitulasi\OpnameController;
 use App\Http\Controllers\TransaksiBarang\TransaksiKasirController;
 use App\Models\Member;
+use App\Services\StockBarangBatchService; // GANTI sesuai nama service asli
 use App\Models\PenjualanNonFisikDetail;
 use App\Models\ReturMemberDetail;
 use App\Models\ReturSupplierDetail;
@@ -15,6 +16,7 @@ use App\Models\TransaksiKasirDetail;
 use App\Models\User;
 use App\Services\NeracaKeuanganService;
 use App\Traits\ApiResponse;
+use App\Traits\HasFilter;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
@@ -24,7 +26,7 @@ use Laravel\Sanctum\PersonalAccessToken;
 
 class OpenAPIController extends Controller
 {
-    use ApiResponse;
+    use ApiResponse, HasFilter;
 
     protected $neracaKeuanganService;
 
@@ -33,7 +35,87 @@ class OpenAPIController extends Controller
         $this->neracaKeuanganService = $neracaKeuanganService;
     }
 
-    // Pendelegasian ke TransaksiKasirController
+    public function getMember(Request $request)
+    {
+        $meta['orderBy'] = $request->ascending ? 'asc' : 'desc';
+        $meta['limit'] = $request->has('limit') && $request->limit <= 30 ? $request->limit : 30;
+
+        $toko_id = $request->toko_id;
+
+        $query = Member::where('toko_id', $toko_id);
+
+        if (! empty($request['search'])) {
+            $searchTerm = trim(strtolower($request['search']));
+            $query->where(function ($query) use ($searchTerm) {
+                $query->orWhereRaw('LOWER(nama) LIKE ?', ["%$searchTerm%"]);
+                $query->orWhereRaw('LOWER(no_hp) LIKE ?', ["%$searchTerm%"]);
+            });
+        }
+
+        $data = $query->paginate($meta['limit']);
+
+        $paginationMeta = [
+            'total' => $data->total(),
+            'per_page' => $data->perPage(),
+            'current_page' => $data->currentPage(),
+            'total_pages' => $data->lastPage(),
+        ];
+
+        $guest = [
+            'id' => 'guest',
+            'text' => 'Guest',
+        ];
+
+        $mappedData = collect($data->items())->map(function ($item) {
+            $alamat = trim($item['alamat'] ?? '');
+            $noHp = trim($item['no_hp'] ?? '');
+            $noHp = strtolower($noHp) === 'none' ? '' : $noHp;
+
+            $info = '';
+            if ($alamat && $noHp) {
+                $info = "{$alamat} / {$noHp}";
+            } elseif ($alamat) {
+                $info = $alamat;
+            } elseif ($noHp) {
+                $info = $noHp;
+            }
+
+            return [
+                'id' => $item['id'],
+                'text' => $info ? "{$item['nama']} ({$info})" : $item['nama'],
+            ];
+        })->prepend($guest)->values();
+
+        return response()->json([
+            'data' => $mappedData,
+            'status_code' => 200,
+            'errors' => false,
+            'message' => 'Berhasil',
+            'pagination' => $paginationMeta,
+        ], 200);
+    }
+
+    public function getBatchBarang(Request $request)
+    {
+        try {
+            $filter = $this->makeFilter(
+                $request,
+                30,
+                [
+                    'toko_id' => $request->input('toko_id'),
+                ]
+            );
+
+            $data = app(StockBarangBatchService::class)->getAll($filter);
+
+            return $this->success($data['data'], 200, 'Berhasil', $data['pagination']);
+        } catch (\Exception $e) {
+            return $this->error(500, 'Gagal mengambil data batch barang', [
+                'exception' => $e->getMessage(),
+            ]);
+        }
+    }
+
     public function getKasir(Request $request)
     {
         return app(TransaksiKasirController::class)->get($request);

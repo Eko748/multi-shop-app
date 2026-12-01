@@ -1072,7 +1072,7 @@
                 nama = plain.replace(/\s*QR-\S+.*$/i, '').trim();
             }
 
-            const qrMatch = plain.match(/QR-[A-Za-z0-9]+/i);
+            const qrMatch = plain.match(/QR-[A-Za-z0-9-]+/i);
             return {
                 nama: nama || plain || 'Barang',
                 qr: qrMatch ? qrMatch[0] : '',
@@ -1836,7 +1836,7 @@
                 <button type="button" class="hist-act text-success border-success" title="Cetak"
                     onclick="openStrukPreview('${row.id}')"><i class="fa fa-print"></i></button>
                 ${canDelete ? `<button type="button" class="hist-act text-danger border-danger" title="Hapus"
-                                    onclick="openDeleteModal('${row.id}', '${escapeHtml(row.nota || '')}')"><i class="fa fa-trash-alt"></i></button>` : ''}
+                                        onclick="openDeleteModal('${row.id}', '${escapeHtml(row.nota || '')}')"><i class="fa fa-trash-alt"></i></button>` : ''}
             </td>
         </tr>
     `).join(''));
@@ -2052,7 +2052,7 @@
             const rincianHtml = rincian.length ? rincian.map(d => {
                 const p = parseProductText(d.text);
                 const nama = d.barang?.nama_barang || p.nama;
-                const qrCode = p.qr || p.plain;
+                const qrCode = d.qrcode || p.qr || p.plain; // utamakan field qrcode dari API
                 return `
         <div class="det-item">
             <div style="min-width:0; flex:1;">
@@ -2064,7 +2064,7 @@
                 <button type="button" class="btn btn-sm btn-outline-secondary" title="Salin QR Code"
                     onclick="copyQr('${encodeURIComponent(qrCode)}')"><i class="fa fa-copy"></i></button>
                 ${canDeleteKasir() ? `<button type="button" class="btn btn-sm btn-outline-danger" title="Hapus item ini"
-                                onclick="deleteDetailItem('${d.id}')"><i class="fa fa-trash"></i></button>` : ''}
+                                    onclick="deleteDetailItem('${d.id}')"><i class="fa fa-trash"></i></button>` : ''}
             </div>
         </div>`;
             }).join('') : '<p class="text-muted text-center my-3">Tidak ada rincian.</p>';

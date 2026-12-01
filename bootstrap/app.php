@@ -20,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'tamu' => RedirectIfAuthenticated::class,
             'verify.apikey' => VerifyApiKey::class,
             'ensure.toko' => \App\Http\Middleware\EnsureTokoIsSelected::class,
+            'validate.neraca' => \App\Http\Middleware\ValidateNeracaBalance::class,
         ]);
 
         $middleware->statefulApi();

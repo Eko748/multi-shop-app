@@ -143,7 +143,7 @@ Route::prefix('td')->as('td.')->group(function () {
         Route::delete('delete', [DompetKategoriController::class, 'delete'])->name('delete')->middleware('permission:DELETE /td/dompet-kategori/delete');
     });
 
-    Route::prefix('dompet-saldo')->as('dompetSaldo.')->group(function () {
+    Route::prefix('dompet-saldo')->as('dompetSaldo.')->middleware('validate.neraca')->group(function () {
         Route::get('get', [DompetSaldoController::class, 'get'])->name('get');
         Route::get('get-sisa-saldo', [DompetSaldoController::class, 'getSisaSaldo'])->name('getSisaSaldo');
         Route::get('get-saldo', [DompetSaldoController::class, 'getSaldo'])->name('getSaldo');
@@ -177,7 +177,7 @@ Route::prefix('td')->as('td.')->group(function () {
         Route::delete('delete', [ItemNonFisikTipeController::class, 'delete'])->name('delete')->middleware('permission:DELETE /td/item-nonfisik-tipe/delete');
     });
 
-    Route::prefix('penjualan-nonfisik')->as('penjualanNonfisik.')->group(function () {
+    Route::prefix('penjualan-nonfisik')->as('penjualanNonfisik.')->middleware('validate.neraca')->group(function () {
         Route::get('get', [PenjualanNonFisikController::class, 'get'])->name('get');
         Route::get('detail', [PenjualanNonFisikController::class, 'getDetail'])->name('getDetail');
         Route::get('get-nota', [PenjualanNonFisikController::class, 'getNota'])->name('getNota');
@@ -187,7 +187,7 @@ Route::prefix('td')->as('td.')->group(function () {
     });
 });
 
-Route::prefix('retur')->as('retur.')->group(function () {
+Route::prefix('retur')->as('retur.')->middleware('validate.neraca')->group(function () {
     Route::prefix('member')->as('member.')->group(function () {
         Route::get('get', [ReturMemberController::class, 'get'])->name('get');
         Route::get('detail', [ReturMemberController::class, 'getDetail'])->name('getDetail');
@@ -221,9 +221,9 @@ Route::prefix('stock-barang')->as('sb.')->group(function () {
     Route::get('get-hpp', [StockBarangController::class, 'getHpp'])->name('getHpp');
     Route::get('get-barang', [StockBarangController::class, 'getBarang'])->name('getBarang');
     Route::post('post-harga', [StockBarangController::class, 'updateHarga'])->name('updateHarga')->middleware('permission:POST /stock-barang/post-harga');
-    Route::put('put-refresh', [StockBarangController::class, 'refreshStock'])->name('refreshStock')->middleware('permission:PUT /stock-barang/put-refresh');
-    Route::put('put-stok', [StockBarangController::class, 'updateStock'])->name('updateStock')->middleware('permission:PUT /stock-barang/put-stok');
-    Route::put('put-hpp', [StockBarangController::class, 'updateHpp'])->name('updateHpp')->middleware('permission:PUT /stock-barang/put-hpp');
+    Route::put('put-refresh', [StockBarangController::class, 'refreshStock'])->name('refreshStock')->middleware(['permission:PUT /stock-barang/put-refresh', 'validate.neraca']);
+    Route::put('put-stok', [StockBarangController::class, 'updateStock'])->name('updateStock')->middleware(['permission:PUT /stock-barang/put-stok', 'validate.neraca']);
+    Route::put('put-hpp', [StockBarangController::class, 'updateHpp'])->name('updateHpp')->middleware(['permission:PUT /stock-barang/put-hpp', 'validate.neraca']);
 
     Route::prefix('batch')->as('batch.')->group(function () {
         Route::get('get', [StockBarangBatchController::class, 'get'])->name('get');
@@ -238,7 +238,7 @@ Route::prefix('stock-barang')->as('sb.')->group(function () {
     });
 });
 
-Route::prefix('distribusi')->as('distribusi.')->group(function () {
+Route::prefix('distribusi')->as('distribusi.')->middleware('validate.neraca')->group(function () {
     Route::prefix('pengiriman')->as('pengiriman.')->group(function () {
         Route::get('get', [PengirimanBarangController::class, 'get'])->name('get');
         Route::get('detail', [PengirimanBarangController::class, 'detail'])->name('detail');
@@ -252,7 +252,7 @@ Route::prefix('distribusi')->as('distribusi.')->group(function () {
     });
 });
 
-Route::prefix('jurnal-keuangan')->as('jk.')->group(function () {
+Route::prefix('jurnal-keuangan')->as('jk.')->middleware('validate.neraca')->group(function () {
     Route::prefix('pemasukan')->as('pemasukan.')->group(function () {
         Route::get('get', [PemasukanController::class, 'get'])->name('get');
         Route::post('post', [PemasukanController::class, 'post'])->name('post')->middleware('permission:POST /jurnal-keuangan/pemasukan/post');
@@ -288,7 +288,7 @@ Route::prefix('jurnal-keuangan')->as('jk.')->group(function () {
     });
 });
 
-Route::prefix('transaksi-barang')->as('tb.')->group(function () {
+Route::prefix('transaksi-barang')->as('tb.')->middleware('validate.neraca')->group(function () {
     Route::prefix('kasir')->as('kasir.')->group(function () {
         Route::get('get', [TransaksiKasirController::class, 'get'])->name('get');
         Route::get('detail', [TransaksiKasirController::class, 'detail'])->name('detail');
@@ -424,7 +424,7 @@ Route::middleware('verify.apikey')->prefix('v1')->group(function () {
         Route::get('/neraca-toko', [OpenAPIController::class, 'getNeraca']);
 
         Route::post('/stock-opname/scan', [OpenAPIController::class, 'scanOpnameItem']);
-        Route::post('/stock-opname', [OpenAPIController::class, 'storeOpname']);
+        Route::post('/stock-opname', [OpenAPIController::class, 'storeOpname'])->middleware('validate.neraca');
 
         // Riwayat & Detail Stok Opname
         Route::get('/stock-opname', [OpenAPIController::class, 'getOpname']);
@@ -432,11 +432,11 @@ Route::middleware('verify.apikey')->prefix('v1')->group(function () {
 
         // Transaksi Kasir
         Route::get('/transaksi-kasir', [OpenAPIController::class, 'getKasir']);
-        Route::post('/transaksi-kasir', [OpenAPIController::class, 'postKasir']);
+        Route::post('/transaksi-kasir', [OpenAPIController::class, 'postKasir'])->middleware('validate.neraca');
         Route::get('/transaksi-kasir/detail', [OpenAPIController::class, 'detailKasir']);
         Route::get('/transaksi-kasir/print', [OpenAPIController::class, 'printKasir']);
-        Route::delete('/transaksi-kasir', [OpenAPIController::class, 'deleteKasir']);
-        Route::delete('/transaksi-kasir/detail', [OpenAPIController::class, 'deleteDetailKasir']);
+        Route::delete('/transaksi-kasir', [OpenAPIController::class, 'deleteKasir'])->middleware('validate.neraca');
+        Route::delete('/transaksi-kasir/detail', [OpenAPIController::class, 'deleteDetailKasir'])->middleware('validate.neraca');
 
         // Master pendukung kasir
         Route::get('/member', [OpenAPIController::class, 'getMember']);

@@ -87,6 +87,10 @@ function parseRupiah(text) {
 
 
 function notificationAlert(tipe, title, message) {
+    if (window.__neracaUnbalancedAlertActive) {
+        return;
+    }
+
     swal(
         title,
         message,

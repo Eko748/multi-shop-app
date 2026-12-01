@@ -17,6 +17,212 @@
             --pos-gold: #fde047;
         }
 
+        /* MODAL DETAIL & HAPUS */
+        #modal-detail .modal-content,
+        #modal-hapus .modal-content {
+            border: 3px solid var(--pos-primary);
+            border-radius: 22px;
+            overflow: hidden;
+        }
+
+        #modal-hapus .modal-content {
+            border-color: #be123c;
+        }
+
+        #modal-detail .modal-body {
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .det-info {
+            display: flex;
+            gap: 16px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 14px;
+        }
+
+        .det-info>div {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .det-info>div+div {
+            border-left: 1px solid #e2e8f0;
+            padding-left: 16px;
+        }
+
+        .det-total {
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 14px;
+        }
+
+        .det-total-top {
+            background: var(--pos-primary-dark);
+            color: #fff;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .det-total-top .amount {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--pos-gold);
+        }
+
+        .det-total-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .det-total-grid>div {
+            padding: 8px 12px;
+            border-left: 1px solid #e2e8f0;
+            font-size: 12px;
+        }
+
+        .det-total-grid>div:first-child {
+            border-left: none;
+        }
+
+        .det-total-grid small {
+            display: block;
+            color: #64748b;
+        }
+
+        .det-tabs {
+            display: inline-flex;
+            gap: 4px;
+            background: #f1f5f9;
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 8px;
+        }
+
+        .det-tab {
+            border: none;
+            background: transparent;
+            font-weight: 700;
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 9px;
+            color: #475569;
+            cursor: pointer;
+        }
+
+        .det-tab.active {
+            background: var(--pos-primary);
+            color: #fff;
+        }
+
+        .det-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 4px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .hapus-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #ffe4e6;
+            color: #be123c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 576px) {
+            .det-total-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .det-info {
+                flex-direction: column;
+            }
+
+            .det-info>div+div {
+                border-left: none;
+                padding-left: 0;
+            }
+        }
+
+        .hist-chip {
+            border: none;
+            background: transparent;
+            color: #334155;
+            font-weight: 700;
+            font-size: 12px;
+            padding: 5px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .hist-chip.active {
+            background: var(--pos-primary);
+            color: #fff;
+        }
+
+        .hist-chip-wrap {
+            background: #f1f5f9;
+            border-radius: 10px;
+            padding: 4px;
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .hist-total-box {
+            background: linear-gradient(135deg, var(--pos-primary-dark), var(--pos-primary));
+            color: #fff;
+            border-radius: 14px;
+            padding: 14px 16px;
+        }
+
+        .hist-total-box .amount {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--pos-gold);
+        }
+
+        .hist-mini {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 10px 14px;
+            flex: 1;
+        }
+
+        .hist-mini .n {
+            font-size: 22px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .hist-table th {
+            font-size: 11px;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            color: #64748b;
+            border-top: none;
+        }
+
+        .hist-act {
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            border-radius: 8px;
+            border: 1px solid;
+            background: #fff;
+        }
+
         .pos-success-banner {
             background: var(--pos-accent-soft);
             border: 2px solid var(--pos-accent);
@@ -591,42 +797,173 @@
             </div>
 
             <!-- TAB 2: RIWAYAT TRANSAKSI -->
+            <!-- TAB 2: RIWAYAT TRANSAKSI -->
             <div id="history-tab-panel" class="d-none">
-                <div class="pos-card p-3">
-                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap" style="gap: 10px;">
-                        <h5 class="m-0 font-weight-bold text-dark">
-                            <i class="fa fa-history text-success mr-1"></i> Riwayat Transaksi Kasir
-                        </h5>
-                        <div class="d-flex align-items-center" style="gap: 8px;">
-                            <input type="text" id="history-search" class="form-control form-control-sm"
-                                placeholder="Cari no. nota / member..." style="width: 220px;">
-                            <button type="button" class="btn btn-sm btn-success" onclick="loadHistory()">
-                                <i class="fa fa-sync-alt"></i> Muat Ulang
-                            </button>
+                <div class="row">
+
+                    <!-- KIRI: FILTER + TOTAL -->
+                    <div class="col-lg-4 mb-3">
+                        <div class="pos-card p-3">
+                            <div class="input-group mb-3">
+                                <input type="text" id="history-search" class="form-control"
+                                    placeholder="Cari nomor nota...">
+                                <div class="input-group-append">
+                                    <button type="button" class="btn btn-dark font-weight-bold"
+                                        onclick="loadHistory()">Cari</button>
+                                </div>
+                            </div>
+
+                            <div class="hist-chip-wrap mb-2" id="hist-toko-chips">
+                                <button type="button" class="hist-chip active" data-toko="all">Semua</button>
+                            </div>
+
+                            <div class="d-flex flex-wrap align-items-center mb-3" style="gap: 6px;">
+                                <button type="button" class="hist-chip active" data-range="today" id="range-today">Hari
+                                    Ini</button>
+                                <button type="button" class="hist-chip" data-range="month" id="range-month">Bulan
+                                    Ini</button>
+                                <input type="text" id="hist-date-range" class="form-control form-control-sm"
+                                    placeholder="Pilih Tanggal" readonly style="width: 150px; background:#fff;">
+                            </div>
+
+                            <div class="hist-total-box mb-3">
+                                <div style="font-size: 11px; opacity:.85;">TOTAL NOMINAL</div>
+                                <div class="amount" id="hist-total-nominal">Rp 0</div>
+                            </div>
+
+                            <div class="d-flex" style="gap: 8px;">
+                                <div class="hist-mini">
+                                    <div class="pos-label mb-0">Total Nota</div>
+                                    <div class="n" id="hist-total-nota">0</div>
+                                </div>
+                                <div class="hist-mini">
+                                    <div class="pos-label mb-0">Total Qty</div>
+                                    <div class="n" id="hist-total-qty">0</div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="table-responsive">
-                        <table class="table table-hover table-bordered mb-0" style="font-size: 13px;">
-                            <thead style="background: #ecfdf5; color: #166534;">
-                                <tr>
-                                    <th>No</th>
-                                    <th>Tanggal</th>
-                                    <th>Nota</th>
-                                    <th>Member</th>
-                                    <th>Metode</th>
-                                    <th class="text-right">Qty</th>
-                                    <th class="text-right">Total</th>
-                                    <th class="text-center">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="history-tbody">
-                                <tr>
-                                    <td colspan="8" class="text-center text-muted py-4">Memuat riwayat...</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <!-- KANAN: TABEL -->
+                    <div class="col-lg-8 mb-3">
+                        <div class="pos-card p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap"
+                                style="gap: 10px;">
+                                <div>
+                                    <h5 class="m-0 font-weight-bold text-dark">Riwayat Transaksi Kasir</h5>
+                                    <small class="text-muted" id="hist-scope-label">Cakupan: -</small>
+                                </div>
+                                <div class="d-flex" style="gap: 8px;">
+                                    <button type="button" class="btn btn-sm btn-dark font-weight-bold"
+                                        onclick="switchPosTab('pos')">
+                                        <i class="fa fa-plus mr-1 text-warning"></i> Buka Kasir POS
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-dark font-weight-bold"
+                                        onclick="loadHistory()">
+                                        <i class="fa fa-sync-alt mr-1"></i> Refresh
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table hist-table mb-0" style="font-size: 13px;">
+                                    <thead>
+                                        <tr>
+                                            <th>Nota &amp; Tanggal</th>
+                                            <th>Toko</th>
+                                            <th>Member</th>
+                                            <th>Kasir</th>
+                                            <th class="text-right">Qty</th>
+                                            <th class="text-right">Nominal</th>
+                                            <th class="text-right">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="history-tbody">
+                                        <tr>
+                                            <td colspan="7" class="text-center text-muted py-4">Memuat riwayat...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap"
+                                style="gap: 8px;">
+                                <small class="text-muted" id="hist-page-info">-</small>
+                                <div class="btn-group">
+                                    <button type="button" class="btn btn-sm btn-outline-dark" id="hist-prev"
+                                        onclick="loadHistory(histPage - 1)">
+                                        <i class="fa fa-chevron-left"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-dark" id="hist-next"
+                                        onclick="loadHistory(histPage + 1)">
+                                        <i class="fa fa-chevron-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- MODAL DETAIL -->
+    <div class="modal fade" id="modal-detail" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 580px;">
+            <div class="modal-content">
+                <div class="modal-header bg-white align-items-start">
+                    <div>
+                        <h5 class="modal-title font-weight-bold" id="det-nota">-</h5>
+                        <small class="text-muted font-weight-bold" id="det-tanggal"></small>
+                    </div>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Tutup">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body" id="det-body"></div>
+                <div class="modal-footer bg-white d-none" id="det-footer" style="justify-content: space-between;">
+                    <button type="button" id="det-btn-hapus" class="btn btn-outline-danger font-weight-bold"
+                        onclick="openDeleteFromDetail()">
+                        <i class="fa fa-trash-alt mr-1"></i> Hapus Transaksi
+                    </button>
+                    <button type="button" class="btn btn-dark font-weight-bold" onclick="printFromDetail()">
+                        <i class="fa fa-print mr-1 text-warning"></i> Cetak Nota
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL HAPUS -->
+    <div class="modal fade" id="modal-hapus" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 440px;">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <div class="d-flex align-items-center mb-3" style="gap: 12px;">
+                        <div class="hapus-icon"><i class="fa fa-lock"></i></div>
+                        <div class="flex-grow-1">
+                            <h5 class="m-0 font-weight-bold">Hapus Transaksi Kasir</h5>
+                            <small class="text-muted font-weight-bold" id="hapus-nota"></small>
+                        </div>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Tutup">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="form-group">
+                        <label class="pos-label" for="hapus-pin">PIN Otorisasi Toko (Angka)</label>
+                        <input type="password" inputmode="numeric" id="hapus-pin" class="form-control"
+                            placeholder="Masukkan PIN..." autocomplete="off">
+                    </div>
+                    <div class="form-group mb-0">
+                        <label class="pos-label" for="hapus-pesan">Alasan Penghapusan</label>
+                        <textarea id="hapus-pesan" rows="3" class="form-control"
+                            placeholder="Contoh: Salah input metode pembayaran / item barang..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-white" style="gap: 8px;">
+                    <button type="button" class="btn btn-outline-secondary font-weight-bold flex-fill m-0"
+                        data-dismiss="modal">Batal</button>
+                    <button type="button" id="hapus-submit" class="btn btn-danger font-weight-bold flex-fill m-0"
+                        onclick="submitDeleteTransaction()">Hapus Permanen</button>
                 </div>
             </div>
         </div>
@@ -669,6 +1006,35 @@
     <script>
         const POS_TOKO_ID = {{ (int) session('active_toko_id', auth()->user()->toko_id ?? 0) }};
         const POS_USER_ID = {{ (int) auth()->user()->id }};
+        const USER_TOKO_ID = {{ (int) auth()->user()->toko_id }};
+
+        function parseRp(str) {
+            return parseInt(String(str ?? '').replace(/\D/g, ''), 10) || 0;
+        }
+
+        function canDeleteKasir() {
+            return typeof hasPermission === 'function' ?
+                hasPermission('DELETE /transaksi-barang/kasir/delete') : true;
+        }
+
+        // toko_id untuk aksi hapus: pakai toko milik nota, fallback toko aktif / toko user
+        function getActionTokoId(k) {
+            return k?.toko_id ?? k?.toko?.id ?? (POS_TOKO_ID > 0 ? POS_TOKO_ID : USER_TOKO_ID);
+        }
+
+        // Modal bertumpuk (detail -> struk / hapus)
+        if ($.fn.modal && $.fn.modal.Constructor) {
+            $.fn.modal.Constructor.prototype._enforceFocus = function() {};
+        }
+        $(document).on('show.bs.modal', '.modal', function() {
+            const z = 1050 + 10 * $('.modal:visible').length;
+            $(this).css('z-index', z);
+            setTimeout(() => $('.modal-backdrop').not('.modal-stack').css('z-index', z - 1).addClass('modal-stack'),
+                0);
+        });
+        $(document).on('hidden.bs.modal', '.modal', function() {
+            if ($('.modal:visible').length) $('body').addClass('modal-open');
+        });
 
         let cartItems = [];
         let selectedMetode = 'cash';
@@ -767,7 +1133,7 @@
                     }
                 }
             });
-            
+
             $('#pos-member').on('change', function() {
                 refreshCartPrices();
             });
@@ -828,6 +1194,7 @@
                 }
             });
 
+            initHistoryFilters();
             loadHistory();
         });
 
@@ -1256,7 +1623,7 @@
                 created_by: POS_USER_ID,
                 member_id: $('#pos-member').val() || 'guest',
                 metode: selectedMetode,
-                tanggal: $('#pos-tanggal').val(),
+                tanggal: getTanggalPayload(),
                 total_qty: totalQty,
                 total_nominal: totalNominal,
                 total_bayar: totalBayar,
@@ -1288,8 +1655,8 @@
                 // Kalau response POST tidak membawa nomor nota, ambil dari data struk
                 if (kasirPublicId && !res?.data?.data?.nota) {
                     fetchStrukData(kasirPublicId).then(d => {
-                        if (d?.nota) {
-                            $('#banner-title').text('Transaksi Tersimpan · ' + d.nota);
+                        if (d?.nota?.no_nota) {
+                            $('#banner-title').text('Transaksi Tersimpan · ' + d.nota.no_nota);
                         }
                     }).catch(() => {});
                 }
@@ -1306,47 +1673,173 @@
             }
         }
 
-        async function loadHistory() {
+        let histRange = 'today'; // today | month | custom
+        let histCustom = {
+            start: '',
+            end: ''
+        };
+        let histTokoFilter = 'all';
+        let histRows = [];
+
+        function ymd(d) {
+            return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+        }
+
+        function getHistRange() {
+            const now = new Date();
+            if (histRange === 'today') return {
+                start: ymd(now),
+                end: ymd(now)
+            };
+            if (histRange === 'month') {
+                return {
+                    start: ymd(new Date(now.getFullYear(), now.getMonth(), 1)),
+                    end: ymd(new Date(now.getFullYear(), now.getMonth() + 1, 0))
+                };
+            }
+            return {
+                start: histCustom.start,
+                end: histCustom.end || histCustom.start
+            };
+        }
+
+        function initHistoryFilters() {
+            flatpickr('#hist-date-range', {
+                mode: 'range',
+                dateFormat: 'Y-m-d',
+                locale: 'id',
+                onClose: function(selected) {
+                    if (selected.length === 0) return;
+                    histRange = 'custom';
+                    histCustom.start = ymd(selected[0]);
+                    histCustom.end = ymd(selected[1] || selected[0]);
+                    $('[data-range]').removeClass('active');
+                    loadHistory();
+                }
+            });
+
+            $(document).on('click', '[data-range]', function() {
+                histRange = $(this).data('range');
+                $('[data-range]').removeClass('active');
+                $(this).addClass('active');
+                $('#hist-date-range').val('');
+                loadHistory();
+            });
+
+            $(document).on('click', '#hist-toko-chips .hist-chip', function() {
+                histTokoFilter = String($(this).data('toko'));
+                $('#hist-toko-chips .hist-chip').removeClass('active');
+                $(this).addClass('active');
+                renderHistory();
+            });
+        }
+
+        const HIST_LIMIT = 50;
+        let histPage = 1;
+        let histTotals = {
+            qty: 0,
+            nominal: 'Rp 0'
+        };
+        let histPagination = {
+            total: 0,
+            total_pages: 1,
+            current_page: 1
+        };
+
+        async function loadHistory(page = 1) {
+            if (page < 1) return;
+            histPage = page;
+            const r = getHistRange();
             try {
                 const res = await renderAPI('GET', '{{ route('tb.kasir.get') }}', {
-                    page: 1,
-                    limit: 20,
+                    page: histPage,
+                    limit: HIST_LIMIT,
                     ascending: 0,
                     toko_id: POS_TOKO_ID || 'all',
                     role_id: {{ (int) auth()->user()->role_id }},
-                    search: $('#history-search').val() || ''
+                    search: $('#history-search').val() || '',
+                    start_date: r.start ? r.start + ' 00:00:00' : '',
+                    end_date: r.end ? r.end + ' 23:59:59' : ''
                 });
 
-                const items = res?.data?.data?.item || [];
-                $('#pos-history-count-badge').text(items.length);
+                const payload = res?.data?.data;
+                histRows = payload?.item || [];
+                histTotals = payload?.total || {
+                    qty: 0,
+                    nominal: 'Rp 0'
+                };
+                histPagination = res?.data?.pagination || {
+                    total: histRows.length,
+                    total_pages: 1,
+                    current_page: 1
+                };
+                $('#pos-history-count-badge').text(histPagination.total ?? histRows.length);
 
-                if (items.length === 0) {
-                    $('#history-tbody').html(
-                        '<tr><td colspan="8" class="text-center text-muted py-4">Belum ada data transaksi.</td></tr>'
-                    );
-                    return;
-                }
+                const tokoList = [...new Set(histRows.map(x => x.toko).filter(Boolean))];
+                $('#hist-toko-chips').html(
+                    `<button type="button" class="hist-chip ${histTokoFilter === 'all' ? 'active' : ''}" data-toko="all">Semua</button>` +
+                    tokoList.map(t => `<button type="button" class="hist-chip ${histTokoFilter === t ? 'active' : ''}"
+                data-toko="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join('')
+                );
 
-                $('#history-tbody').html(items.map((row, idx) => `
-                    <tr>
-                        <td>${idx + 1}</td>
-                        <td>${row.tanggal || '-'}</td>
-                        <td><strong>${row.nota || '-'}</strong></td>
-                        <td>${row.nama_member || 'Guest'}</td>
-                        <td><span class="badge badge-light border">${row.metode || '-'}</span></td>
-                        <td class="text-right">${row.total_qty || 0}</td>
-                        <td class="text-right font-weight-bold">${row.format_total_nominal || formatRupiah(row.total_nominal)}</td>
-                        <td class="text-center">
-                            <button type="button" class="btn btn-xs btn-info" onclick="printStrukV2('${row.id}')" title="Cetak Struk">
-                                <i class="fa fa-print"></i>
-                            </button>
-                        </td>
-                    </tr>
-                `).join(''));
+                renderHistory();
             } catch (e) {
                 $('#history-tbody').html(
-                    '<tr><td colspan="8" class="text-center text-danger py-4">Gagal memuat riwayat.</td></tr>');
+                    '<tr><td colspan="7" class="text-center text-danger py-4">Gagal memuat riwayat.</td></tr>');
             }
+        }
+
+        function renderHistory() {
+            const isAll = histTokoFilter === 'all';
+            const rows = histRows.filter(x => isAll || x.toko === histTokoFilter);
+
+            // "Semua" -> total dari backend (seluruh data filter). Per toko -> hitung dari data yang dimuat
+            $('#hist-total-nominal').text(isAll ? (histTotals.nominal || 'Rp 0') :
+                formatRupiah(rows.reduce((s, x) => s + parseRp(x.nominal), 0)));
+            $('#hist-total-qty').text(isAll ? (histTotals.qty || 0) :
+                rows.reduce((s, x) => s + (parseInt(x.qty, 10) || 0), 0));
+            $('#hist-total-nota').text(isAll ? (histPagination.total ?? rows.length) : rows.length);
+
+            const r = getHistRange();
+            $('#hist-scope-label').text(
+                'Cakupan: ' + (isAll ? 'Semua Toko' : histTokoFilter) +
+                (r.start ? ` · ${r.start}${r.end !== r.start ? ' s/d ' + r.end : ''}` : '')
+            );
+
+            const cur = histPagination.current_page || 1;
+            const pages = histPagination.total_pages || 1;
+            $('#hist-page-info').text(`Halaman ${cur} dari ${pages} · ${histPagination.total ?? rows.length} data`);
+            $('#hist-prev').prop('disabled', cur <= 1);
+            $('#hist-next').prop('disabled', cur >= pages);
+
+            if (rows.length === 0) {
+                $('#history-tbody').html(
+                    '<tr><td colspan="7" class="text-center text-muted py-4">Belum ada data transaksi.</td></tr>');
+                return;
+            }
+
+            const canDelete = canDeleteKasir();
+            $('#history-tbody').html(rows.map(row => `
+        <tr>
+            <td>
+                <div class="font-weight-bold text-dark">${escapeHtml(row.nota || '-')}</div>
+                <small class="text-muted">${escapeHtml(row.tanggal || '-')}</small>
+            </td>
+            <td class="font-weight-bold">${escapeHtml(row.toko || '-')}</td>
+            <td>${escapeHtml(row.member || 'Guest')}</td>
+            <td>${escapeHtml(row.created_by || '-')}</td>
+            <td class="text-right">${escapeHtml(row.qty ?? 0)}</td>
+            <td class="text-right font-weight-bold">${escapeHtml(row.nominal || 'Rp 0')}</td>
+            <td class="text-right text-nowrap">
+                <button type="button" class="hist-act text-primary border-primary" title="Detail"
+                    onclick="openDetailKasir('${row.id}')"><i class="fa fa-eye"></i></button>
+                <button type="button" class="hist-act text-success border-success" title="Cetak"
+                    onclick="openStrukPreview('${row.id}')"><i class="fa fa-print"></i></button>
+                ${canDelete ? `<button type="button" class="hist-act text-danger border-danger" title="Hapus"
+                                onclick="openDeleteModal('${row.id}', '${escapeHtml(row.nota || '')}')"><i class="fa fa-trash-alt"></i></button>` : ''}
+            </td>
+        </tr>
+    `).join(''));
         }
 
         let lastKasirPublicId = null;
@@ -1368,54 +1861,49 @@
             const res = await renderAPI('GET', '{{ route('tb.kasir.print') }}', {
                 id: publicId
             });
-            return res?.data?.data || null;
+            const d = res?.data?.data;
+            return d && d.detail ? d : null;
         }
 
         function buildStrukHtml(d) {
-            const details = d.details || [];
+            const nota = d.nota || {};
+            const tot = d.total || {};
+            const items = d.detail || [];
+            const totalQty = items.reduce((s, i) => s + (parseInt(i.qty, 10) || 0), 0);
+            const alamatMember = nota.alamat_member;
+            const showAlamat = alamatMember && alamatMember !== '-';
+            const showSisa = tot.sisa_pembayaran && tot.sisa_pembayaran !== 'Rp 0';
 
-            const subtotal = details.reduce((s, i) =>
-                s + (parseFloat(i.subtotal) || ((parseFloat(i.qty) || 0) * (parseFloat(i.nominal) || 0))), 0);
-            const totalQty = details.reduce((s, i) => s + (parseInt(i.qty, 10) || 0), 0);
-            const diskon = parseFloat(d.diskon ?? d.total_diskon ?? 0) || 0;
-            const total = parseFloat(d.total_nominal) || Math.max(subtotal - diskon, 0);
-            const bayar = parseFloat(d.total_bayar) || total;
-            const kembali = Math.max(bayar - total, 0);
-
-            const rows = details.map(i => {
-                const qty = parseInt(i.qty, 10) || 0;
-                const harga = parseFloat(i.nominal) || 0;
-                const sub = parseFloat(i.subtotal) || qty * harga;
-                const nama = parseProductText(i.nama_barang || i.barang || '-').nama;
-                return `
-            <div class="struk-item-name">${escapeHtml(nama)}</div>
-            <div class="struk-row">
-                <span>${qty} x ${formatRupiah(harga)}</span>
-                <span class="v">${formatRupiah(sub)}</span>
-            </div>`;
-            }).join('');
+            const rows = items.map(i => `
+        <div class="struk-item-name">${escapeHtml(i.nama_barang)}</div>
+        <div class="struk-row">
+            <span>${escapeHtml(i.qty)} x ${escapeHtml(i.harga)}</span>
+            <span class="v">${escapeHtml(i.total_harga)}</span>
+        </div>`).join('');
 
             return `
         <div class="struk-center">
-            <div class="struk-title">${escapeHtml(d.nama_toko || 'STRUK KASIR')}</div>
-            <div class="struk-sub">${escapeHtml(d.alamat_toko || d.alamat || '')}</div>
+            <div class="struk-title">${escapeHtml(d.toko?.nama || 'STRUK KASIR')}</div>
+            <div class="struk-sub">${escapeHtml(d.toko?.alamat || '')}</div>
         </div>
         <hr class="struk-hr">
-        <div class="struk-row"><span>Nota</span><strong class="v">${escapeHtml(d.nota || '-')}</strong></div>
-        <div class="struk-row"><span>Tanggal</span><span class="v">${escapeHtml(formatTanggalStruk(d.tanggal))}</span></div>
-        <div class="struk-row"><span>Kasir</span><span class="v">${escapeHtml(d.kasir || d.nama_kasir || d.created_by_name || '-')}</span></div>
-        <div class="struk-row"><span>Member</span><strong class="v">${escapeHtml(d.nama_member || 'Guest')}</strong></div>
+        <div class="struk-row"><span>Nota</span><strong class="v">${escapeHtml(nota.no_nota || '-')}</strong></div>
+        <div class="struk-row"><span>Tanggal</span><span class="v">${escapeHtml(nota.tanggal || '-')}</span></div>
+        <div class="struk-row"><span>Kasir</span><span class="v">${escapeHtml(nota.kasir || '-')}</span></div>
+        <div class="struk-row"><span>Member</span><strong class="v">${escapeHtml(nota.member || 'Guest')}</strong></div>
+        ${showAlamat ? `<div class="struk-row"><span>Alamat</span><span class="v">${escapeHtml(alamatMember)}</span></div>` : ''}
         <hr class="struk-hr">
         ${rows}
         <hr class="struk-hr">
-        <div class="struk-row"><span>Subtotal (${totalQty} qty)</span><span class="v">${formatRupiah(subtotal)}</span></div>
-        <div class="struk-row"><span>Diskon</span><span class="v">${formatRupiah(diskon)}</span></div>
+        <div class="struk-row"><span>Subtotal (${totalQty} qty)</span><span class="v">${escapeHtml(tot.total_harga || 'Rp 0')}</span></div>
+        <div class="struk-row"><span>Diskon</span><span class="v">${escapeHtml(tot.total_potongan || 'Rp 0')}</span></div>
         <hr class="struk-hr">
-        <div class="struk-row struk-total"><span>TOTAL</span><span class="v">${formatRupiah(total)}</span></div>
-        <div class="struk-row"><span>Bayar</span><span class="v">${formatRupiah(bayar)}</span></div>
-        <div class="struk-row"><span>Kembalian</span><span class="v">${formatRupiah(kembali)}</span></div>
+        <div class="struk-row struk-total"><span>TOTAL</span><span class="v">${escapeHtml(tot.total_bayar || 'Rp 0')}</span></div>
+        <div class="struk-row"><span>Bayar</span><span class="v">${escapeHtml(tot.dibayar || 'Rp 0')}</span></div>
+        <div class="struk-row"><span>Kembalian</span><span class="v">${escapeHtml(tot.kembalian || 'Rp 0')}</span></div>
+        ${showSisa ? `<div class="struk-row"><span>Sisa</span><span class="v">${escapeHtml(tot.sisa_pembayaran)}</span></div>` : ''}
         <hr class="struk-hr">
-        <div class="struk-center" style="font-size:11px;color:#475569;">Terima kasih telah berbelanja</div>
+        <div class="struk-center" style="font-size:11px;color:#475569;">${escapeHtml(d.footer || 'Terima kasih telah berbelanja')}</div>
     `;
         }
 
@@ -1452,7 +1940,7 @@
                 return;
             }
             w.document.write(`
-        <html><head><title>Struk ${escapeHtml(lastStrukData?.nota || '')}</title>
+        <html><head><title>Struk ${escapeHtml(lastStrukData?.nota?.no_nota || '')}</title>
         <style>
             body{font-family:'Courier New',monospace;font-size:12px;padding:12px;max-width:300px;margin:auto;color:#000;}
             .struk-center{text-align:center;} .struk-title{font-size:15px;font-weight:800;}
@@ -1477,7 +1965,7 @@
             const el = document.getElementById('struk-paper');
             html2pdf().set({
                 margin: 6,
-                filename: `Struk-${lastStrukData?.nota || 'kasir'}.pdf`,
+                filename: `Struk-${lastStrukData?.nota?.no_nota || 'kasir'}.pdf`,
                 image: {
                     type: 'jpeg',
                     quality: 0.98
@@ -1509,6 +1997,262 @@
             $('#pos-last-stock').text('Stok Toko: -');
             $('#pos-scan-feedback').text('');
             setTimeout(() => $('#pos-scan-input').focus(), 100);
+        }
+        let currentDetail = null;
+        let detTab = 'ringkasan';
+
+        async function fetchDetailKasir(id) {
+            const res = await renderAPI('GET', '{{ route('tb.kasir.detail') }}', {
+                id: id
+            });
+            return res?.data?.data ?? null;
+        }
+
+        async function openDetailKasir(publicId) {
+            detTab = 'ringkasan';
+            currentDetail = null;
+            $('#det-nota').text('Memuat...');
+            $('#det-tanggal').text('');
+            $('#det-footer').addClass('d-none');
+            $('#det-body').html(
+                '<div class="text-center py-5"><div class="spinner-border text-success" role="status"></div><p class="mt-3 mb-0">Memuat data...</p></div>'
+            );
+            $('#modal-detail').modal('show');
+
+            try {
+                const result = await fetchDetailKasir(publicId);
+                if (!result || !result.kasir) throw new Error('empty');
+                renderDetail(result);
+            } catch (e) {
+                $('#det-body').html(
+                    '<p class="text-danger text-center my-4">Data tidak ditemukan atau gagal dimuat.</p>');
+            }
+        }
+
+        function renderDetail(result) {
+            currentDetail = result;
+            const k = result.kasir;
+            const grouped = result.grouped_details || [];
+            const rincian = result.detail_kasir || [];
+            const isGuest = !k.member || /^guest$/i.test(k.member);
+            const alamatMember = k.alamat_member && k.alamat_member !== '-' ? k.alamat_member : '';
+
+            $('#det-nota').text(k.nota || '-');
+            $('#det-tanggal').text(k.tanggal || '-');
+
+            const ringkasanHtml = grouped.length ? grouped.map(g => `
+        <div class="det-item">
+            <div>
+                <div class="font-weight-bold text-dark">${escapeHtml(g.nama_barang)}</div>
+                <small class="text-muted">${escapeHtml(g.qty)} x ${escapeHtml(g.harga)} · Diskon ${escapeHtml(g.diskon)}</small>
+            </div>
+            <div class="font-weight-bold text-dark text-nowrap">${escapeHtml(g.total_harga)}</div>
+        </div>`).join('') : '<p class="text-muted text-center my-3">Tidak ada item.</p>';
+
+            const rincianHtml = rincian.length ? rincian.map(d => {
+                const p = parseProductText(d.text);
+                const nama = d.barang?.nama_barang || p.nama;
+                const qrCode = p.qr || p.plain;
+                return `
+        <div class="det-item">
+            <div style="min-width:0; flex:1;">
+                <div class="font-weight-bold text-dark text-truncate" title="${escapeHtml(nama)}">${escapeHtml(nama)}</div>
+                <small class="text-muted d-block">${escapeHtml(qrCode)}</small>
+                <small class="text-muted">${escapeHtml(d.qty ?? 0)} x ${escapeHtml(d.harga ?? 0)} = ${escapeHtml(d.subtotal ?? 0)}</small>
+            </div>
+            <div class="d-flex" style="gap:6px;">
+                <button type="button" class="btn btn-sm btn-outline-secondary" title="Salin QR Code"
+                    onclick="copyQr('${encodeURIComponent(qrCode)}')"><i class="fa fa-copy"></i></button>
+                ${canDeleteKasir() ? `<button type="button" class="btn btn-sm btn-outline-danger" title="Hapus item ini"
+                            onclick="deleteDetailItem('${d.id}')"><i class="fa fa-trash"></i></button>` : ''}
+            </div>
+        </div>`;
+            }).join('') : '<p class="text-muted text-center my-3">Tidak ada rincian.</p>';
+
+            $('#det-body').html(`
+        <div class="det-info">
+            <div>
+                <div class="font-weight-bold text-dark"><i class="fa fa-building text-primary mr-1"></i>${escapeHtml(k.toko?.nama || '-')}</div>
+                <div class="text-muted small">${escapeHtml(k.toko?.alamat || '-')}</div>
+                <div class="font-weight-bold small mt-1">Kasir: ${escapeHtml(k.users?.nama || '-')}</div>
+            </div>
+            <div>
+                <div class="font-weight-bold text-dark"><i class="fa fa-user text-primary mr-1"></i>${escapeHtml(k.member || 'Guest')}</div>
+                <div class="text-muted small">${escapeHtml(isGuest ? 'Non-member / Umum' : (alamatMember || 'Member'))}</div>
+            </div>
+        </div>
+
+        <div class="det-total">
+            <div class="det-total-top">
+                <div><b>TOTAL TRANSAKSI</b> <small style="opacity:.8;">· ${escapeHtml(k.total_qty ?? 0)} qty</small></div>
+                <div class="amount">${escapeHtml(k.total ?? 0)}</div>
+            </div>
+            <div class="det-total-grid">
+                <div><small>Subtotal</small><b>${escapeHtml(k.total_nominal ?? 0)}</b></div>
+                <div><small>Diskon</small><b class="text-danger">${escapeHtml(k.total_diskon ?? 0)}</b></div>
+                <div><small>Bayar</small><b class="text-success">${escapeHtml(k.total_bayar ?? 0)}</b></div>
+                <div><small>Kembali</small><b>${escapeHtml(k.total_kembalian ?? 0)}</b></div>
+            </div>
+        </div>
+
+        <div class="det-tabs">
+            <button type="button" class="det-tab" data-tab="ringkasan"><i class="fa fa-layer-group mr-1"></i>Ringkasan (${grouped.length})</button>
+            <button type="button" class="det-tab" data-tab="qr"><i class="fa fa-list-check mr-1"></i>Rincian QR (${rincian.length})</button>
+        </div>
+        <div id="det-pane-ringkasan">${ringkasanHtml}</div>
+        <div id="det-pane-qr" class="d-none">${rincianHtml}</div>
+    `);
+
+            $('#det-btn-hapus').toggleClass('d-none', !canDeleteKasir());
+            $('#det-footer').removeClass('d-none');
+            applyDetTab();
+        }
+
+        function applyDetTab() {
+            $('.det-tab').removeClass('active').filter(`[data-tab="${detTab}"]`).addClass('active');
+            $('#det-pane-ringkasan').toggleClass('d-none', detTab !== 'ringkasan');
+            $('#det-pane-qr').toggleClass('d-none', detTab !== 'qr');
+        }
+
+        $(document).on('click', '.det-tab', function() {
+            detTab = $(this).data('tab');
+            applyDetTab();
+        });
+
+        function copyQr(encoded) {
+            const text = decodeURIComponent(encoded);
+            navigator.clipboard.writeText(text)
+                .then(() => notificationAlert('success', 'Berhasil', 'QR Code berhasil disalin'))
+                .catch(() => notificationAlert('error', 'Gagal', 'Gagal menyalin QR Code'));
+        }
+
+        function printFromDetail() {
+            const id = currentDetail?.kasir?.public_id;
+            if (id) openStrukPreview(id);
+        }
+
+        function openDeleteFromDetail() {
+            const k = currentDetail?.kasir;
+            if (k) openDeleteModal(k.public_id, k.nota, getActionTokoId(k));
+        }
+
+        // Hapus 1 item (sama seperti V1: stok batch di-rollback)
+        function deleteDetailItem(detailId) {
+            const k = currentDetail?.kasir;
+            if (!k) return;
+            const list = currentDetail.detail_kasir || [];
+            const item = list.find(x => String(x.id) === String(detailId));
+            const nama = item?.barang?.nama_barang || 'Produk';
+
+            swal({
+                title: 'Hapus Item Transaksi',
+                html: `<p class="font-weight-bold">Produk <span class="text-danger">${escapeHtml(nama)}</span> pada nota ${escapeHtml(k.nota)} akan dihapus!</p>
+               <p><small class="text-muted">Stok batch item ini akan dikembalikan (rollback).${list.length <= 1 ? ' Ini item terakhir, jadi nota bisa ikut hilang.' : ''}</small></p>`,
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Hapus Item',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                reverseButtons: true
+            }).then(async () => {
+                const res = await renderAPI('DELETE', '{{ route('tb.kasir.deleteDetail') }}', {
+                    transaksi_kasir_detail_id: detailId,
+                    deleted_by: POS_USER_ID,
+                    toko_id: getActionTokoId(k)
+                }).then(r => r).catch(e => e.response);
+
+                swal.close();
+
+                if (res?.status == 200) {
+                    notificationAlert('success', 'Pemberitahuan', res.data.message);
+                    loadHistory(histPage);
+                    const fresh = await fetchDetailKasir(k.public_id).catch(() => null);
+                    if (fresh && fresh.kasir && (fresh.detail_kasir || []).length) {
+                        renderDetail(fresh);
+                    } else {
+                        $('#modal-detail').modal('hide');
+                    }
+                } else {
+                    notificationAlert('error', 'Gagal', res?.data?.message || 'Terjadi kesalahan sistem.');
+                }
+            }).catch(swal.noop);
+        }
+
+        let hapusTarget = null;
+
+        function openDeleteModal(publicId, nota, tokoId) {
+            hapusTarget = {
+                id: publicId,
+                nota: nota,
+                tokoId: tokoId || (POS_TOKO_ID > 0 ? POS_TOKO_ID : USER_TOKO_ID)
+            };
+            $('#hapus-nota').text(nota || '');
+            $('#hapus-pin').val('');
+            $('#hapus-pesan').val('');
+            $('#hapus-submit').prop('disabled', false).text('Hapus Permanen');
+            $('#modal-hapus').modal('show');
+            setTimeout(() => $('#hapus-pin').trigger('focus'), 400);
+        }
+
+        async function submitDeleteTransaction() {
+            if (!hapusTarget) return;
+
+            const pin = ($('#hapus-pin').val() || '').trim();
+            const message = ($('#hapus-pesan').val() || '').trim();
+
+            if (!pin) {
+                notificationAlert('error', 'Gagal', 'PIN tidak boleh kosong!');
+                return;
+            }
+            if (!message) {
+                notificationAlert('error', 'Gagal', 'Alasan penghapusan tidak boleh kosong!');
+                return;
+            }
+
+            const $btn = $('#hapus-submit');
+            $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin mr-1"></i> Menghapus...');
+
+            const res = await renderAPI('DELETE', '{{ route('tb.kasir.delete') }}', {
+                public_id: hapusTarget.id,
+                deleted_by: POS_USER_ID,
+                toko_id: hapusTarget.tokoId,
+                message: message,
+                pin: pin
+            }).then(r => r).catch(e => e.response);
+
+            if (res?.status == 200) {
+                $('#modal-hapus').modal('hide');
+                $('#modal-detail').modal('hide');
+
+                if (hapusTarget.id === lastKasirPublicId) {
+                    $('#pos-success-banner').addClass('d-none');
+                    lastKasirPublicId = null;
+                }
+
+                notificationAlert('success', 'Pemberitahuan', res.data.message);
+                setTimeout(() => loadHistory(histPage), 400);
+            } else {
+                notificationAlert('error', 'Gagal', res?.data?.message || 'Terjadi kesalahan.');
+                $btn.prop('disabled', false).text('Hapus Permanen');
+            }
+        }
+
+        $(document).on('keydown', '#hapus-pin', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                submitDeleteTransaction();
+            }
+        });
+
+        function getTanggalPayload() {
+            const now = new Date();
+            const jam = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+            let t = ($('#pos-tanggal').val() || '').trim() || ymd(now);
+
+            if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return `${t} ${jam}`; // hanya tanggal
+            if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(t)) return `${t}:${pad2(now.getSeconds())}`; // tanpa detik
+            return t;
         }
     </script>
 @endsection

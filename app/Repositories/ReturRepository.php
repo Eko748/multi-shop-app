@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Models\ReturMemberDetail;
 use App\Models\ReturSupplier;
+use Carbon\Carbon;
 
 class ReturRepository
 {
@@ -15,29 +16,41 @@ class ReturRepository
     public function getReturData(int $month, int $year, $tokoId = null): array
     {
         $isFilteredByToko = !empty($tokoId) && strtolower((string) $tokoId) !== 'all';
+        $endDate = Carbon::create($year, $month, 1)->endOfMonth()->toDateTimeString();
 
-        // 1. Stok Retur Member (Belum dikirim ke supplier)
-        $returMemberQuery = ReturMemberDetail::whereYear('created_at', $year)
-            ->whereMonth('created_at', '<=', $month)
+        // 1. Stok Retur Member (Belum dikirim ke supplier per $endDate)
+        $returMemberQuery = ReturMemberDetail::where('created_at', '<=', $endDate)
             ->when($isFilteredByToko, function ($query) use ($tokoId) {
                 $query->whereHas('retur', function ($q) use ($tokoId) {
                     $q->where('toko_id', $tokoId);
                 });
             });
 
+        $subQueryKeSupplier = 'COALESCE((
+            SELECT SUM(rsd.qty)
+            FROM retur_supplier_detail rsd
+            INNER JOIN retur_supplier rs ON rs.id = rsd.retur_supplier_id
+            WHERE rsd.retur_member_detail_id = retur_member_detail.id
+              AND rs.deleted_at IS NULL
+              AND rs.tanggal <= ?
+        ), 0)';
+
         $returMember = $returMemberQuery
-            ->selectRaw('
-                SUM((qty_request - IFNULL(qty_ke_supplier, 0)) * hpp) as total_hpp,
-                SUM(qty_request - IFNULL(qty_ke_supplier, 0)) as total_qty
-            ')
+            ->selectRaw("
+                SUM(GREATEST(qty_request - {$subQueryKeSupplier}, 0) * hpp) as total_hpp,
+                SUM(GREATEST(qty_request - {$subQueryKeSupplier}, 0)) as total_qty
+            ", [$endDate, $endDate])
             ->first();
 
-        // 2. Stok Proses Retur Supplier (Hanya yang status 'proses' dan belum diverifikasi / verify_date NULL)
+        // 2. Stok Proses Retur Supplier (Masih proses per $endDate: tanggal <= $endDate dan belum diverifikasi per $endDate)
         $returSupplierQuery = ReturSupplier::query()
-            ->where('status', 'proses')
-            ->whereNull('verify_date')
-            ->whereYear('tanggal', $year)
-            ->whereMonth('tanggal', '<=', $month)
+            ->where('tanggal', '<=', $endDate)
+            ->where(function ($q) use ($endDate) {
+                $q->where(function ($sub) {
+                    $sub->where('status', 'proses')
+                        ->whereNull('verify_date');
+                })->orWhere('verify_date', '>', $endDate);
+            })
             ->when($isFilteredByToko, function ($query) use ($tokoId) {
                 $query->where('toko_id', $tokoId);
             });

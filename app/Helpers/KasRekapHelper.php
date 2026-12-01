@@ -77,8 +77,8 @@ class KasRekapHelper
 
         $transaksi->save();
 
-        // Update saldo kas pakai selisih
-        $selisih = $sumber->total_nominal - $oldNominal;
+        // Update saldo kas pakai selisih aktual (atau delta pendapatan saat rollback)
+        $selisih = $pendapatan < 0 ? $pendapatan : ($sumber->total_nominal - $oldNominal);
         $kas->saldo += $selisih;
         $kas->save();
 
@@ -91,8 +91,16 @@ class KasRekapHelper
 
         if (! $historyNow) {
             $lastHistory = KasSaldoHistory::where('kas_id', $kas->id)
+                ->where(function ($q) use ($tahunNow, $bulanNow) {
+                    $q->where('tahun', '<', $tahunNow)
+                        ->orWhere(function ($sub) use ($tahunNow, $bulanNow) {
+                            $sub->where('tahun', $tahunNow)
+                                ->where('bulan', '<', $bulanNow);
+                        });
+                })
                 ->orderByDesc('tahun')
                 ->orderByDesc('bulan')
+                ->orderByDesc('id')
                 ->first();
 
             $saldoAwal = $lastHistory ? $lastHistory->saldo_akhir : 0;
@@ -215,8 +223,16 @@ class KasRekapHelper
 
         if (! $historyNow) {
             $lastHistory = KasSaldoHistory::where('kas_id', $kas->id)
+                ->where(function ($q) use ($tahunNow, $bulanNow) {
+                    $q->where('tahun', '<', $tahunNow)
+                        ->orWhere(function ($sub) use ($tahunNow, $bulanNow) {
+                            $sub->where('tahun', $tahunNow)
+                                ->where('bulan', '<', $bulanNow);
+                        });
+                })
                 ->orderByDesc('tahun')
                 ->orderByDesc('bulan')
+                ->orderByDesc('id')
                 ->first();
 
             $saldoAwal = $lastHistory ? $lastHistory->saldo_akhir : 0;
@@ -343,8 +359,16 @@ class KasRekapHelper
 
         if (! $historyNow) {
             $lastHistory = KasSaldoHistory::where('kas_id', $kas->id)
+                ->where(function ($q) use ($tahunNow, $bulanNow) {
+                    $q->where('tahun', '<', $tahunNow)
+                        ->orWhere(function ($sub) use ($tahunNow, $bulanNow) {
+                            $sub->where('tahun', $tahunNow)
+                                ->where('bulan', '<', $bulanNow);
+                        });
+                })
                 ->orderByDesc('tahun')
                 ->orderByDesc('bulan')
+                ->orderByDesc('id')
                 ->first();
 
             $saldoAwal = $lastHistory ? $lastHistory->saldo_akhir : 0;

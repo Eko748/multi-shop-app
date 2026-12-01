@@ -68,6 +68,11 @@
                                     style="font-size: 10px;">{{ $countMobile }}</span>
                             @endif
                         </a>
+                        <a href="#!" id="soundToggleBtnMobile" onclick="event.preventDefault(); toggleSoundNotification();"
+                            class="dropdown-item d-flex align-items-center py-2">
+                            <i class="fa fa-volume-up mr-2 text-success" id="soundToggleIconMobile"></i>
+                            <span id="soundToggleTextMobile">Suara: Aktif</span>
+                        </a>
                         <a href="#!" id="fullscreenBtnMobile" class="dropdown-item d-flex align-items-center py-2">
                             <i class="feather icon-maximize mr-2 text-info"></i> Perluas Layar
                         </a>
@@ -105,6 +110,10 @@
                                 </span>
                             @endif
                         </a>
+                        <button type="button" class="neu-btn" id="soundToggleBtn" onclick="toggleSoundNotification()"
+                            title="Suara Notifikasi: Aktif (Klik untuk matikan)">
+                            <i class="fa fa-volume-up text-success" id="soundToggleIcon"></i>
+                        </button>
                         <button class="neu-btn" id="fullscreenBtn" title="Perluas layar">
                             <i class="feather icon-maximize"></i>
                         </button>

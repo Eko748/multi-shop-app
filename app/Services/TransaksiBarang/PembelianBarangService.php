@@ -522,9 +522,10 @@ class PembelianBarangService
 
             /**
              * =====================================================
-             * 4. ROLLBACK STOK
+             * 4. ROLLBACK STOK & STOCK BULANAN
              * =====================================================
              */
+            $stockBulananService = app(\App\Services\StockBulananService::class);
             foreach ($details as $detail) {
                 $batch  = $detail->stockBarangBatch;
                 $barang = $batch->stockBarang;
@@ -534,6 +535,17 @@ class PembelianBarangService
 
                 $barang->stok += $detail->qty;
                 $barang->save();
+
+                $jenisBarangId = $barang->barang->jenis_barang_id ?? null;
+                if ($jenisBarangId) {
+                    $stockBulananService->kurangiStokKeluar(
+                        tokoId: $tokoId,
+                        jenisBarangId: (int) $jenisBarangId,
+                        qty: (int) $detail->qty,
+                        nilaiAset: (float) ($detail->qty * ($batch->harga_beli ?? 0)),
+                        tanggal: $tanggal->toDateString()
+                    );
+                }
             }
 
             /**

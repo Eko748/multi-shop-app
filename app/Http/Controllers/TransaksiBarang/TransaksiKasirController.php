@@ -56,6 +56,13 @@ class TransaksiKasirController extends Controller
         return view('transaksi.kasir.index', compact('menu'));
     }
 
+    public function indexV2(Request $request)
+    {
+        $menu = ['Transaksi Kasir v2', $this->label[1]];
+
+        return view('transaksi.kasir.v2', compact('menu'));
+    }
+
     public function get(Request $request)
     {
         try {

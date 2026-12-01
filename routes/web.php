@@ -109,6 +109,7 @@ Route::middleware(['auth', 'ensure.toko'])->group(function () {
         Route::get('pembelian-barang/detail', [PembelianBarangController::class, 'detail'])->name('transaksi.pembelianbarang.detail')->middleware('permission:GET /pembelian-barang/detail');
         // Kasir Controller
         Route::get('kasir', [TransaksiKasirController::class, 'index'])->name('transaksi.kasir.index')->middleware('permission:GET /kasir');
+        Route::get('kasir-v2', [TransaksiKasirController::class, 'indexV2'])->name('transaksi.kasir.v2')->middleware('permission:GET /kasir');
         // Kasbon Controller
         Route::get('kasbon', [KasbonController::class, 'index'])->name('transaksi.index')->middleware('permission:GET /kasbon');
     });

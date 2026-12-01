@@ -103,6 +103,8 @@
                         @endif
                         <li><a class="dropdown-item" href="{{ route('transaksi.kasir.index') }}"><i
                                     class="fa fa-cash-register"></i> Transaksi Kasir</a></li>
+                        <li><a class="dropdown-item" href="{{ route('transaksi.kasir.v2') }}"><i
+                                    class="fa fa-qrcode"></i> Transaksi Kasir v2</a></li>
                         <li><a class="dropdown-item" href="{{ route('transaksi.index') }}"><i
                                     class="fa fa-money-bill"></i> Kasbon Member</a></li>
                     </ul>

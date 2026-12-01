@@ -285,10 +285,12 @@ class StockBarangController extends Controller
 
             $oldStock = $stok->stok;
             $totalHargaBeli = 0; // 🔑 total nilai kerugian HPP (stok mati)
+            $totalQtyDikosongkan = 0;
             $fTanggal = now();
 
-            // Ambil semua batch
+            // Ambil semua batch milik toko yang dipilih
             $batches = StockBarangBatch::where('stock_barang_id', $stok->id)
+                ->where('toko_id', $validated['toko_id'])
                 ->lockForUpdate()
                 ->get();
 
@@ -298,6 +300,7 @@ class StockBarangController extends Controller
                 }
 
                 $qtyDikosongkan = $batch->qty_sisa;
+                $totalQtyDikosongkan += $qtyDikosongkan;
 
                 // hitung HPP batch & nilai aset
                 $batchHargaBeli = $qtyDikosongkan * ($batch->harga_beli ?? 0);
@@ -325,8 +328,8 @@ class StockBarangController extends Controller
                 $batch->save();
             }
 
-            // Nolkan stok utama
-            $stok->stok = 0;
+            // Kurangi stok utama sesuai qty milik toko ini yang dikosongkan
+            $stok->stok = max(0, $stok->stok - $totalQtyDikosongkan);
             $stok->save();
 
             /* ============================
@@ -500,10 +503,15 @@ class StockBarangController extends Controller
             $piutangDataList = [];     // Akumulasi piutang (khusus Toko Mitra + status hilang)
 
             foreach ($request->reductions as $reduction) {
-                $batch = StockBarangBatch::lockForUpdate()
+                $batch = StockBarangBatch::where('toko_id', $tokoId)
+                    ->lockForUpdate()
                     ->find($reduction['stock_barang_batch_id']);
 
-                if (! $batch || $batch->qty_sisa <= 0) {
+                if (! $batch) {
+                    throw new \Exception("Batch ID {$reduction['stock_barang_batch_id']} tidak ditemukan untuk toko ini.");
+                }
+
+                if ($batch->qty_sisa <= 0) {
                     continue;
                 }
 

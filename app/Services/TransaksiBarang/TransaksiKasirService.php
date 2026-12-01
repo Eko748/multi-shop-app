@@ -653,15 +653,26 @@ class TransaksiKasirService
                 throw new \Exception('Detail barang tidak ditemukan pada transaksi ini.');
             }
 
+            $stockBulananService = app(\App\Services\StockBulananService::class);
             $tokoId = $header->toko_id;
+            $now = Carbon::now();
+            $todayStr = $now->toDateTimeString();
             $tanggal = Carbon::parse($header->tanggal);
-            $tahun = $tanggal->year;
-            $bulan = $tanggal->month;
+            $isBulanLalu = $tanggal->format('Y-m') < $now->format('Y-m');
 
             // Ambil jenis_barang_id (diasumsikan satu jenis_barang untuk barang_id yang sama)
             $jenisId = $details->first()->stockBarangBatch->stockBarang->barang->jenis_barang_id ?? null;
             if (! $jenisId) {
                 throw new \Exception('Jenis barang tidak ditemukan.');
+            }
+
+            $kas = Kas::where('toko_id', $tokoId)
+                ->where('jenis_barang_id', $jenisId)
+                ->where('tipe_kas', 'kecil')
+                ->first() ?? Kas::where('toko_id', $tokoId)->first();
+
+            if (! $kas) {
+                throw new \Exception("Kas kecil untuk jenis_barang_id {$jenisId} belum dibuat.");
             }
 
             /**
@@ -684,94 +695,69 @@ class TransaksiKasirService
 
             /**
              * =====================================================
-             * ROLLBACK KAS & HISTORY SALDO
+             * ROLLBACK KAS, LABA RUGI, REKAP & STOK BULANAN
              * =====================================================
              */
-            $rekap = TransaksiKasirHarian::where([
-                'toko_id' => $tokoId,
-                'tanggal' => $tanggal->toDateString(),
-                'jenis_barang_id' => $jenisId,
-            ])->first();
+            if ($isBulanLalu) {
+                KasRekapHelper::syncKasFromKasirDelete(
+                    toko_id: $tokoId,
+                    jenis_barang_id: $jenisId,
+                    kas_id: $kas->id,
+                    tanggal: $todayStr,
+                    totalJual: $nominalTrx,
+                    totalBeli: $hargaBeliTrx,
+                    header: $header
+                );
 
-            if ($rekap) {
-                // A. Kurangi Kas Transaksi
-                $kasTransaksi = KasTransaksi::where([
-                    'kas_id' => $rekap->kas_id,
-                    'sumber_type' => TransaksiKasirHarian::class,
-                    'sumber_id' => $rekap->id,
+                $stockBulananService->kurangiStokKeluar(
+                    tokoId: $tokoId,
+                    jenisBarangId: $jenisId,
+                    qty: $qtyTrx,
+                    nilaiAset: $hargaBeliTrx,
+                    tanggal: $todayStr
+                );
+            } else {
+                $rekap = TransaksiKasirHarian::where([
+                    'toko_id' => $tokoId,
+                    'tanggal' => $tanggal->toDateString(),
+                    'jenis_barang_id' => $jenisId,
+                    'kas_id' => $kas->id,
                 ])->first();
 
-                if ($kasTransaksi) {
-                    $kasTransaksi->total_nominal = max(0, $kasTransaksi->total_nominal - $nominalTrx);
-                    $kasTransaksi->save();
-                }
+                if ($rekap) {
+                    $totalDetailNota = TransaksiKasirDetail::where('transaksi_kasir_id', $headerId)->count();
 
-                // B. Kurangi Saldo Kas Utama
-                $kas = Kas::find($rekap->kas_id);
-                if ($kas) {
-                    $kas->saldo = max(0, $kas->saldo - $nominalTrx);
-                    $kas->save();
-
-                    // C. Update History Saldo Bulanan
-                    $history = KasSaldoHistory::where([
-                        'kas_id' => $kas->id,
-                        'tahun' => $tahun,
-                        'bulan' => $bulan,
-                    ])->first();
-
-                    if ($history) {
-                        $history->saldo_akhir = max(0, $kas->saldo);
-                        $history->save();
-                    }
-                }
-            }
-
-            /**
-             * =====================================================
-             * ROLLBACK LABA RUGI BULANAN & TAHUNAN
-             * =====================================================
-             */
-            $labaRugi = LabaRugi::where(['toko_id' => $tokoId, 'tahun' => $tahun, 'bulan' => $bulan])->first();
-            if ($labaRugi) {
-                $labaRugi->pendapatan = max(0, $labaRugi->pendapatan - $nominalTrx);
-                $labaRugi->beban = max(0, $labaRugi->beban - $hargaBeliTrx);
-                $labaRugi->laba_bersih = $labaRugi->pendapatan - $labaRugi->beban;
-                $labaRugi->save();
-            }
-
-            $labaRugiTahunan = LabaRugiTahunan::where(['toko_id' => $tokoId, 'tahun' => $tahun])->first();
-            if ($labaRugiTahunan) {
-                $labaRugiTahunan->pendapatan = max(0, $labaRugiTahunan->pendapatan - $nominalTrx);
-                $labaRugiTahunan->beban = max(0, $labaRugiTahunan->beban - $hargaBeliTrx);
-                $labaRugiTahunan->laba_bersih = $labaRugiTahunan->pendapatan - $labaRugiTahunan->beban;
-                $labaRugiTahunan->save();
-            }
-
-            /**
-             * =====================================================
-             * UPDATE REKAP TRANSAKSI HARIAN
-             * =====================================================
-             */
-            if ($rekap) {
-                $rekap->total_qty = max(0, $rekap->total_qty - $qtyTrx);
-                $rekap->total_nominal = max(0, $rekap->total_nominal - $nominalTrx);
-                $rekap->total_bayar = max(0, $rekap->total_bayar - $nominalTrx);
-                $rekap->total_hpp = max(0, $rekap->total_hpp - $hppTrx);
-                $rekap->total_hpp_batch = max(0, $rekap->total_hpp_batch - $hppBatchTrx);
-                $rekap->total_harga_beli = max(0, $rekap->total_harga_beli - $hargaBeliTrx);
-
-                // Cek jumlah total detail item (all produk) yang ada di nota ini sekarang
-                $totalDetailNota = TransaksiKasirDetail::where('transaksi_kasir_id', $headerId)->count();
-
-                // Jika jumlah detail yang akan dihapus sama dengan total detail di nota,
-                // artinya seluruh isi nota habis terhapus. Maka total_transaksi berkurang 1.
-                if ($details->count() === $totalDetailNota) {
-                    if ($rekap->total_transaksi > 0) {
+                    if ($details->count() === $totalDetailNota && $rekap->total_transaksi > 0) {
                         $rekap->total_transaksi -= 1;
                     }
+
+                    $rekap->total_qty = max(0, $rekap->total_qty - $qtyTrx);
+                    $rekap->total_nominal = max(0, $rekap->total_nominal - $nominalTrx);
+                    $rekap->total_bayar = max(0, $rekap->total_bayar - $nominalTrx);
+                    $rekap->total_hpp = max(0, $rekap->total_hpp - $hppTrx);
+                    $rekap->total_hpp_batch = max(0, $rekap->total_hpp_batch - $hppBatchTrx);
+                    $rekap->total_harga_beli = max(0, $rekap->total_harga_beli - $hargaBeliTrx);
+                    $rekap->updated_by = $data['deleted_by'] ?? null;
+                    $rekap->save();
+
+                    KasRekapHelper::syncKasFromKasir(
+                        toko_id: $tokoId,
+                        jenis_barang_id: $jenisId,
+                        kas_id: $kas->id,
+                        tanggal: $tanggal->toDateString(),
+                        pendapatan: -$nominalTrx,
+                        beban: -$hargaBeliTrx,
+                        sumber: $rekap
+                    );
                 }
 
-                $rekap->save();
+                $stockBulananService->kurangiStokKeluar(
+                    tokoId: $tokoId,
+                    jenisBarangId: $jenisId,
+                    qty: $qtyTrx,
+                    nilaiAset: $hargaBeliTrx,
+                    tanggal: $tanggal->toDateString()
+                );
             }
 
             /**

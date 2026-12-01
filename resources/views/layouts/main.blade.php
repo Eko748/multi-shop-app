@@ -57,6 +57,7 @@
     <script src="{{ asset('js/bootstrap.min.js') }}"></script>
     <script src="{{ asset('js/select2.min.js') }}"></script>
     <script src="{{ asset('js/axios.js') }}"></script>
+    <script src="{{ asset('js/soundNotification.js') }}?v={{ filemtime(public_path('js/soundNotification.js')) }}"></script>
     <script src="{{ asset('js/restAPI.js') }}?v={{ filemtime(public_path('js/restAPI.js')) }}"></script>
     <script src="{{ asset('js/toastr.min.js') }}"></script>
     <script src="{{ asset('js/notification.js') }}"></script>

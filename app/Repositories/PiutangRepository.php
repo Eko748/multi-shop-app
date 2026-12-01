@@ -19,13 +19,14 @@ class PiutangRepository
     {
         $endDate = Carbon::create($year, $month, 1)->endOfMonth();
 
-        $data = Piutang::where('status', '0')
-            ->whereDate('tanggal', '<=', $endDate)
+        $data = Piutang::whereDate('tanggal', '<=', $endDate)
             // Filter toko_id HANYA JIKA $tokoId tidak kosong
             ->when(!empty($tokoId), function ($query) use ($tokoId) {
                 $query->where('toko_id', $tokoId);
             })
-            ->withSum('piutangDetail', 'nominal')
+            ->withSum(['piutangDetail' => function ($q) use ($endDate) {
+                $q->where('created_at', '<=', $endDate);
+            }], 'nominal')
             ->get();
 
         $grouped = [

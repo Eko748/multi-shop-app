@@ -19,30 +19,33 @@ class HutangRepository
     {
         $endDate = Carbon::create($year, $month, 1)->endOfMonth();
 
-        return Hutang::where('status', 0)
-            ->whereDate('tanggal', '<=', $endDate)
+        return Hutang::whereDate('tanggal', '<=', $endDate)
             // Filter toko_id HANYA JIKA $tokoId tidak kosong
             ->when(!empty($tokoId), function ($query) use ($tokoId) {
                 $query->where('toko_id', $tokoId);
             })
-            ->withSum('hutangDetail', 'nominal')
+            ->withSum(['hutangDetail' => function ($q) use ($endDate) {
+                $q->where('created_at', '<=', $endDate);
+            }], 'nominal')
             ->get()
-            ->map(function ($item, $index) {
-
-                $sisaNilai = (float) $item->sisa;
+            ->map(function ($item) {
+                $sisaNilai = (float) $item->nominal - (float) ($item->hutang_detail_sum_nominal ?? 0);
 
                 $jenis = $item->jangka === 'pendek'
                     ? 'Hutang Jangka Pendek'
                     : 'Hutang Jangka Panjang';
 
                 return [
-                    "kode"   => "III." . ($index + 1),
                     "nama"   => "$jenis - {$item->keterangan}",
                     "nilai"  => $sisaNilai,
                     "format" => 'Rp ' . number_format($sisaNilai, 0, ',', '.'),
                 ];
             })
+            ->filter(fn ($item) => $item['nilai'] > 0)
             ->values()
+            ->map(function ($item, $index) {
+                return array_merge(['kode' => 'III.' . ($index + 1)], $item);
+            })
             ->toArray();
     }
 

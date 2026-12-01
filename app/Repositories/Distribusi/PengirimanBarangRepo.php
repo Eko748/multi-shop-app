@@ -36,11 +36,15 @@ class PengirimanBarangRepo
 
     public function getStokPengirimanBarang(int $month, int $year, $idToko = null): array
     {
+        $endDate = Carbon::create($year, $month, 1)->endOfMonth();
+
         $details = PengirimanBarangDetail::where('qty_send', '>', 0)
-            ->whereHas('pengirimanBarang', function ($q) use ($idToko, $month, $year) {
-                $q->where('status', 'progress')
-                    ->whereMonth('send_at', $month)
-                    ->whereYear('send_at', $year)
+            ->whereHas('pengirimanBarang', function ($q) use ($idToko, $endDate) {
+                $q->where('send_at', '<=', $endDate)
+                    ->where(function ($sub) use ($endDate) {
+                        $sub->where('status', 'progress')
+                            ->orWhere('verified_at', '>', $endDate);
+                    })
                     // Filter toko asal HANYA JIKA $idToko tidak kosong
                     ->when(! empty($idToko), function ($subQuery) use ($idToko) {
                         $subQuery->where('toko_asal_id', $idToko);

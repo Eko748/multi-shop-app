@@ -300,13 +300,20 @@ class KasService
             | 2. KELOLA HISTORI SALDO KAS
             -------------------------------------------*/
             $lastHistory = KasSaldoHistory::where('kas_id', $kas->id)
+                ->where(function ($q) use ($tahunNow, $bulanNow) {
+                    $q->where('tahun', '<', $tahunNow)
+                        ->orWhere(function ($sub) use ($tahunNow, $bulanNow) {
+                            $sub->where('tahun', $tahunNow)
+                                ->where('bulan', '<', $bulanNow);
+                        });
+                })
                 ->orderBy('tahun', 'desc')
                 ->orderBy('bulan', 'desc')
+                ->orderBy('id', 'desc')
                 ->first();
 
-            if ($lastHistory && ($lastHistory->bulan != $bulanNow || $lastHistory->tahun != $tahunNow)) {
-                $lastHistory->update(['saldo_akhir' => $kas->saldo]);
-                $kas->saldo_awal = $kas->saldo;
+            if ($lastHistory) {
+                $kas->saldo_awal = $lastHistory->saldo_akhir;
                 $kas->save();
             }
 
@@ -643,6 +650,52 @@ class KasService
         }
 
         DB::transaction(function () use ($pembelian, $deltaNominal, $userId, $edit) {
+
+            if ($pembelian->tipe === 'hutang') {
+                $hutang = Hutang::where('sumber_type', PembelianBarang::class)
+                    ->where('sumber_id', $pembelian->id)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (! $hutang) {
+                    throw new \Exception("Data hutang untuk pembelian nota {$pembelian->nota} tidak ditemukan.");
+                }
+
+                $oldNominal = (float) $hutang->nominal;
+                $sudahDibayar = (float) $hutang->hutangDetail()->sum('nominal');
+                $newNominal = $oldNominal + $deltaNominal;
+
+                if ($newNominal < $sudahDibayar) {
+                    throw new \Exception(
+                        'Nominal hutang tidak boleh lebih kecil dari total yang sudah dibayar (' .
+                        RupiahGenerate::build($sudahDibayar) . ').'
+                    );
+                }
+
+                $hutang->nominal = $newNominal;
+                $hutang->sisa = max(0, $newNominal - $sudahDibayar);
+                $hutang->status = $hutang->sisa <= 0 ? 1 : 0;
+                $hutang->save();
+
+                LogAktivitasGenerate::store(
+                    logName: 'Hutang',
+                    subjectType: Hutang::class,
+                    subjectId: $hutang->id,
+                    event: $edit ? 'Edit Data' : 'Hapus Data',
+                    properties: LogHelper::buildChanges(
+                        old: ['nominal' => TextGenerate::formatNumber($oldNominal)],
+                        new: [
+                            'nominal' => TextGenerate::formatNumber($newNominal),
+                            'delta_nominal' => TextGenerate::formatNumber($deltaNominal),
+                        ]
+                    ),
+                    description: ($edit ? 'Penyesuaian' : 'Pembatalan') . " hutang pembelian nota {$pembelian->nota}",
+                    userId: $userId,
+                    message: '(Sistem) Nominal hutang pembelian diperbarui'
+                );
+
+                return;
+            }
 
             $kas = Kas::where('id', $pembelian->kas_id)
                 ->lockForUpdate()

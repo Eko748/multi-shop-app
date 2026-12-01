@@ -736,8 +736,9 @@ class PengirimanBarangController extends Controller
                 throw new \Exception('Detail verifikasi tidak sesuai dengan detail pengiriman');
             }
 
-            // ✅ tipe_kas ditentukan SEKALI, dan dipakai konsisten
-            $tipeKasTujuan = $request->tipe_kas ?? 'kecil';
+            // ✅ tipe_kas ditentukan SEKALI, dan cabang wajib pakai kas 'kecil' agar terbaca di Neraca cabang
+            $isCabangTujuan = ! empty($tokoTujuan->parent_id);
+            $tipeKasTujuan = $isCabangTujuan ? 'kecil' : ($request->tipe_kas ?? 'kecil');
             $tipeKasAsal = 'kecil'; // sesuaikan jika aturan bisnis berbeda
 
             $hutangGrouped = [];
@@ -853,11 +854,25 @@ class PengirimanBarangController extends Controller
                 }
 
                 if ($qtyProblem > 0) {
+                    $batchOriginForProblem = $batchOrigin ?? StockBarangBatch::find($detail->stock_barang_batch_id);
+                    $nilaiHilang = round($qtyProblem * (float) ($batchOriginForProblem->harga_beli ?? 0), 2);
+
                     StockBarangBermasalah::create([
                         'stock_barang_batch_id' => $detail->stock_barang_batch_id,
                         'status' => 'hilang',
                         'qty' => $qtyProblem,
+                        'toko_id' => $pb->toko_asal_id,
                     ]);
+
+                    if ($nilaiHilang > 0) {
+                        KasService::updateLabaRugi(
+                            tokoId: $pb->toko_asal_id,
+                            tahun: (int) $waktuVerifikasi->year,
+                            bulan: (int) $waktuVerifikasi->month,
+                            tipe: 'out',
+                            nominal: $nilaiHilang
+                        );
+                    }
                 }
             }
 

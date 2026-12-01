@@ -119,12 +119,23 @@ function showNeracaUnbalancedModal(data) {
 if (typeof axios !== 'undefined') {
     axios.interceptors.response.use(
         function(response) {
+            const method = (response?.config?.method || '').toUpperCase();
+            const url = response?.config?.url || '';
+            if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method) && typeof window.playActionSound === 'function') {
+                window.playActionSound(method, url);
+            }
             return response;
         },
         function(error) {
             const data = error?.response?.data;
             if (data && data.neraca_unbalanced === true) {
                 showNeracaUnbalancedModal(data);
+            }
+            if (typeof window.playErrorSound === 'function') {
+                const method = (error?.config?.method || '').toUpperCase();
+                if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+                    window.playErrorSound();
+                }
             }
             return Promise.reject(error);
         }

@@ -1836,7 +1836,7 @@
                 <button type="button" class="hist-act text-success border-success" title="Cetak"
                     onclick="openStrukPreview('${row.id}')"><i class="fa fa-print"></i></button>
                 ${canDelete ? `<button type="button" class="hist-act text-danger border-danger" title="Hapus"
-                                onclick="openDeleteModal('${row.id}', '${escapeHtml(row.nota || '')}')"><i class="fa fa-trash-alt"></i></button>` : ''}
+                                    onclick="openDeleteModal('${row.id}', '${escapeHtml(row.nota || '')}')"><i class="fa fa-trash-alt"></i></button>` : ''}
             </td>
         </tr>
     `).join(''));
@@ -2064,7 +2064,7 @@
                 <button type="button" class="btn btn-sm btn-outline-secondary" title="Salin QR Code"
                     onclick="copyQr('${encodeURIComponent(qrCode)}')"><i class="fa fa-copy"></i></button>
                 ${canDeleteKasir() ? `<button type="button" class="btn btn-sm btn-outline-danger" title="Hapus item ini"
-                            onclick="deleteDetailItem('${d.id}')"><i class="fa fa-trash"></i></button>` : ''}
+                                onclick="deleteDetailItem('${d.id}')"><i class="fa fa-trash"></i></button>` : ''}
             </div>
         </div>`;
             }).join('') : '<p class="text-muted text-center my-3">Tidak ada rincian.</p>';
@@ -2254,5 +2254,19 @@
             if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(t)) return `${t}:${pad2(now.getSeconds())}`; // tanpa detik
             return t;
         }
+        // Tutup modal untuk Bootstrap 4 (data-dismiss) maupun Bootstrap 5 (data-bs-dismiss)
+        $(document).on('click', '[data-dismiss="modal"], [data-bs-dismiss="modal"]', function(e) {
+            e.preventDefault();
+            const $modal = $(this).closest('.modal');
+
+            if ($.fn.modal) {
+                $modal.modal('hide');
+            } else {
+                // cadangan kalau plugin jQuery modal tidak tersedia
+                $modal.removeClass('show').hide();
+                $('.modal-backdrop').remove();
+                $('body').removeClass('modal-open').css('padding-right', '');
+            }
+        });
     </script>
 @endsection

@@ -17,6 +17,113 @@
             --pos-gold: #fde047;
         }
 
+        .pos-success-banner {
+            background: var(--pos-accent-soft);
+            border: 2px solid var(--pos-accent);
+            border-radius: 14px;
+            padding: 12px 16px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            animation: posSlideDown .25s ease;
+        }
+
+        @keyframes posSlideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .pos-success-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--pos-primary);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        /* STRUK */
+        .struk-paper {
+            background: #fff;
+            border: 1px dashed #94a3b8;
+            border-radius: 14px;
+            padding: 18px 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #0f172a;
+            max-width: 380px;
+            margin: 0 auto;
+        }
+
+        .struk-center {
+            text-align: center;
+        }
+
+        .struk-title {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .struk-sub {
+            font-size: 10px;
+            color: #475569;
+            text-transform: uppercase;
+        }
+
+        .struk-hr {
+            border: none;
+            border-top: 1px dashed #94a3b8;
+            margin: 10px 0;
+        }
+
+        .struk-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 3px 0;
+        }
+
+        .struk-row .v {
+            text-align: right;
+        }
+
+        .struk-item-name {
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        .struk-total {
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        #modal-struk .modal-content {
+            border: 3px solid var(--pos-primary);
+            border-radius: 22px;
+            overflow: hidden;
+        }
+
+        #modal-struk .modal-body {
+            background: #f1f5f9;
+            max-height: 65vh;
+            overflow-y: auto;
+        }
+
         .pos-v2-wrap {
             padding-bottom: 24px;
         }
@@ -249,7 +356,24 @@
     <div class="pcoded-main-container pos-v2-wrap">
         <div class="pcoded-content pt-1 mt-1">
             @include('components.breadcrumbs')
-
+            <div id="pos-success-banner" class="pos-success-banner d-none">
+                <div class="d-flex align-items-center" style="gap: 12px;">
+                    <div class="pos-success-icon"><i class="fa fa-check"></i></div>
+                    <div>
+                        <div class="font-weight-bold text-dark" id="banner-title">Transaksi Tersimpan</div>
+                        <small class="text-dark" id="banner-detail"></small>
+                    </div>
+                </div>
+                <div class="d-flex" style="gap: 8px;">
+                    <button type="button" class="btn btn-sm btn-dark font-weight-bold" onclick="openStrukPreview()">
+                        <i class="fa fa-print mr-1 text-warning"></i> Cetak Struk
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-success font-weight-bold"
+                        onclick="newTransaction()">
+                        Transaksi Baru
+                    </button>
+                </div>
+            </div>
             <div class="d-flex flex-wrap justify-content-between align-items-center mb-3" style="gap: 10px;">
                 <div class="pos-tab-switcher">
                     <button type="button" class="pos-tab-btn active" id="tab-btn-pos" onclick="switchPosTab('pos')">
@@ -342,7 +466,8 @@
 
                                 <!-- INPUT QR MANUAL / USB SCANNER -->
                                 <div class="mb-3">
-                                    <label class="pos-label" for="pos-scan-input">Scan / Input Kode QR atau Barcode</label>
+                                    <label class="pos-label" for="pos-scan-input">Scan / Input Kode QR atau
+                                        Barcode</label>
                                     <div class="input-group">
                                         <div class="input-group-prepend">
                                             <span class="input-group-text bg-white"><i
@@ -506,10 +631,38 @@
             </div>
         </div>
     </div>
+    <div class="modal fade" id="modal-struk" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 440px;">
+            <div class="modal-content">
+                <div class="modal-header bg-white">
+                    <h6 class="modal-title font-weight-bold">
+                        <i class="fa fa-print mr-2"></i> Preview Struk Kasir
+                    </h6>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Tutup">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div id="struk-paper" class="struk-paper">
+                        <div class="text-center text-muted py-4">Memuat struk...</div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-white d-flex" style="gap: 8px;">
+                    <button type="button" class="btn btn-light font-weight-bold flex-fill" onclick="downloadStrukPdf()">
+                        <i class="fa fa-download mr-1"></i> Unduh PDF
+                    </button>
+                    <button type="button" class="btn btn-dark font-weight-bold flex-fill" onclick="printStruk()">
+                        <i class="fa fa-print mr-1 text-warning"></i> Cetak
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection
 
 @section('asset_js')
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 @endsection
 
 @section('js')
@@ -613,6 +766,10 @@
                         };
                     }
                 }
+            });
+            
+            $('#pos-member').on('change', function() {
+                refreshCartPrices();
             });
 
             // Select2 Batch Barang
@@ -812,14 +969,14 @@
                     existing.qty += 1;
                 } else {
                     const priceOptions = Array.isArray(data.is_member_price) && data.is_member_price.length ?
-                        data.is_member_price :
-                        [{
+                        data.is_member_price : [{
                             id: 0,
                             text: 'Rp 0'
                         }];
 
                     cartItems.push({
                         barang_id: data.id,
+                        lookup_code: code, // <- baru: kode yang dipakai untuk mencari ulang harga
                         nama: namaBersih,
                         qr: parsed.qr,
                         qty: 1,
@@ -930,6 +1087,77 @@
             cartItems[idx].harga = parseFloat(val) || 0;
             renderCart();
         }
+        let priceRefreshToken = 0;
+
+        async function refreshCartPrices() {
+            if (cartItems.length === 0) return;
+
+            const token = ++priceRefreshToken;
+            const memberId = $('#pos-member').val() || 'guest';
+            const memberName = $('#pos-member option:selected').text() || 'Guest';
+            const snapshot = [...cartItems];
+
+            $('#pos-submit-btn').prop('disabled', true);
+            $('#pos-cart-items').css({
+                opacity: 0.5,
+                'pointer-events': 'none'
+            });
+            setScanFeedback('🔄 Memperbarui harga...', 'text-muted');
+
+            try {
+                const results = await Promise.all(snapshot.map(async item => {
+                    try {
+                        const res = await renderAPI('GET', '{{ route('sb.batch.getHargaJual') }}', {
+                            search: item.lookup_code || item.qr || item.nama,
+                            toko_id: POS_TOKO_ID,
+                            member_id: memberId
+                        });
+                        const data = res?.data?.data;
+                        // pastikan yang kembali memang barang yang sama
+                        if (!data || String(data.id) !== String(item.barang_id)) return null;
+                        if (!Array.isArray(data.is_member_price) || !data.is_member_price.length)
+                            return null;
+                        return data;
+                    } catch (e) {
+                        return null;
+                    }
+                }));
+
+                // Member diganti lagi saat proses berjalan -> abaikan hasil lama
+                if (token !== priceRefreshToken) return;
+
+                let failed = 0;
+                results.forEach((data, i) => {
+                    const item = snapshot[i];
+                    if (!data) {
+                        failed++;
+                        return;
+                    }
+                    item.price_options = data.is_member_price;
+                    item.harga = parseFloat(data.is_member_price[0].id) || 0;
+                });
+
+                renderCart();
+
+                if (selectedMetode === 'cashless') setUangPas();
+
+                if (failed > 0) {
+                    setScanFeedback(`⚠️ ${failed} barang gagal diperbarui`, 'text-warning');
+                    notificationAlert('warning', 'Sebagian Harga Gagal',
+                        `${failed} barang gagal diperbarui harganya. Periksa kembali harga di keranjang.`);
+                } else {
+                    setScanFeedback(`✅ Harga diperbarui untuk ${memberName}`, 'text-success');
+                }
+            } finally {
+                if (token === priceRefreshToken) {
+                    $('#pos-submit-btn').prop('disabled', false);
+                    $('#pos-cart-items').css({
+                        opacity: '',
+                        'pointer-events': ''
+                    });
+                }
+            }
+        }
 
         function removeCartItem(idx) {
             cartItems.splice(idx, 1);
@@ -1004,7 +1232,7 @@
         async function submitPosTransaction() {
             if (!POS_TOKO_ID || POS_TOKO_ID <= 0) {
                 notificationAlert('warning', 'Pilih Toko',
-                'Pilih toko spesifik di header sebelum menyimpan transaksi.');
+                    'Pilih toko spesifik di header sebelum menyimpan transaksi.');
                 return;
             }
             if (cartItems.length === 0) {
@@ -1045,22 +1273,31 @@
             try {
                 const res = await renderAPI('POST', '{{ route('tb.kasir.post') }}', payload);
                 const kasirPublicId = res?.data?.data?.public_id;
+                lastKasirPublicId = kasirPublicId || null;
 
                 clearCart();
                 loadHistory();
 
-                swal({
-                    title: 'Transaksi Berhasil!',
-                    text: res?.data?.message || 'Pembayaran berhasil disimpan.',
-                    type: 'success',
-                    showCancelButton: !!kasirPublicId,
-                    confirmButtonText: kasirPublicId ? 'Cetak Struk' : 'OK',
-                    cancelButtonText: 'Tutup'
-                }).then(result => {
-                    if (result && kasirPublicId) {
-                        printStrukV2(kasirPublicId);
-                    }
-                }).catch(() => {});
+                showSuccessBanner({
+                    nota: res?.data?.data?.nota || '',
+                    totalQty: totalQty,
+                    total: totalNominal,
+                    bayar: totalBayar
+                });
+
+                // Kalau response POST tidak membawa nomor nota, ambil dari data struk
+                if (kasirPublicId && !res?.data?.data?.nota) {
+                    fetchStrukData(kasirPublicId).then(d => {
+                        if (d?.nota) {
+                            $('#banner-title').text('Transaksi Tersimpan · ' + d.nota);
+                        }
+                    }).catch(() => {});
+                }
+
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
             } catch (err) {
                 const msg = err?.response?.data?.message || 'Terjadi kesalahan saat menyimpan transaksi.';
                 notificationAlert('error', 'Gagal', msg);
@@ -1086,7 +1323,7 @@
                 if (items.length === 0) {
                     $('#history-tbody').html(
                         '<tr><td colspan="8" class="text-center text-muted py-4">Belum ada data transaksi.</td></tr>'
-                        );
+                    );
                     return;
                 }
 
@@ -1112,42 +1349,166 @@
             }
         }
 
-        async function printStrukV2(publicId) {
+        let lastKasirPublicId = null;
+        let lastStrukData = null;
+
+        function pad2(n) {
+            return String(n).padStart(2, '0');
+        }
+
+        function formatTanggalStruk(raw) {
+            if (!raw) return '-';
+            const d = new Date(String(raw).replace(' ', 'T'));
+            if (isNaN(d.getTime())) return raw;
+            return `${pad2(d.getDate())}-${pad2(d.getMonth() + 1)}-${d.getFullYear()} ` +
+                `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+        }
+
+        async function fetchStrukData(publicId) {
+            const res = await renderAPI('GET', '{{ route('tb.kasir.print') }}', {
+                id: publicId
+            });
+            return res?.data?.data || null;
+        }
+
+        function buildStrukHtml(d) {
+            const details = d.details || [];
+
+            const subtotal = details.reduce((s, i) =>
+                s + (parseFloat(i.subtotal) || ((parseFloat(i.qty) || 0) * (parseFloat(i.nominal) || 0))), 0);
+            const totalQty = details.reduce((s, i) => s + (parseInt(i.qty, 10) || 0), 0);
+            const diskon = parseFloat(d.diskon ?? d.total_diskon ?? 0) || 0;
+            const total = parseFloat(d.total_nominal) || Math.max(subtotal - diskon, 0);
+            const bayar = parseFloat(d.total_bayar) || total;
+            const kembali = Math.max(bayar - total, 0);
+
+            const rows = details.map(i => {
+                const qty = parseInt(i.qty, 10) || 0;
+                const harga = parseFloat(i.nominal) || 0;
+                const sub = parseFloat(i.subtotal) || qty * harga;
+                const nama = parseProductText(i.nama_barang || i.barang || '-').nama;
+                return `
+            <div class="struk-item-name">${escapeHtml(nama)}</div>
+            <div class="struk-row">
+                <span>${qty} x ${formatRupiah(harga)}</span>
+                <span class="v">${formatRupiah(sub)}</span>
+            </div>`;
+            }).join('');
+
+            return `
+        <div class="struk-center">
+            <div class="struk-title">${escapeHtml(d.nama_toko || 'STRUK KASIR')}</div>
+            <div class="struk-sub">${escapeHtml(d.alamat_toko || d.alamat || '')}</div>
+        </div>
+        <hr class="struk-hr">
+        <div class="struk-row"><span>Nota</span><strong class="v">${escapeHtml(d.nota || '-')}</strong></div>
+        <div class="struk-row"><span>Tanggal</span><span class="v">${escapeHtml(formatTanggalStruk(d.tanggal))}</span></div>
+        <div class="struk-row"><span>Kasir</span><span class="v">${escapeHtml(d.kasir || d.nama_kasir || d.created_by_name || '-')}</span></div>
+        <div class="struk-row"><span>Member</span><strong class="v">${escapeHtml(d.nama_member || 'Guest')}</strong></div>
+        <hr class="struk-hr">
+        ${rows}
+        <hr class="struk-hr">
+        <div class="struk-row"><span>Subtotal (${totalQty} qty)</span><span class="v">${formatRupiah(subtotal)}</span></div>
+        <div class="struk-row"><span>Diskon</span><span class="v">${formatRupiah(diskon)}</span></div>
+        <hr class="struk-hr">
+        <div class="struk-row struk-total"><span>TOTAL</span><span class="v">${formatRupiah(total)}</span></div>
+        <div class="struk-row"><span>Bayar</span><span class="v">${formatRupiah(bayar)}</span></div>
+        <div class="struk-row"><span>Kembalian</span><span class="v">${formatRupiah(kembali)}</span></div>
+        <hr class="struk-hr">
+        <div class="struk-center" style="font-size:11px;color:#475569;">Terima kasih telah berbelanja</div>
+    `;
+        }
+
+        // Dipanggil dari tombol di banner (tanpa argumen) atau dari tabel riwayat (dengan id)
+        async function openStrukPreview(publicId) {
+            const id = publicId || lastKasirPublicId;
+            if (!id) return;
+
+            $('#struk-paper').html('<div class="text-center text-muted py-4">Memuat struk...</div>');
+            $('#modal-struk').modal('show');
+
             try {
-                const res = await renderAPI('GET', '{{ route('tb.kasir.print') }}', {
-                    id: publicId
-                });
-                const d = res?.data?.data;
-                if (!d) return;
-
-                const w = window.open('', '_blank', 'width=420,height=640');
-                if (!w) return;
-                const rowsHtml = (d.details || []).map(item => `
-                    <tr>
-                        <td>${item.nama_barang || item.barang || '-'}<br><small>${item.qty} x ${formatRupiah(item.nominal)}</small></td>
-                        <td style="text-align:right;vertical-align:bottom;">${formatRupiah(item.subtotal || (item.qty * item.nominal))}</td>
-                    </tr>
-                `).join('');
-
-                w.document.write(`
-                    <html><head><title>Struk ${d.nota || ''}</title>
-                    <style>body{font-family:monospace;font-size:12px;padding:12px;max-width:300px;margin:auto;}table{width:100%;border-collapse:collapse;}hr{border:none;border-top:1px dashed #333;}</style>
-                    </head><body>
-                    <div style="text-align:center;"><strong>${d.nama_toko || 'STRUK KASIR'}</strong><br><small>${d.nota || ''}</small><br><small>${d.tanggal || ''}</small></div>
-                    <hr><table>${rowsHtml}</table><hr>
-                    <table>
-                        <tr><td>Total</td><td style="text-align:right;"><strong>${formatRupiah(d.total_nominal)}</strong></td></tr>
-                        <tr><td>Bayar</td><td style="text-align:right;">${formatRupiah(d.total_bayar)}</td></tr>
-                        <tr><td>Kembali</td><td style="text-align:right;">${formatRupiah((d.total_bayar || 0) - (d.total_nominal || 0))}</td></tr>
-                    </table>
-                    <hr><div style="text-align:center;">Terima kasih!</div>
-                    <script>window.onload=function(){window.print();}<\/script>
-                    </body></html>
-                `);
-                w.document.close();
+                const d = await fetchStrukData(id);
+                if (!d) throw new Error('empty');
+                lastStrukData = d;
+                $('#struk-paper').html(buildStrukHtml(d));
             } catch (e) {
-                notificationAlert('error', 'Gagal', 'Gagal mengambil data struk.');
+                $('#struk-paper').html('<div class="text-center text-danger py-4">Gagal memuat data struk.</div>');
             }
+        }
+
+        // Tombol di tabel riwayat tetap memanggil printStrukV2('${row.id}')
+        function printStrukV2(publicId) {
+            openStrukPreview(publicId);
+        }
+
+        function printStruk() {
+            const html = $('#struk-paper').html();
+            if (!html) return;
+
+            const w = window.open('', '_blank', 'width=420,height=640');
+            if (!w) {
+                notificationAlert('warning', 'Popup Diblokir', 'Izinkan popup untuk mencetak struk.');
+                return;
+            }
+            w.document.write(`
+        <html><head><title>Struk ${escapeHtml(lastStrukData?.nota || '')}</title>
+        <style>
+            body{font-family:'Courier New',monospace;font-size:12px;padding:12px;max-width:300px;margin:auto;color:#000;}
+            .struk-center{text-align:center;} .struk-title{font-size:15px;font-weight:800;}
+            .struk-sub{font-size:10px;text-transform:uppercase;}
+            .struk-hr{border:none;border-top:1px dashed #333;margin:8px 0;}
+            .struk-row{display:flex;justify-content:space-between;gap:8px;margin:3px 0;}
+            .struk-row .v{text-align:right;} .struk-item-name{font-weight:700;margin-top:6px;}
+            .struk-total{font-size:14px;font-weight:800;}
+        </style></head>
+        <body>${html}
+        <script>window.onload=function(){window.print();}<\/script>
+        </body></html>
+    `);
+            w.document.close();
+        }
+
+        function downloadStrukPdf() {
+            if (typeof html2pdf === 'undefined') {
+                notificationAlert('error', 'Gagal', 'Library PDF belum dimuat.');
+                return;
+            }
+            const el = document.getElementById('struk-paper');
+            html2pdf().set({
+                margin: 6,
+                filename: `Struk-${lastStrukData?.nota || 'kasir'}.pdf`,
+                image: {
+                    type: 'jpeg',
+                    quality: 0.98
+                },
+                html2canvas: {
+                    scale: 2
+                },
+                jsPDF: {
+                    unit: 'mm',
+                    format: [80, 200],
+                    orientation: 'portrait'
+                }
+            }).from(el).save();
+        }
+
+        function showSuccessBanner(info) {
+            $('#banner-title').text('Transaksi Tersimpan' + (info.nota ? ' · ' + info.nota : ''));
+            $('#banner-detail').text(
+                `${info.totalQty} qty · Total ${formatRupiah(info.total)} · ` +
+                `Bayar ${formatRupiah(info.bayar)} · Kembalian ${formatRupiah(Math.max(info.bayar - info.total, 0))}`
+            );
+            $('#pos-success-banner').removeClass('d-none');
+        }
+
+        function newTransaction() {
+            $('#pos-success-banner').addClass('d-none');
+            lastKasirPublicId = null;
+            $('#pos-last-name').text('Belum ada item');
+            $('#pos-last-stock').text('Stok Toko: -');
+            $('#pos-scan-feedback').text('');
+            setTimeout(() => $('#pos-scan-input').focus(), 100);
         }
     </script>
 @endsection

@@ -282,7 +282,8 @@
                     <div class="col-lg-7 mb-3">
                         <div class="pos-card p-3 h-100 d-flex flex-column justify-content-between">
                             <div>
-                                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap" style="gap: 8px;">
+                                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap"
+                                    style="gap: 8px;">
                                     <div class="d-flex align-items-center" style="gap: 10px;">
                                         <div class="d-flex align-items-center justify-content-center rounded"
                                             style="width:38px;height:38px;background:#166534;color:#fff;">
@@ -292,12 +293,13 @@
                                             <div class="font-weight-bold text-dark" style="font-size: 14px;">
                                                 Scan QR / Barcode Produk
                                             </div>
-                                            <small class="text-muted">Gunakan scanner USB/Bluetooth atau kamera perangkat</small>
+                                            <small class="text-muted">Gunakan scanner USB/Bluetooth atau kamera
+                                                perangkat</small>
                                         </div>
                                     </div>
                                     <div class="d-flex align-items-center" style="gap: 6px;">
-                                        <button type="button" id="btn-switch-camera" class="btn btn-sm btn-outline-secondary d-none"
-                                            onclick="switchCameraDevice()">
+                                        <button type="button" id="btn-switch-camera"
+                                            class="btn btn-sm btn-outline-secondary d-none" onclick="switchCameraDevice()">
                                             <i class="fa fa-sync-alt mr-1"></i> Ganti Kamera
                                         </button>
                                         <button type="button" id="btn-toggle-camera" class="btn btn-sm btn-success"
@@ -313,7 +315,8 @@
                                     <div class="pos-camera-placeholder" id="pos-camera-placeholder">
                                         <i class="fa fa-camera fa-2x mb-2 d-block"></i>
                                         <div class="font-weight-bold">Kamera Scanner Siap</div>
-                                        <small>Klik <strong>Buka Kamera</strong> untuk memindai QR/Barcode langsung dari kamera device, atau langsung scan menggunakan scanner USB.</small>
+                                        <small>Klik <strong>Buka Kamera</strong> untuk memindai QR/Barcode langsung dari
+                                            kamera device, atau langsung scan menggunakan scanner USB.</small>
                                     </div>
                                 </div>
 
@@ -323,7 +326,8 @@
                                         <label class="pos-label" for="pos-tanggal">Tanggal Nota</label>
                                         <div class="input-group">
                                             <div class="input-group-prepend">
-                                                <span class="input-group-text bg-white"><i class="fa fa-calendar text-success"></i></span>
+                                                <span class="input-group-text bg-white"><i
+                                                        class="fa fa-calendar text-success"></i></span>
                                             </div>
                                             <input type="text" id="pos-tanggal" class="form-control" readonly>
                                         </div>
@@ -341,12 +345,14 @@
                                     <label class="pos-label" for="pos-scan-input">Scan / Input Kode QR atau Barcode</label>
                                     <div class="input-group">
                                         <div class="input-group-prepend">
-                                            <span class="input-group-text bg-white"><i class="fa fa-search text-muted"></i></span>
+                                            <span class="input-group-text bg-white"><i
+                                                    class="fa fa-search text-muted"></i></span>
                                         </div>
                                         <input type="text" id="pos-scan-input" class="form-control"
                                             placeholder="Scan atau ketik kode QR / Barcode lalu Enter..." autofocus>
                                         <div class="input-group-append">
-                                            <button type="button" class="btn btn-success font-weight-bold px-3" onclick="handleManualScan()">
+                                            <button type="button" class="btn btn-success font-weight-bold px-3"
+                                                onclick="handleManualScan()">
                                                 Scan
                                             </button>
                                         </div>
@@ -361,7 +367,8 @@
                             </div>
 
                             <!-- STATUS SCAN TERAKHIR -->
-                            <div class="pos-last-scan-box d-flex justify-content-between align-items-center flex-wrap" style="gap:6px;">
+                            <div class="pos-last-scan-box d-flex justify-content-between align-items-center flex-wrap"
+                                style="gap:6px;">
                                 <div>
                                     <span class="text-muted">Terakhir:</span>
                                     <strong id="pos-last-name" class="text-dark">Belum ada item</strong>
@@ -382,7 +389,8 @@
                                             <i class="fa fa-shopping-basket mr-1 text-warning"></i>
                                             KERANJANG (<span id="pos-cart-summary">0 ITEM • 0 QTY</span>)
                                         </span>
-                                        <button type="button" class="btn btn-xs btn-outline-light" onclick="clearCart()">
+                                        <button type="button" class="btn btn-xs btn-outline-light"
+                                            onclick="clearCart()">
                                             <i class="fa fa-redo mr-1"></i> Kosongkan
                                         </button>
                                     </div>
@@ -405,39 +413,50 @@
                             <!-- PEMBAYARAN -->
                             <div class="p-3 border-top bg-white">
                                 <div class="d-flex mb-3" style="gap: 8px;">
-                                    <button type="button" class="pos-method-btn active" id="btn-metode-cash" onclick="setMetode('cash')">
+                                    <button type="button" class="pos-method-btn active" id="btn-metode-cash"
+                                        onclick="setMetode('cash')">
                                         <i class="fa fa-money-bill-wave mr-1"></i> Cash
                                     </button>
-                                    <button type="button" class="pos-method-btn" id="btn-metode-cashless" onclick="setMetode('cashless')">
+                                    <button type="button" class="pos-method-btn" id="btn-metode-cashless"
+                                        onclick="setMetode('cashless')">
                                         <i class="fa fa-credit-card mr-1"></i> Cashless
                                     </button>
                                 </div>
 
                                 <div class="d-flex justify-content-between align-items-center mb-1">
                                     <label class="pos-label mb-0" for="pos-nominal-bayar">Nominal Bayar (Rp)</label>
-                                    <a href="javascript:void(0)" onclick="setUangPas()" class="text-success font-weight-bold" style="font-size: 12px;">
+                                    <a href="javascript:void(0)" onclick="setUangPas()"
+                                        class="text-success font-weight-bold" style="font-size: 12px;">
                                         Uang Pas (<span id="pos-uang-pas-label">Rp 0</span>)
                                     </a>
                                 </div>
-                                <input type="number" min="0" id="pos-nominal-bayar" class="form-control font-weight-bold mb-2"
-                                    value="0" oninput="updatePaymentSummary()" style="font-size: 16px;">
+                                <input type="number" min="0" id="pos-nominal-bayar"
+                                    class="form-control font-weight-bold mb-2" value="0"
+                                    oninput="updatePaymentSummary()" style="font-size: 16px;">
 
                                 <div class="pos-quick-grid mb-3">
                                     <button type="button" class="pos-quick-btn" onclick="setUangPas()">Pas</button>
-                                    <button type="button" class="pos-quick-btn" onclick="addNominalBayar(10000)">10rb</button>
-                                    <button type="button" class="pos-quick-btn" onclick="addNominalBayar(20000)">20rb</button>
-                                    <button type="button" class="pos-quick-btn" onclick="addNominalBayar(50000)">50rb</button>
-                                    <button type="button" class="pos-quick-btn" onclick="addNominalBayar(100000)">100rb</button>
-                                    <button type="button" class="pos-quick-btn" onclick="addNominalBayar(200000)">200rb</button>
+                                    <button type="button" class="pos-quick-btn"
+                                        onclick="addNominalBayar(10000)">10rb</button>
+                                    <button type="button" class="pos-quick-btn"
+                                        onclick="addNominalBayar(20000)">20rb</button>
+                                    <button type="button" class="pos-quick-btn"
+                                        onclick="addNominalBayar(50000)">50rb</button>
+                                    <button type="button" class="pos-quick-btn"
+                                        onclick="addNominalBayar(100000)">100rb</button>
+                                    <button type="button" class="pos-quick-btn"
+                                        onclick="addNominalBayar(200000)">200rb</button>
                                 </div>
 
                                 <div class="d-flex justify-content-between align-items-center mb-3 px-2 py-2 rounded"
                                     style="background: #f1f5f9;">
                                     <span class="font-weight-bold text-dark" style="font-size: 13px;">Kembalian</span>
-                                    <strong id="pos-kembalian-label" style="font-size: 16px;" class="text-success">Rp 0</strong>
+                                    <strong id="pos-kembalian-label" style="font-size: 16px;" class="text-success">Rp
+                                        0</strong>
                                 </div>
 
-                                <button type="button" id="pos-submit-btn" class="pos-pay-btn" onclick="submitPosTransaction()">
+                                <button type="button" id="pos-submit-btn" class="pos-pay-btn"
+                                    onclick="submitPosTransaction()">
                                     <i class="fa fa-check-circle mr-1"></i> Bayar & Simpan Transaksi
                                 </button>
                             </div>
@@ -511,6 +530,37 @@
             return 'Rp ' + (parseInt(num, 10) || 0).toLocaleString('id-ID');
         }
 
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Ubah text HTML dari API menjadi { nama, qr, plain }
+        function parseProductText(raw) {
+            const doc = new DOMParser().parseFromString(raw || '', 'text/html');
+            const plain = (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+
+            // Nama barang = span pertama (yang font-weight 550)
+            const nameEl = doc.body.querySelector('span');
+            let nama = nameEl ? nameEl.textContent.replace(/\s+/g, ' ').trim() : plain;
+
+            // Fallback: buang bagian " QR-xxxx — Stok: n" kalau span tidak ada
+            if (!nameEl) {
+                nama = plain.replace(/\s*QR-\S+.*$/i, '').trim();
+            }
+
+            const qrMatch = plain.match(/QR-[A-Za-z0-9]+/i);
+            return {
+                nama: nama || plain || 'Barang',
+                qr: qrMatch ? qrMatch[0] : '',
+                plain: plain
+            };
+        }
+
         function switchPosTab(tab) {
             if (tab === 'pos') {
                 $('#pos-tab-panel').removeClass('d-none');
@@ -556,7 +606,10 @@
                             text: m.nama || m.text || ('Member #' + m.id)
                         }));
                         return {
-                            results: [{ id: 'guest', text: 'Guest' }, ...mapped]
+                            results: [{
+                                id: 'guest',
+                                text: 'Guest'
+                            }, ...mapped]
                         };
                     }
                 }
@@ -593,7 +646,9 @@
                 templateSelection: function(data) {
                     return data.id ? data.id : data.text;
                 },
-                escapeMarkup: function(m) { return m; }
+                escapeMarkup: function(m) {
+                    return m;
+                }
             }).on('select2:select', function(e) {
                 const code = e.params.data.id;
                 if (code) {
@@ -640,7 +695,8 @@
             try {
                 availableCameras = await Html5Qrcode.getCameras();
                 if (!availableCameras || availableCameras.length === 0) {
-                    notificationAlert('warning', 'Kamera Tidak Ditemukan', 'Pastikan izin kamera diberikan pada browser.');
+                    notificationAlert('warning', 'Kamera Tidak Ditemukan',
+                        'Pastikan izin kamera diberikan pada browser.');
                     return;
                 }
 
@@ -663,8 +719,13 @@
             $('#pos-camera-reader').removeClass('d-none');
 
             await html5QrScanner.start(
-                cameraId,
-                { fps: 10, qrbox: { width: 220, height: 140 } },
+                cameraId, {
+                    fps: 10,
+                    qrbox: {
+                        width: 220,
+                        height: 140
+                    }
+                },
                 onCameraScanSuccess
             );
 
@@ -732,9 +793,12 @@
                     return;
                 }
 
+                const parsed = parseProductText(data.text);
+                const namaBersih = parsed.nama;
+
                 const maxQty = parseInt(data.qty, 10) || 0;
                 if (maxQty <= 0) {
-                    setScanFeedback('⚠️ Stok habis untuk ' + data.text, 'text-warning');
+                    setScanFeedback('⚠️ Stok habis untuk ' + namaBersih, 'text-warning');
                     if (typeof window.playErrorSound === 'function') window.playErrorSound();
                     return;
                 }
@@ -747,13 +811,17 @@
                     }
                     existing.qty += 1;
                 } else {
-                    const priceOptions = Array.isArray(data.is_member_price) && data.is_member_price.length
-                        ? data.is_member_price
-                        : [{ id: 0, text: 'Rp 0' }];
+                    const priceOptions = Array.isArray(data.is_member_price) && data.is_member_price.length ?
+                        data.is_member_price :
+                        [{
+                            id: 0,
+                            text: 'Rp 0'
+                        }];
 
                     cartItems.push({
                         barang_id: data.id,
-                        nama: data.text,
+                        nama: namaBersih,
+                        qr: parsed.qr,
                         qty: 1,
                         max_qty: maxQty,
                         harga: parseFloat(priceOptions[0].id) || 0,
@@ -762,7 +830,7 @@
                 }
 
                 if (typeof window.playScanBeep === 'function') window.playScanBeep();
-                $('#pos-last-name').text(data.text);
+                $('#pos-last-name').text(namaBersih); // .text() => aman, tidak render HTML
                 $('#pos-last-stock').text(`Stok Toko: ${maxQty}`);
                 setScanFeedback('✅ Ditambahkan ke keranjang', 'text-success');
 
@@ -790,14 +858,15 @@
             } else {
                 container.html(cartItems.map((item, idx) => {
                     const optionsHtml = item.price_options.map(opt =>
-                        `<option value="${opt.id}" ${parseFloat(opt.id) === item.harga ? 'selected' : ''}>${opt.text}</option>`
+                        `<option value="${opt.id}" ${parseFloat(opt.id) === item.harga ? 'selected' : ''}>${escapeHtml(opt.text)}</option>`
                     ).join('');
 
                     return `
                         <div class="pos-cart-item">
                             <div class="d-flex justify-content-between align-items-start mb-2">
                                 <div>
-                                    <div class="font-weight-bold text-dark" style="font-size: 13px;">${item.nama}</div>
+                                    <div class="font-weight-bold text-dark" style="font-size: 13px;">${escapeHtml(item.nama)}</div>
+                                        ${item.qr ? `<small class="text-muted">${escapeHtml(item.qr)}</small>` : ''}
                                     <div class="d-flex align-items-center mt-1" style="gap: 8px;">
                                         <small class="text-muted">@ ${formatRupiah(item.harga)}</small>
                                         <span class="badge" style="background:#dcfce7;color:#166534;">Stok: ${item.max_qty}</span>
@@ -880,7 +949,10 @@
                 totalQty += item.qty;
                 totalNominal += item.qty * item.harga;
             });
-            return { totalQty, totalNominal };
+            return {
+                totalQty,
+                totalNominal
+            };
         }
 
         function setMetode(metode) {
@@ -893,7 +965,9 @@
         }
 
         function setUangPas() {
-            const { totalNominal } = getTotals();
+            const {
+                totalNominal
+            } = getTotals();
             $('#pos-nominal-bayar').val(totalNominal);
             updatePaymentSummary();
         }
@@ -905,7 +979,10 @@
         }
 
         function updatePaymentSummary() {
-            const { totalQty, totalNominal } = getTotals();
+            const {
+                totalQty,
+                totalNominal
+            } = getTotals();
             const bayar = parseFloat($('#pos-nominal-bayar').val()) || 0;
             const kembalian = bayar - totalNominal;
 
@@ -926,7 +1003,8 @@
 
         async function submitPosTransaction() {
             if (!POS_TOKO_ID || POS_TOKO_ID <= 0) {
-                notificationAlert('warning', 'Pilih Toko', 'Pilih toko spesifik di header sebelum menyimpan transaksi.');
+                notificationAlert('warning', 'Pilih Toko',
+                'Pilih toko spesifik di header sebelum menyimpan transaksi.');
                 return;
             }
             if (cartItems.length === 0) {
@@ -934,7 +1012,10 @@
                 return;
             }
 
-            const { totalQty, totalNominal } = getTotals();
+            const {
+                totalQty,
+                totalNominal
+            } = getTotals();
             const totalBayar = parseFloat($('#pos-nominal-bayar').val()) || 0;
 
             if (totalBayar < totalNominal) {
@@ -1003,7 +1084,9 @@
                 $('#pos-history-count-badge').text(items.length);
 
                 if (items.length === 0) {
-                    $('#history-tbody').html('<tr><td colspan="8" class="text-center text-muted py-4">Belum ada data transaksi.</td></tr>');
+                    $('#history-tbody').html(
+                        '<tr><td colspan="8" class="text-center text-muted py-4">Belum ada data transaksi.</td></tr>'
+                        );
                     return;
                 }
 
@@ -1024,13 +1107,16 @@
                     </tr>
                 `).join(''));
             } catch (e) {
-                $('#history-tbody').html('<tr><td colspan="8" class="text-center text-danger py-4">Gagal memuat riwayat.</td></tr>');
+                $('#history-tbody').html(
+                    '<tr><td colspan="8" class="text-center text-danger py-4">Gagal memuat riwayat.</td></tr>');
             }
         }
 
         async function printStrukV2(publicId) {
             try {
-                const res = await renderAPI('GET', '{{ route('tb.kasir.print') }}', { id: publicId });
+                const res = await renderAPI('GET', '{{ route('tb.kasir.print') }}', {
+                    id: publicId
+                });
                 const d = res?.data?.data;
                 if (!d) return;
 

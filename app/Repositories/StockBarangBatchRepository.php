@@ -26,6 +26,7 @@ class StockBarangBatchRepository
         ")
             ->join('stock_barang', 'stock_barang.id', '=', "{$table}.stock_barang_id")
             ->join('barang', 'barang.id', '=', 'stock_barang.barang_id')
+            ->whereNull('barang.deleted_at')
             ->where("{$table}.qty_sisa", '>', 0);
 
         // =========================

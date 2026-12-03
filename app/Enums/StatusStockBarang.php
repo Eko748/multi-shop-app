@@ -6,7 +6,8 @@ enum StatusStockBarang: string
 {
     case HILANG = 'hilang';
     case MATI = 'mati';
-    case RUSAK = 'rusak';
+    case LEBIH = 'lebih';
+    case KURANG = 'kurang';
 
     public static function values(): array
     {

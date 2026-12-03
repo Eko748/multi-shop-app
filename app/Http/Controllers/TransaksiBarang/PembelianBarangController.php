@@ -1261,6 +1261,15 @@ class PembelianBarangController extends Controller
         }
     }
 
+    /**
+     * Edit detail pembelian.
+     *
+     * Aturan periode:
+     * - Transaksi bulan berjalan  -> dicatat di tanggal transaksi aslinya.
+     * - Transaksi bulan lalu      -> data historis laporan TIDAK disentuh,
+     *                                selisih dicatat sebagai penyesuaian
+     *                                di bulan berjalan ($tanggalEfektif).
+     */
     public function putDetail(Request $request)
     {
         $request->validate([
@@ -1268,7 +1277,14 @@ class PembelianBarangController extends Controller
             'qty' => 'required|numeric|min:1',
             'harga_barang' => 'required|numeric|min:0',
             'user_id' => 'required|integer|exists:users,id',
+            // wajib hanya untuk koreksi lintas periode (dicek di bawah)
+            'toko_id' => 'nullable|integer|exists:toko,id',
+            'pin' => 'nullable|string',
+            'message' => 'nullable|string',
         ]);
+
+        // Maksimal berapa bulan ke belakang yang boleh dikoreksi
+        $maxBulanKebelakang = 3;
 
         DB::beginTransaction();
         try {
@@ -1281,10 +1297,39 @@ class PembelianBarangController extends Controller
 
             $pembelian = $detail->pembelianBarang;
 
-            // 🔒 GUARD CLAUSE: KUNCI EDIT BULAN LALU (TUTUP BUKU)
+            // =====================================================================
+            // PENENTUAN PERIODE
+            // =====================================================================
             $tanggalTrx = Carbon::parse($pembelian->tanggal);
-            if ($tanggalTrx->format('Y-m') < Carbon::now()->format('Y-m')) {
-                throw new \Exception('Transaksi Pembelian bulan lalu yang telah tutup buku tidak dapat di-edit.');
+            $periodeAsal = $tanggalTrx->format('Y-m');
+            $periodeSekarang = now()->format('Y-m');
+            $isBulanLalu = $periodeAsal < $periodeSekarang;
+
+            // Tanggal yang dipakai untuk SEMUA pencatatan laporan akibat koreksi
+            $tanggalEfektif = $isBulanLalu ? now() : $tanggalTrx;
+
+            if ($isBulanLalu) {
+                // Batas waktu koreksi
+                $selisihBulan = $tanggalTrx->copy()->startOfMonth()
+                    ->diffInMonths(now()->startOfMonth());
+
+                if ($selisihBulan > $maxBulanKebelakang) {
+                    throw new \Exception(
+                        "Pembelian lebih dari {$maxBulanKebelakang} bulan lalu tidak dapat dikoreksi."
+                    );
+                }
+
+                // Koreksi lintas periode wajib PIN, toko, dan alasan
+                if (! $request->filled('pin') || ! $request->filled('toko_id') || ! $request->filled('message')) {
+                    throw new \Exception(
+                        'Koreksi pembelian bulan lalu wajib mengisi PIN, toko_id, dan alasan (message).'
+                    );
+                }
+
+                $pinCheck = PinCheck::validate($request->toko_id, $request->pin);
+                if (! $pinCheck['status']) {
+                    throw new \Exception($pinCheck['message']);
+                }
             }
 
             $editedBatch = $detail->stockBarangBatch;
@@ -1308,41 +1353,57 @@ class PembelianBarangController extends Controller
                 throw new \Exception("Qty tidak boleh kurang dari yang sudah keluar ({$qtyKeluar})");
             }
 
-            // --- Logika Adjustment Laba Rugi & Hutang/Kas (Tetap Sama) ---
+            if ($oldQty == $newQty && $oldHarga == $newHarga) {
+                DB::rollBack();
+
+                return $this->success(null, 200, 'Tidak ada perubahan data');
+            }
+
+            // =====================================================================
+            // ADJUSTMENT RECORD (jejak audit)
+            // =====================================================================
             $selisihHarga = $newHarga - $oldHarga;
             $nominalLabaRugi = $qtyKeluar * $selisihHarga;
             $nominalStok = $qtySisa * $selisihHarga;
 
-            if ($oldQty != $newQty || $oldHarga != $newHarga) {
-                PembelianBarangDetailAdjustment::create([
-                    'toko_id' => $pembelian->toko_id,
-                    'pembelian_barang_id' => $pembelian->id,
-                    'pembelian_barang_detail_id' => $detail->id,
-                    'stock_barang_batch_id' => $editedBatch->id,
-                    'old_qty' => $oldQty,
-                    'new_qty' => $newQty,
-                    'old_harga' => $oldHarga,
-                    'new_harga' => $newHarga,
-                    'selisih_harga' => $selisihHarga,
-                    'nominal_laba_rugi' => $nominalLabaRugi,
-                    'nominal_stok' => $nominalStok,
-                    'created_by' => $request->user_id,
-                ]);
-            }
+            PembelianBarangDetailAdjustment::create([
+                'toko_id' => $pembelian->toko_id,
+                'pembelian_barang_id' => $pembelian->id,
+                'pembelian_barang_detail_id' => $detail->id,
+                'stock_barang_batch_id' => $editedBatch->id,
+                'old_qty' => $oldQty,
+                'new_qty' => $newQty,
+                'old_harga' => $oldHarga,
+                'new_harga' => $newHarga,
+                'selisih_harga' => $selisihHarga,
+                'nominal_laba_rugi' => $nominalLabaRugi,
+                'nominal_stok' => $nominalStok,
+                // kolom baru (butuh migration)
+                'periode_asal' => $periodeAsal,
+                'periode_koreksi' => $tanggalEfektif->format('Y-m'),
+                'alasan' => $request->message,
+                'created_by' => $request->user_id,
+            ]);
 
-            if ($qtyKeluar > 0) {
+            // =====================================================================
+            // LABA RUGI (selisih HPP untuk barang yang sudah terjual)
+            // Dicatat di periode efektif, BUKAN di periode asal.
+            // =====================================================================
+            if ($qtyKeluar > 0 && $selisihHarga != 0) {
                 $labaNominal = abs($qtyKeluar * $selisihHarga);
                 $tokoId = $pembelian->toko_id;
-                $tahunNow = Carbon::parse($pembelian->tanggal)->year;
-                $bulanNow = Carbon::parse($pembelian->tanggal)->month;
-                $tipe = $selisihHarga > 0 ? ['out'] : ['in'];
+                $tahunEfektif = $tanggalEfektif->year;
+                $bulanEfektif = $tanggalEfektif->month;
+
+                // harga beli naik = beban bertambah (out); turun = beban berkurang (in)
+                $isIn = $selisihHarga < 0;
 
                 $labaRugi = LabaRugi::firstOrCreate(
-                    ['toko_id' => $tokoId, 'tahun' => $tahunNow, 'bulan' => $bulanNow],
+                    ['toko_id' => $tokoId, 'tahun' => $tahunEfektif, 'bulan' => $bulanEfektif],
                     ['pendapatan' => 0, 'beban' => 0, 'laba_bersih' => 0]
                 );
 
-                if ($tipe[0] === 'in') {
+                if ($isIn) {
                     $labaRugi->pendapatan += $labaNominal;
                 } else {
                     $labaRugi->beban += $labaNominal;
@@ -1351,11 +1412,11 @@ class PembelianBarangController extends Controller
                 $labaRugi->save();
 
                 $labaRugiTahunan = LabaRugiTahunan::firstOrCreate(
-                    ['toko_id' => $tokoId, 'tahun' => $tahunNow],
+                    ['toko_id' => $tokoId, 'tahun' => $tahunEfektif],
                     ['pendapatan' => 0, 'beban' => 0, 'laba_bersih' => 0]
                 );
 
-                if ($tipe[0] === 'in') {
+                if ($isIn) {
                     $labaRugiTahunan->pendapatan += $labaNominal;
                 } else {
                     $labaRugiTahunan->beban += $labaNominal;
@@ -1364,47 +1425,23 @@ class PembelianBarangController extends Controller
                 $labaRugiTahunan->save();
             }
 
+            // =====================================================================
+            // UPDATE DETAIL & BATCH
+            // =====================================================================
             $detail->update([
                 'qty' => $newQty,
                 'harga_beli' => $newHarga,
                 'subtotal' => $newSubtotal,
             ]);
 
-            // Recalc Batches
-            $batches = StockBarangBatch::where('stock_barang_id', $stockBarang->id)
-                ->orderBy('tanggal')
-                ->orderBy('id')
-                ->lockForUpdate()
-                ->get();
-
-            $hppStockLama = $stockBarang->hpp_baru;
-            $prevHpp = null;
-
-            foreach ($batches as $batch) {
-                if ($batch->id === $editedBatch->id) {
-                    $batch->qty_masuk = $newQty;
-                    $batch->qty_sisa = $newQty - $qtyKeluar;
-                    $batch->harga_beli = $newHarga;
-                }
-
-                if ($prevHpp !== null) {
-                    $batch->hpp_awal = $prevHpp;
-                }
-
-                if ($batch->qty_masuk > 0) {
-                    $batch->hpp_baru = (($batch->hpp_awal * $batch->stok_awal) + ($batch->qty_masuk * $batch->harga_beli)) / ($batch->stok_awal + $batch->qty_masuk);
-                } else {
-                    $batch->hpp_baru = $batch->hpp_awal;
-                }
-
-                $batch->save();
-                $prevHpp = $batch->hpp_baru;
-            }
+            $editedBatch->update([
+                'qty_masuk' => $newQty,
+                'qty_sisa' => $newQty - $qtyKeluar,
+                'harga_beli' => $newHarga,
+            ]);
 
             $stockBarang->update([
                 'stok' => $stockBarang->stok + $deltaQty,
-                'hpp_awal' => $hppStockLama,
-                'hpp_baru' => $prevHpp,
             ]);
 
             $pembelian->update([
@@ -1412,43 +1449,59 @@ class PembelianBarangController extends Controller
                 'total' => $pembelian->total + $deltaNilai,
             ]);
 
-            // =========================================================================
-            // 🟢 PERBAIKAN STOK BULANAN SERVICE (EDIT DETAIL PEMBELIAN)
-            // =========================================================================
+            // =====================================================================
+            // STOCK BULANAN (di periode efektif)
+            // qty dan nilai bisa berbeda arah (qty naik, harga turun),
+            // jadi tiap komponen diproses sendiri.
+            // =====================================================================
             $jenisBarangId = $stockBarang->barang->jenis_barang_id ?? null;
-            if ($jenisBarangId && ($deltaQty != 0 || $deltaNilai != 0)) {
-                if ($deltaQty >= 0 && $deltaNilai >= 0) {
-                    // Qty/Nilai Pembelian Bertambah -> Tambah Stok Masuk
+
+            if ($jenisBarangId) {
+                $tambahQty = max($deltaQty, 0);
+                $tambahNilai = max($deltaNilai, 0);
+                $kurangQty = max(-$deltaQty, 0);
+                $kurangNilai = max(-$deltaNilai, 0);
+
+                if ($tambahQty > 0 || $tambahNilai > 0) {
                     $stockBulananService->tambahStokMasuk(
                         tokoId: $pembelian->toko_id,
                         jenisBarangId: $jenisBarangId,
-                        qty: $deltaQty,
-                        nilaiAset: $deltaNilai,
-                        tanggal: $pembelian->tanggal
+                        qty: $tambahQty,
+                        nilaiAset: $tambahNilai,
+                        tanggal: $tanggalEfektif
                     );
-                } else {
-                    // Qty/Nilai Pembelian Berkurang -> Kurangi Stok Masuk
+                }
+
+                if ($kurangQty > 0 || $kurangNilai > 0) {
                     $stockBulananService->kurangiStokMasuk(
                         tokoId: $pembelian->toko_id,
                         jenisBarangId: $jenisBarangId,
-                        qty: abs($deltaQty),
-                        nilaiAset: abs($deltaNilai),
-                        tanggal: $pembelian->tanggal
+                        qty: $kurangQty,
+                        nilaiAset: $kurangNilai,
+                        tanggal: $tanggalEfektif
                     );
                 }
             }
 
+            // Hitung ulang HPP (satu kali saja, menggantikan loop manual)
             HppGenerate::recalcHpp($stockBarang->id);
 
-            // Update Kas & Hutang
+            // =====================================================================
+            // KAS (cash)
+            // =====================================================================
             if ($pembelian->tipe === 'cash' && $deltaNilai != 0) {
+                // PENTING: service ini harus membuat mutasi BARU bertanggal
+                // $tanggalEfektif (selisih saja), bukan mengubah mutasi lama.
                 KasService::updatePembelianBarang(
                     pembelian: $pembelian,
                     deltaNominal: $deltaNilai,
-                    userId: $request->user_id
+                    userId: $request->user_id,
                 );
             }
 
+            // =====================================================================
+            // HUTANG
+            // =====================================================================
             if ($pembelian->tipe === 'hutang' && $deltaNilai != 0) {
                 $hutang = Hutang::where('sumber_type', PembelianBarang::class)
                     ->where('sumber_id', $pembelian->id)
@@ -1477,7 +1530,13 @@ class PembelianBarangController extends Controller
                 ]);
 
                 $firstDetail = PembelianBarangDetail::where('pembelian_barang_id', $pembelian->id)->first();
-                $kasJenisBarang = $firstDetail && $firstDetail->barang ? $firstDetail->barang->jenis_barang_id : null;
+                $kasJenisBarang = $firstDetail && $firstDetail->barang
+                    ? $firstDetail->barang->jenis_barang_id
+                    : null;
+
+                // Mutasi kas koreksi selalu di periode efektif
+                $tanggalKas = $isBulanLalu ? $tanggalEfektif : $hutang->tanggal;
+                $ketHutang = $hutang->hutangTipe->tipe ?? 'Hutang Lainnya';
 
                 if ($deltaNilai > 0) {
                     KasService::neutralIN(
@@ -1487,9 +1546,9 @@ class PembelianBarangController extends Controller
                         total_nominal: $deltaNilai,
                         item: 'hutang',
                         kategori: 'Hutang',
-                        keterangan: $hutang->hutangTipe->tipe ?? 'Hutang Lainnya',
+                        keterangan: $ketHutang,
                         sumber: $hutang,
-                        tanggal: $hutang->tanggal
+                        tanggal: $tanggalKas
                     );
 
                     KasService::in(
@@ -1499,13 +1558,14 @@ class PembelianBarangController extends Controller
                         total_nominal: $deltaNilai,
                         item: 'kecil',
                         kategori: 'Hutang',
-                        keterangan: $hutang->hutangTipe->tipe ?? 'Hutang Lainnya',
+                        keterangan: $ketHutang,
                         sumber: $hutang,
-                        tanggal: $hutang->tanggal,
+                        tanggal: $tanggalKas,
                         laba: false
                     );
                 } else {
                     $absDelta = abs($deltaNilai);
+
                     KasService::neutralOUT(
                         toko_id: $hutang->toko_id,
                         jenis_barang_id: $kasJenisBarang,
@@ -1513,9 +1573,9 @@ class PembelianBarangController extends Controller
                         total_nominal: $absDelta,
                         item: 'hutang',
                         kategori: 'Hutang',
-                        keterangan: $hutang->hutangTipe->tipe ?? 'Hutang Lainnya',
+                        keterangan: $ketHutang,
                         sumber: $hutang,
-                        tanggal: $hutang->tanggal
+                        tanggal: $tanggalKas
                     );
 
                     KasService::out(
@@ -1525,9 +1585,9 @@ class PembelianBarangController extends Controller
                         total_nominal: $absDelta,
                         item: 'kecil',
                         kategori: 'Hutang',
-                        keterangan: $hutang->hutangTipe->tipe ?? 'Hutang Lainnya',
+                        keterangan: $ketHutang,
                         sumber: $hutang,
-                        tanggal: $hutang->tanggal,
+                        tanggal: $tanggalKas,
                         laba: false
                     );
                 }
@@ -1545,13 +1605,21 @@ class PembelianBarangController extends Controller
                     ],
                     description: "Update nominal hutang dari {$oldNominal} menjadi {$newNominal}",
                     userId: $request->user_id,
-                    message: '(Sistem) Update hutang dari edit pembelian.'
+                    message: $isBulanLalu
+                        ? "(Sistem) Koreksi lintas periode {$periodeAsal}: ".$request->message
+                        : '(Sistem) Update hutang dari edit pembelian.'
                 );
             }
 
             DB::commit();
 
-            return $this->success(null, 200, 'Detail pembelian berhasil diperbarui');
+            return $this->success(
+                null,
+                200,
+                $isBulanLalu
+                    ? "Koreksi berhasil. Selisih dicatat sebagai penyesuaian di periode {$tanggalEfektif->format('Y-m')}."
+                    : 'Detail pembelian berhasil diperbarui'
+            );
         } catch (\Throwable $e) {
             DB::rollBack();
 

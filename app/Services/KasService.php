@@ -667,8 +667,8 @@ class KasService
 
                 if ($newNominal < $sudahDibayar) {
                     throw new \Exception(
-                        'Nominal hutang tidak boleh lebih kecil dari total yang sudah dibayar (' .
-                        RupiahGenerate::build($sudahDibayar) . ').'
+                        'Nominal hutang tidak boleh lebih kecil dari total yang sudah dibayar ('.
+                        RupiahGenerate::build($sudahDibayar).').'
                     );
                 }
 
@@ -689,7 +689,7 @@ class KasService
                             'delta_nominal' => TextGenerate::formatNumber($deltaNominal),
                         ]
                     ),
-                    description: ($edit ? 'Penyesuaian' : 'Pembatalan') . " hutang pembelian nota {$pembelian->nota}",
+                    description: ($edit ? 'Penyesuaian' : 'Pembatalan')." hutang pembelian nota {$pembelian->nota}",
                     userId: $userId,
                     message: '(Sistem) Nominal hutang pembelian diperbarui'
                 );
@@ -711,11 +711,23 @@ class KasService
             $tahun = now()->year;
             $bulan = now()->month;
 
-            $history = KasSaldoHistory::where('kas_id', $kas->id)
-                ->where('tahun', $tahun)
-                ->where('bulan', $bulan)
+            $lastHistory = KasSaldoHistory::where('kas_id', $kas->id)
+                ->orderBy('tahun', 'desc')
+                ->orderBy('bulan', 'desc')
                 ->lockForUpdate()
                 ->first();
+
+            if ($lastHistory && ($lastHistory->tahun != $tahun || $lastHistory->bulan != $bulan)) {
+                // tutup bulan lalu dengan saldo SEBELUM koreksi
+                $lastHistory->update(['saldo_akhir' => $kas->saldo]);
+                $kas->saldo_awal = $kas->saldo;
+                $kas->save();
+            }
+
+            $history = KasSaldoHistory::firstOrCreate(
+                ['kas_id' => $kas->id, 'tahun' => $tahun, 'bulan' => $bulan],
+                ['saldo_awal' => $kas->saldo_awal, 'saldo_akhir' => $kas->saldo]
+            );
 
             /**
              * ======================================

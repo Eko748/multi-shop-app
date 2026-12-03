@@ -166,6 +166,17 @@
                         aria-label="Close"><i class="fa fa-xmark"></i></button>
                 </div>
                 <div class="modal-body">
+                    <hr>
+                    <div class="form-group">
+                        <label for="edit_pin">PIN Toko<sup class="text-danger">*</sup></label>
+                        <input type="password" id="edit_pin" class="form-control" placeholder="Masukkan PIN Toko"
+                            autocomplete="new-password" inputmode="numeric">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_message">Pesan / Alasan<sup class="text-danger">*</sup></label>
+                        <textarea id="edit_message" class="form-control" rows="3"
+                            placeholder="Contoh: Koreksi harga sesuai nota supplier"></textarea>
+                    </div>
                 </div>
             </div>
         </div>
@@ -914,11 +925,25 @@
                 }, 800); // ⏱️ delay 800ms (bisa ubah jadi 1000ms = 1 detik)
             });
 
+            $('#edit_pin, #edit_message').val('').removeClass('is-invalid');
             $('#modalEditDetail').modal('show');
         }
 
         async function submitEditDetail(e) {
             e.preventDefault();
+
+            const pin = $('#edit_pin').val().trim();
+            const message = $('#edit_message').val().trim();
+
+            $('#edit_pin').toggleClass('is-invalid', !pin);
+            $('#edit_message').toggleClass('is-invalid', !message);
+
+            if (!pin) {
+                return notificationAlert('error', 'Gagal', 'PIN tidak boleh kosong!');
+            }
+            if (!message) {
+                return notificationAlert('error', 'Gagal', 'Pesan tidak boleh kosong!');
+            }
 
             const submitBtn = $(e.target).find('button[type="submit"]');
             const originalBtnHTML = submitBtn.html();
@@ -926,59 +951,37 @@
             submitBtn
                 .html(
                     '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Memperbarui...'
-                )
+                    )
                 .prop('disabled', true);
 
-            const id = $('#edit_id_detail').val();
-            const qty = $('#edit_qty').val();
-            const harga_barang = $('#edit_harga_barang').val().replace(/\./g, '');
-
             const payload = {
-                id: id,
-                qty: qty,
-                harga_barang: harga_barang,
-                user_id: {{ auth()->user()->id }}
+                id: $('#edit_id_detail').val(),
+                qty: $('#edit_qty').val(),
+                harga_barang: $('#edit_harga_barang').val().replace(/\./g, ''),
+                user_id: {{ auth()->user()->id }},
+                toko_id: {{ auth()->user()->toko_id }},
+                pin: pin,
+                message: message
             };
 
             try {
-                let response = await renderAPI(
-                    'PUT',
-                    '{{ route('tb.pb.putDetail') }}',
-                    payload
-                );
+                let response = await renderAPI('PUT', '{{ route('tb.pb.putDetail') }}', payload);
 
                 if (response.status === 200) {
                     $('#modalEditDetail').modal('hide');
+                    notificationAlert('success', 'Berhasil', response.data.message || 'Data berhasil diperbarui!');
 
-                    notificationAlert(
-                        'success',
-                        'Berhasil',
-                        response.data.message || 'Data berhasil diperbarui!'
-                    );
-
-                    await getListData(
-                        defaultLimitPage,
-                        currentPage,
-                        defaultAscending,
-                        defaultSearch,
-                        customFilter
-                    );
-
+                    await getListData(defaultLimitPage, currentPage, defaultAscending, defaultSearch, customFilter);
                 } else {
-                    notificationAlert(
-                        'error',
-                        'Pemberitahuan',
-                        response.data.message || 'Gagal memperbarui data.'
-                    );
+                    notificationAlert('error', 'Pemberitahuan', response.data.message || 'Gagal memperbarui data.');
                 }
-
             } catch (error) {
+                const resp = error.response?.data;
                 notificationAlert(
                     'error',
                     'Kesalahan',
-                    error.response?.data?.message || 'Terjadi kesalahan server.'
+                    resp?.errors?.exception || resp?.message || 'Terjadi kesalahan server.'
                 );
-
             } finally {
                 submitBtn.html(originalBtnHTML).prop('disabled', false);
             }

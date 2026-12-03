@@ -166,17 +166,6 @@
                         aria-label="Close"><i class="fa fa-xmark"></i></button>
                 </div>
                 <div class="modal-body">
-                    <hr>
-                    <div class="form-group">
-                        <label for="edit_pin">PIN Toko<sup class="text-danger">*</sup></label>
-                        <input type="password" id="edit_pin" class="form-control" placeholder="Masukkan PIN Toko"
-                            autocomplete="new-password" inputmode="numeric">
-                    </div>
-                    <div class="form-group">
-                        <label for="edit_message">Pesan / Alasan<sup class="text-danger">*</sup></label>
-                        <textarea id="edit_message" class="form-control" rows="3"
-                            placeholder="Contoh: Koreksi harga sesuai nota supplier"></textarea>
-                    </div>
                 </div>
             </div>
         </div>
@@ -204,6 +193,17 @@
                             <label>Harga Barang</label>
                             <input type="text" id="edit_harga_barang" name="harga_barang" class="form-control rupiah"
                                 required>
+                        </div>
+                        <hr>
+                        <div class="form-group">
+                            <label for="edit_pin">PIN Toko<sup class="text-danger">*</sup></label>
+                            <input type="password" id="edit_pin" class="form-control" placeholder="Masukkan PIN Toko"
+                                autocomplete="new-password" inputmode="numeric">
+                        </div>
+                        <div class="form-group">
+                            <label for="edit_message">Pesan / Alasan<sup class="text-danger">*</sup></label>
+                            <textarea id="edit_message" class="form-control" rows="3"
+                                placeholder="Contoh: Koreksi harga sesuai nota supplier"></textarea>
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -951,7 +951,7 @@
             submitBtn
                 .html(
                     '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Memperbarui...'
-                    )
+                )
                 .prop('disabled', true);
 
             const payload = {

@@ -582,7 +582,7 @@ class ReturMemberService
                     ],
                 ],
                 description: "Koreksi detail retur member #{$retur->id} (detail #{$detail->id}), barang: ".($barang->nama ?? '-'),
-                userId: (int) $data['user_id'],
+                userId: (string) $data['user_id'],
                 message: (string) $data['message']
             );
 

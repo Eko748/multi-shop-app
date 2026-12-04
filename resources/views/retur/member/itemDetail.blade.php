@@ -162,6 +162,14 @@
         });
     }
 
+    (function() {
+        if (window.$ && $.fn.modal && $.fn.modal.Constructor) {
+            const proto = $.fn.modal.Constructor.prototype;
+            proto._enforceFocus = function() {};
+            proto.enforceFocus = function() {};
+        }
+    })();
+
     async function handleData2(data) {
         return {
             id: data?.id ?? '-',

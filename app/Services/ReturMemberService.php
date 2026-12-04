@@ -21,6 +21,7 @@ use Illuminate\Validation\ValidationException;
 class ReturMemberService
 {
     use PaginateResponse;
+
     private const MAX_BULAN_KOREKSI = 3;
 
     protected $repository;
@@ -582,7 +583,7 @@ class ReturMemberService
                     ],
                 ],
                 description: "Koreksi detail retur member #{$retur->id} (detail #{$detail->id}), barang: ".($barang->nama ?? '-'),
-                userId: (string) $data['user_id'],
+                userId: (int) $data['user_id'],
                 message: (string) $data['message']
             );
 

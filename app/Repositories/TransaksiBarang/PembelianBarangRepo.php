@@ -154,8 +154,11 @@ class PembelianBarangRepo
             });
         }
 
+        // Default ke Hari Ini jika filter tanggal kosong
         if (! empty($filter->start_date) && ! empty($filter->end_date)) {
             $query->whereBetween('tanggal', [$filter->start_date, $filter->end_date]);
+        } else {
+            $query->whereDate('tanggal', Carbon::today());
         }
 
         return ! empty($filter->limit)

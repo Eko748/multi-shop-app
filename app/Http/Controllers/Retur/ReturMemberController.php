@@ -2,19 +2,22 @@
 
 namespace App\Http\Controllers\Retur;
 
+use App\Helpers\PinCheck;
 use App\Http\Controllers\Controller;
 use App\Services\ReturMemberService;
-use Illuminate\Http\Request;
 use App\Traits\ApiResponse;
 use App\Traits\HasFilter;
-use Illuminate\Validation\ValidationException;
 use Exception;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class ReturMemberController extends Controller
 {
     use ApiResponse, HasFilter;
 
     private array $menu = [];
+
     protected $service;
 
     public function __construct(ReturMemberService $service)
@@ -35,14 +38,14 @@ class ReturMemberController extends Controller
     {
         try {
             $filter = $this->makeFilter($request, 30, [
-                'toko_id' => $request->toko_id
+                'toko_id' => $request->toko_id,
             ]);
             $data = $this->service->getAll($filter);
 
             return $this->success($data['data'], 200, 'Berhasil', $data['pagination']);
         } catch (Exception $e) {
             return $this->error(500, "Gagal mengambil data {$this->title[0]}", [
-                'exception' => $e->getMessage()
+                'exception' => $e->getMessage(),
             ]);
         }
     }
@@ -58,7 +61,7 @@ class ReturMemberController extends Controller
             return $this->success($data['data'], 200, 'Berhasil', $data['pagination']);
         } catch (\Exception $e) {
             return $this->error(500, "Gagal mengambil data {$this->title[0]}", [
-                'exception' => $e->getMessage()
+                'exception' => $e->getMessage(),
             ]);
         }
     }
@@ -75,7 +78,7 @@ class ReturMemberController extends Controller
             return $this->success($data['data'], 200, 'Berhasil', $data['pagination']);
         } catch (Exception $e) {
             return $this->error(500, "Gagal mengambil data {$this->title[0]}", [
-                'exception' => $e->getMessage()
+                'exception' => $e->getMessage(),
             ]);
         }
     }
@@ -93,7 +96,7 @@ class ReturMemberController extends Controller
             return $this->success($data['data'], 200, 'Berhasil', $data['pagination']);
         } catch (Exception $e) {
             return $this->error(500, "Gagal mengambil data {$this->title[0]}", [
-                'exception' => $e->getMessage()
+                'exception' => $e->getMessage(),
             ]);
         }
     }
@@ -148,7 +151,7 @@ class ReturMemberController extends Controller
 
             $data = $this->service->update($validated['id'], $validated);
 
-            if (!$data) {
+            if (! $data) {
                 return $this->error(404, 'Data tidak ditemukan');
             }
 
@@ -157,6 +160,48 @@ class ReturMemberController extends Controller
             return $this->error(422, 'Validation Error', $e->errors());
         } catch (Exception $e) {
             return $this->error(500, 'Internal Server Error', $e->getMessage());
+        }
+    }
+
+    public function putDetail(Request $request)
+    {
+        try {
+            $validated = $request->validate([
+                'id' => 'required|integer',
+                'toko_id' => 'required|integer|exists:toko,id',
+                'user_id' => 'required|integer|exists:users,id',
+                'tipe_kompensasi' => 'required|in:refund,barang',
+                'qty_request' => 'required|integer|min:1',
+                'pin' => 'required|string',
+                'message' => 'required|string|max:500',
+            ]);
+
+            $pinCheck = PinCheck::validate($validated['toko_id'], $validated['pin']);
+            if (! $pinCheck['status']) {
+                return $this->error(403, $pinCheck['message']);
+            }
+
+            $data = $this->service->updateDetail((int) $validated['id'], $validated);
+
+            if (empty($data['berubah'])) {
+                return $this->success($data, 200, $data['pesan'] ?? 'Tidak ada perubahan data.');
+            }
+
+            $pesan = ! empty($data['lintas_periode'])
+                ? "Koreksi berhasil. Selisih dicatat sebagai penyesuaian di periode {$data['periode_koreksi']}."
+                : 'Detail retur berhasil diperbarui.';
+
+            return $this->success($data, 200, $pesan);
+        } catch (ValidationException $e) {
+            $pesan = collect($e->errors())->flatten()->first() ?? 'Validation Error';
+
+            return $this->error(422, $pesan, $e->errors());
+        } catch (ModelNotFoundException $e) {
+            return $this->error(404, 'Data detail retur tidak ditemukan');
+        } catch (\Throwable $e) {
+            return $this->error(500, 'Gagal memperbarui detail retur', [
+                'exception' => $e->getMessage(),
+            ]);
         }
     }
 
@@ -170,7 +215,7 @@ class ReturMemberController extends Controller
 
             $deleted = $this->service->delete($validated['id'], $validated);
 
-            if (!$deleted) {
+            if (! $deleted) {
                 return $this->error(404, 'Data tidak ditemukan');
             }
 

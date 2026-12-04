@@ -1116,7 +1116,6 @@ class KasService
     {
         return DB::transaction(function () use ($sumberId, $sumberType, $tanggal, $laba) {
 
-            // Ambil semua transaksi kas pengeluaran yang pernah dibuat oleh Retur ini
             $trxList = KasTransaksi::where('sumber_type', $sumberType)
                 ->where('sumber_id', $sumberId)
                 ->lockForUpdate()
@@ -1128,8 +1127,14 @@ class KasService
 
             foreach ($trxList as $trx) {
                 $nominal = (float) $trx->total_nominal;
+                $isIn = str_contains((string) $trx->tipe, 'in');
 
-                $tanggalRef = $tanggal ? Carbon::parse($tanggal) : Carbon::parse($trx->tanggal);
+                // out dibatalkan => saldo bertambah; in dibatalkan => saldo berkurang
+                $delta = $isIn ? -$nominal : +$nominal;
+
+                $tanggalRef = $trx->created_at
+                    ? Carbon::parse($trx->created_at)
+                    : ($tanggal ? Carbon::parse($tanggal) : Carbon::parse($trx->tanggal));
                 $year = $tanggalRef->year;
                 $month = $tanggalRef->month;
 
@@ -1137,12 +1142,9 @@ class KasService
                 $tokoId = $kas?->toko_id;
 
                 if ($kas) {
-                    // Karena asal transaksinya adalah RETUR (Pengeluaran Kas / 'out'),
-                    // saat retur dihapus, Kas WAJIB BERTAMBAH KEMBALI (+ $nominal).
-                    $kas->saldo += $nominal;
+                    $kas->saldo += $delta;
                     $kas->save();
 
-                    // Update History Saldo Bulan Berjalan
                     $history = KasSaldoHistory::firstOrCreate(
                         [
                             'kas_id' => $kas->id,
@@ -1155,10 +1157,9 @@ class KasService
                         ]
                     );
 
-                    $history->saldo_akhir += $nominal;
+                    $history->saldo_akhir += $delta;
                     $history->save();
 
-                    // Update berantai ke bulan-bulan berikutnya
                     $nextHistories = KasSaldoHistory::where('kas_id', $kas->id)
                         ->where(function ($q) use ($year, $month) {
                             $q->where('tahun', '>', $year)
@@ -1175,15 +1176,15 @@ class KasService
 
                     foreach ($nextHistories as $nextHistory) {
                         $nextHistory->saldo_awal = $previousSaldoAkhir;
-                        $nextHistory->saldo_akhir += $nominal;
+                        $nextHistory->saldo_akhir += $delta;
                         $nextHistory->save();
 
                         $previousSaldoAkhir = $nextHistory->saldo_akhir;
                     }
                 }
 
-                // Rollback Laba Rugi jika parameter laba diaktifkan
-                if ($laba && $tokoId) {
+                // Rollback laba rugi (hanya untuk transaksi out) bila diminta
+                if ($laba && $tokoId && ! $isIn) {
                     $lr = LabaRugi::where([
                         'toko_id' => $tokoId,
                         'tahun' => $year,
@@ -1197,7 +1198,6 @@ class KasService
                     }
                 }
 
-                // Hapus record transaksi kas pengeluaran retur ini
                 $trx->delete();
             }
 

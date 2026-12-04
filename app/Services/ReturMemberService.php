@@ -3,7 +3,10 @@
 namespace App\Services;
 
 use App\Helpers\AssetGenerate;
+use App\Helpers\LogAktivitasGenerate;
 use App\Models\Barang;
+use App\Models\StockBarang;
+use App\Models\StockBarangBatch;
 use App\Repositories\KasirDetailRepository;
 use App\Repositories\ReturMemberDetailBatchRepository;
 use App\Repositories\ReturMemberDetailRepository;
@@ -18,6 +21,7 @@ use Illuminate\Validation\ValidationException;
 class ReturMemberService
 {
     use PaginateResponse;
+    private const MAX_BULAN_KOREKSI = 3;
 
     protected $repository;
 
@@ -132,6 +136,15 @@ class ReturMemberService
 
         $query = $this->detailRepo->getAll($filter);
         $data = collect($query->items())->map(function ($detail) {
+            $kasir = $detail->transaksi_kasir_detail_id
+                ? $this->kasirRepo->findById($detail->transaksi_kasir_detail_id)
+                : null;
+            $qtyMaxEdit = $kasir
+                ? max(0, (int) $kasir->qty - (int) ($kasir->retur_qty ?? 0) + (int) $detail->qty_request)
+                : (int) $detail->qty_request;
+            $stokGlobal = $this->stokRepo->findByBarangId($detail->barang_id);
+            $stokTersedia = (int) ($stokGlobal->stok ?? 0) + (int) ($detail->qty_barang ?? 0);
+
             $stock = $detail->batch?->map(function ($batch) {
                 $stokDetail = $batch->stokDetail;
 
@@ -178,6 +191,9 @@ class ReturMemberService
                 'qty_refund' => $detail->qty_refund,
                 'qty_ke_supplier' => $detail->qty_ke_supplier ?? 0,
                 'stock' => $stock,
+                'qty_max_edit' => $qtyMaxEdit,
+                'stok_tersedia' => $stokTersedia,
+                'can_edit' => (int) ($detail->qty_ke_supplier ?? 0) === 0,
             ];
         });
 
@@ -188,6 +204,400 @@ class ReturMemberService
             ],
             'pagination' => $this->setPaginate($query),
         ];
+    }
+
+    public function updateDetail(int $detailId, array $data)
+    {
+        return DB::transaction(function () use ($detailId, $data) {
+            /** @var StockBulananService $stockBulananService */
+            $stockBulananService = app(StockBulananService::class);
+
+            $detail = $this->detailRepo->getModel()
+                ->with(['retur', 'barang.jenis', 'batch'])
+                ->lockForUpdate()
+                ->findOrFail($detailId);
+
+            $retur = $detail->retur;
+            if (! $retur) {
+                throw ValidationException::withMessages(['id' => 'Header retur tidak ditemukan.']);
+            }
+
+            $tokoId = (int) $retur->toko_id;
+            if ($tokoId !== (int) $data['toko_id']) {
+                throw ValidationException::withMessages(['toko_id' => 'Retur ini bukan milik toko Anda.']);
+            }
+
+            $barang = $detail->barang;
+            if (! $barang || ! $barang->jenis_barang_id) {
+                throw ValidationException::withMessages(['barang' => 'Data barang / jenis barang retur tidak ditemukan.']);
+            }
+            $jenisId = (int) $barang->jenis_barang_id;
+
+            // ------------------------------------------------------------------
+            // PERIODE: bulan lalu => koreksi dicatat di bulan berjalan
+            // ------------------------------------------------------------------
+            $tanggalRetur = Carbon::parse($this->normalizeTanggal($retur->tanggal));
+            $isBulanLalu = $tanggalRetur->format('Y-m') < now()->format('Y-m');
+            $tanggalEfektif = $isBulanLalu ? Carbon::now() : $tanggalRetur->copy();
+            $tglEfektif = $tanggalEfektif->toDateTimeString();
+
+            if ($isBulanLalu) {
+                $selisihBulan = (now()->year * 12 + now()->month) - ($tanggalRetur->year * 12 + $tanggalRetur->month);
+                if ($selisihBulan > self::MAX_BULAN_KOREKSI) {
+                    throw ValidationException::withMessages([
+                        'tanggal' => 'Retur lebih dari '.self::MAX_BULAN_KOREKSI.' bulan lalu tidak dapat dikoreksi.',
+                    ]);
+                }
+            }
+
+            // ------------------------------------------------------------------
+            // GUARD
+            // ------------------------------------------------------------------
+            if ((int) ($detail->qty_ke_supplier ?? 0) > 0) {
+                throw ValidationException::withMessages([
+                    'qty_ke_supplier' => 'Item ini sudah dikirim ke supplier, tidak dapat dikoreksi.',
+                ]);
+            }
+
+            // ------------------------------------------------------------------
+            // NILAI LAMA & BARU
+            // ------------------------------------------------------------------
+            $oldTipe = $this->resolveTipeKompensasi($detail->toArray());
+            $oldQtyRequest = (int) $detail->qty_request;
+            $oldQtyBarang = (int) ($detail->qty_barang ?? 0);
+            $oldQtyRefund = (int) ($detail->qty_refund ?? 0);
+            $oldTotalRefund = (float) ($detail->total_refund ?? 0);
+            $oldTotalHpp = (float) ($detail->total_hpp ?? ($oldQtyRequest * (float) $detail->hpp));
+
+            $hpp = (float) ($detail->hpp ?? 0);
+            $hargaJual = (float) ($detail->harga_jual ?? 0);
+
+            $newTipe = (string) $data['tipe_kompensasi'];
+            $newQty = (int) $data['qty_request'];
+
+            if ($newTipe === $oldTipe && $newQty === $oldQtyRequest) {
+                return [
+                    'id' => $detail->id,
+                    'berubah' => false,
+                    'pesan' => 'Tidak ada perubahan data.',
+                ];
+            }
+
+            // Stok global (dikunci)
+            $stok = StockBarang::where('barang_id', $detail->barang_id)->lockForUpdate()->first();
+
+            if ($newTipe === 'refund') {
+                $newQtyBarang = 0;
+                $newQtyRefund = $newQty;
+            } else {
+                // stok yang bisa dipakai = stok sekarang + yang sebelumnya diambil retur ini
+                $tersedia = max(0, (int) ($stok->stok ?? 0) + $oldQtyBarang);
+                $newQtyBarang = min($newQty, $tersedia);
+                $newQtyRefund = $newQty - $newQtyBarang;
+            }
+
+            $newTotalRefund = round($newQtyRefund * $hargaJual, 2);
+            $newJumlahRefund = ($newTipe === 'refund' || $newQtyRefund > 0) ? $hargaJual : 0.0;
+            $newTotalHpp = round($newQty * $hpp, 2);
+            $newTotalHppBarang = round($newQtyBarang * $hpp, 2);
+
+            if ($newTipe === 'refund' && $newQtyRefund > 0 && $hargaJual < $hpp) {
+                throw ValidationException::withMessages([
+                    'harga_jual' => 'Data anomali: harga jual lebih kecil dari HPP untuk barang ini.',
+                ]);
+            }
+
+            // ------------------------------------------------------------------
+            // VALIDASI TRANSAKSI KASIR ASAL (retur_qty tidak boleh melebihi qty jual)
+            // ------------------------------------------------------------------
+            $kasirUpdates = [];
+            if (! empty($detail->transaksi_kasir_detail_id)) {
+                $kasirList = $this->kasirRepo->findByDetailId($detail->transaksi_kasir_detail_id);
+                $kasirItems = is_iterable($kasirList) ? $kasirList : array_filter([$kasirList]);
+
+                foreach ($kasirItems as $kasir) {
+                    $newReturQty = (int) ($kasir->retur_qty ?? 0) - $oldQtyRequest + $newQty;
+
+                    if ($newReturQty > (int) $kasir->qty) {
+                        $maks = (int) $kasir->qty - ((int) ($kasir->retur_qty ?? 0) - $oldQtyRequest);
+                        throw ValidationException::withMessages([
+                            'qty_request' => "Qty melebihi jumlah yang bisa diretur (maksimal {$maks}).",
+                        ]);
+                    }
+
+                    $kasirUpdates[$kasir->id] = max(0, $newReturQty);
+                }
+            }
+
+            // ------------------------------------------------------------------
+            // FASE A - RENCANA STOK (hanya baca, belum ada yang ditulis)
+            // ------------------------------------------------------------------
+            $deltaBarang = $newQtyBarang - $oldQtyBarang;
+            $nilaiDelta = 0.0;            // nilai (harga_beli) dari qty yang bergeser
+            $batchSisaBaru = [];          // stock_barang_batch.id => qty_sisa baru
+            $rowQtyBaru = [];             // retur_member_detail_batch.id => qty baru (0 = hapus)
+            $rowTambah = [];              // stock_barang_batch.id => qty tambahan
+
+            if ($deltaBarang > 0) {
+                $butuh = $deltaBarang;
+
+                foreach ($this->ambilBatchTersedia((int) $detail->barang_id, $tokoId) as $b) {
+                    if ($butuh <= 0) {
+                        break;
+                    }
+                    $ambil = min((int) $b->qty_sisa, $butuh);
+                    if ($ambil <= 0) {
+                        continue;
+                    }
+
+                    $batchSisaBaru[$b->id] = (int) $b->qty_sisa - $ambil;
+                    $rowTambah[$b->id] = ($rowTambah[$b->id] ?? 0) + $ambil;
+                    $nilaiDelta += $ambil * (float) ($b->harga_beli ?? 0);
+                    $butuh -= $ambil;
+                }
+
+                if ($butuh > 0) {
+                    throw ValidationException::withMessages([
+                        'qty_barang' => 'Stok batch tidak cukup untuk kompensasi barang sejenis.',
+                    ]);
+                }
+            } elseif ($deltaBarang < 0) {
+                $lepas = -$deltaBarang;
+
+                foreach ($detail->batch->sortByDesc('id') as $row) {
+                    if ($lepas <= 0) {
+                        break;
+                    }
+                    $ambil = min((int) $row->qty, $lepas);
+                    if ($ambil <= 0) {
+                        continue;
+                    }
+
+                    $b = StockBarangBatch::lockForUpdate()->find($row->stock_barang_batch_id);
+                    if ($b) {
+                        $batchSisaBaru[$b->id] = ((int) ($batchSisaBaru[$b->id] ?? $b->qty_sisa)) + $ambil;
+                        $nilaiDelta -= $ambil * (float) ($b->harga_beli ?? 0);
+                    }
+
+                    $rowQtyBaru[$row->id] = (int) $row->qty - $ambil;
+                    $lepas -= $ambil;
+                }
+
+                if ($lepas > 0) {
+                    throw ValidationException::withMessages([
+                        'qty_barang' => 'Rincian batch retur tidak sinkron dengan qty barang. Hubungi admin.',
+                    ]);
+                }
+            }
+
+            // ------------------------------------------------------------------
+            // FASE B - STOK BULANAN (sebelum batch ditulis, supaya baris bulan
+            // yang baru dibuat service mengambil snapshot batch yang masih lama)
+            // ------------------------------------------------------------------
+            if ($deltaBarang > 0) {
+                $stockBulananService->tambahStokKeluar(
+                    tokoId: $tokoId,
+                    jenisBarangId: $jenisId,
+                    qty: $deltaBarang,
+                    nilaiAset: $nilaiDelta,
+                    tanggal: $tglEfektif
+                );
+            } elseif ($deltaBarang < 0) {
+                if ($isBulanLalu) {
+                    // keluar bulan lalu tidak boleh dikurangi -> dicatat sebagai stok kembali (masuk) bulan ini
+                    $stockBulananService->tambahStokMasuk(
+                        tokoId: $tokoId,
+                        jenisBarangId: $jenisId,
+                        qty: abs($deltaBarang),
+                        nilaiAset: abs($nilaiDelta),
+                        tanggal: $tglEfektif
+                    );
+                } else {
+                    $stockBulananService->kurangiStokKeluar(
+                        tokoId: $tokoId,
+                        jenisBarangId: $jenisId,
+                        qty: abs($deltaBarang),
+                        nilaiAset: abs($nilaiDelta),
+                        tanggal: $tglEfektif
+                    );
+                }
+            }
+
+            // Rekap retur bulanan: hanya tipe 'barang' yang dicatat (sama seperti create())
+            $oldReturQty = $oldTipe === 'barang' ? $oldQtyRequest : 0;
+            $oldReturNilai = $oldTipe === 'barang' ? $oldTotalHpp : 0.0;
+            $newReturQty = $newTipe === 'barang' ? $newQty : 0;
+            $newReturNilai = $newTipe === 'barang' ? $newTotalHpp : 0.0;
+            $deltaReturQty = $newReturQty - $oldReturQty;
+            $deltaReturNilai = $newReturNilai - $oldReturNilai;
+
+            if ($deltaReturQty > 0) {
+                $stockBulananService->catatRetur(
+                    tokoId: $tokoId,
+                    jenisBarangId: $jenisId,
+                    qty: $deltaReturQty,
+                    nilaiRetur: $deltaReturNilai,
+                    tanggal: $tglEfektif
+                );
+            } elseif ($deltaReturQty < 0) {
+                $stockBulananService->rollbackRetur(
+                    tokoId: $tokoId,
+                    jenisBarangId: $jenisId,
+                    qty: abs($deltaReturQty),
+                    nilaiRetur: abs($deltaReturNilai),
+                    tanggal: $tglEfektif
+                );
+            }
+
+            // ------------------------------------------------------------------
+            // FASE C - TULIS PERUBAHAN STOK
+            // ------------------------------------------------------------------
+            foreach ($batchSisaBaru as $batchId => $sisa) {
+                $this->stokDetailRepo->update($batchId, ['qty_sisa' => $sisa]);
+            }
+
+            foreach ($rowQtyBaru as $rowId => $qtyBaru) {
+                if ($qtyBaru > 0) {
+                    $this->returMemberDetailBatchRepository->update($rowId, ['qty' => $qtyBaru]);
+                } else {
+                    $this->returMemberDetailBatchRepository->delete($rowId);
+                }
+            }
+
+            foreach ($rowTambah as $batchId => $qtyTambah) {
+                $existing = $detail->batch->firstWhere('stock_barang_batch_id', $batchId);
+
+                if ($existing) {
+                    $this->returMemberDetailBatchRepository->update($existing->id, [
+                        'qty' => (int) $existing->qty + $qtyTambah,
+                    ]);
+                } else {
+                    $this->returMemberDetailBatchRepository->create([
+                        'retur_member_detail_id' => $detail->id,
+                        'stock_barang_batch_id' => $batchId,
+                        'qty' => $qtyTambah,
+                    ]);
+                }
+            }
+
+            if ($deltaBarang !== 0 && $stok) {
+                $this->stokRepo->update($stok->id, ['stok' => (int) $stok->stok - $deltaBarang]);
+            }
+
+            $this->detailRepo->update($detail->id, [
+                'tipe_kompensasi' => $newTipe,
+                'qty_request' => $newQty,
+                'qty_barang' => $newQtyBarang,
+                'qty_refund' => $newQtyRefund,
+                'jumlah_refund' => $newJumlahRefund,
+                'total_refund' => $newTotalRefund,
+                'total_hpp' => $newTotalHpp,
+                'total_hpp_barang' => $newTotalHppBarang,
+            ]);
+
+            foreach ($kasirUpdates as $kasirId => $returQtyBaru) {
+                $this->kasirRepo->update($kasirId, ['retur_qty' => $returQtyBaru]);
+            }
+
+            // ------------------------------------------------------------------
+            // FASE D - KAS & LABA RUGI (hanya selisih, selalu di bulan efektif)
+            // ------------------------------------------------------------------
+            $efekLama = $this->efekKeuangan($oldTipe, $oldQtyRefund, $hargaJual, $hpp, $oldTotalRefund);
+            $efekBaru = $this->efekKeuangan($newTipe, $newQtyRefund, $hargaJual, $hpp, $newTotalRefund);
+
+            $deltaKas = round($efekBaru['kas'] - $efekLama['kas'], 2);
+            $deltaMargin = round($efekBaru['margin'] - $efekLama['margin'], 2);
+            $namaJenis = $barang->jenis->nama_jenis_barang ?? '';
+
+            if ($deltaKas > 0) {
+                KasService::out(
+                    toko_id: $tokoId,
+                    jenis_barang_id: $jenisId,
+                    tipe_kas: 'kecil',
+                    total_nominal: $deltaKas,
+                    item: 'kecil',
+                    kategori: 'Koreksi Retur Transaksi Kasir',
+                    keterangan: 'Koreksi Retur '.$namaJenis,
+                    sumber: $retur,
+                    tanggal: $tglEfektif,
+                    laba: false
+                );
+            } elseif ($deltaKas < 0) {
+                KasService::in(
+                    toko_id: $tokoId,
+                    jenis_barang_id: $jenisId,
+                    tipe_kas: 'kecil',
+                    total_nominal: abs($deltaKas),
+                    item: 'kecil',
+                    kategori: 'Koreksi Retur Transaksi Kasir',
+                    keterangan: 'Koreksi Retur '.$namaJenis,
+                    sumber: $retur,
+                    tanggal: $tglEfektif,
+                    laba: false
+                );
+            }
+
+            if ($deltaMargin != 0) {
+                // Konvensi sama dengan delete(): tambahan margin = 'out', pengurangan = 'in'
+                KasService::updateLabaRugi(
+                    tokoId: $tokoId,
+                    tahun: $tanggalEfektif->year,
+                    bulan: $tanggalEfektif->month,
+                    tipe: $deltaMargin > 0 ? 'out' : 'in',
+                    nominal: abs($deltaMargin)
+                );
+            }
+
+            // ------------------------------------------------------------------
+            // LOG AKTIVITAS
+            // ------------------------------------------------------------------
+            $periodeAsal = $tanggalRetur->format('Y-m');
+            $periodeKoreksi = $tanggalEfektif->format('Y-m');
+
+            LogAktivitasGenerate::store(
+                logName: 'Retur Member',
+                subjectType: get_class($detail),
+                subjectId: $detail->id,
+                event: 'Edit Data',
+                properties: [
+                    'changes' => [
+                        'old' => [
+                            'tipe_kompensasi' => $oldTipe,
+                            'qty_request' => $oldQtyRequest,
+                            'qty_barang' => $oldQtyBarang,
+                            'qty_refund' => $oldQtyRefund,
+                            'total_refund' => $oldTotalRefund,
+                        ],
+                        'new' => [
+                            'tipe_kompensasi' => $newTipe,
+                            'qty_request' => $newQty,
+                            'qty_barang' => $newQtyBarang,
+                            'qty_refund' => $newQtyRefund,
+                            'total_refund' => $newTotalRefund,
+                            'delta_kas' => $deltaKas,
+                            'delta_margin' => $deltaMargin,
+                            'periode_asal' => $periodeAsal,
+                            'periode_koreksi' => $periodeKoreksi,
+                        ],
+                    ],
+                ],
+                description: "Koreksi detail retur member #{$retur->id} (detail #{$detail->id}), barang: ".($barang->nama ?? '-'),
+                userId: (int) $data['user_id'],
+                message: (string) $data['message']
+            );
+
+            return [
+                'id' => $detail->id,
+                'berubah' => true,
+                'tipe_kompensasi' => $newTipe,
+                'qty_request' => $newQty,
+                'qty_barang' => $newQtyBarang,
+                'qty_refund' => $newQtyRefund,
+                'periode_asal' => $periodeAsal,
+                'periode_koreksi' => $periodeKoreksi,
+                'lintas_periode' => $isBulanLalu,
+            ];
+        });
     }
 
     public function create(array $data)
@@ -644,5 +1054,30 @@ class ReturMemberService
         }
 
         return Carbon::parse((string) $tanggal)->toDateTimeString();
+    }
+
+    private function efekKeuangan(string $tipe, int $qtyRefund, float $hargaJual, float $hpp, float $totalRefund): array
+    {
+        if ($tipe !== 'refund' || $qtyRefund <= 0 || $totalRefund <= 0) {
+            return ['kas' => 0.0, 'margin' => 0.0];
+        }
+
+        return [
+            'kas' => round($totalRefund, 2),
+            'margin' => round(max(0, ($hargaJual - $hpp) * $qtyRefund), 2),
+        ];
+    }
+
+    private function ambilBatchTersedia(int $barangId, int $tokoId)
+    {
+        return StockBarangBatch::whereHas('stockBarang', function ($q) use ($barangId) {
+            $q->where('barang_id', $barangId);
+        })
+            ->where('qty_sisa', '>', 0)
+            ->where('toko_id', $tokoId)
+            ->orderBy('created_at', 'asc')
+            ->orderBy('id', 'asc')
+            ->lockForUpdate()
+            ->get();
     }
 }

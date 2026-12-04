@@ -195,6 +195,7 @@ Route::prefix('retur')->as('retur.')->middleware('validate.neraca')->group(funct
         Route::get('get-harga', [ReturMemberController::class, 'getHargaBarang'])->name('getHargaBarang');
         Route::post('post', [ReturMemberController::class, 'post'])->name('post')->middleware('permission:POST /retur/member/post');
         Route::put('put', [ReturMemberController::class, 'put'])->name('put')->middleware('permission:PUT /retur/member/put');
+        Route::put('put-detail', [ReturMemberController::class, 'putDetail'])->name('putDetail')->middleware('permission:PUT /retur/member/put');
         Route::delete('delete', [ReturMemberController::class, 'delete'])->name('delete')->middleware('permission:DELETE /retur/member/delete');
     });
 

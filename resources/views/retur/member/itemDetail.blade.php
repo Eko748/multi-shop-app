@@ -162,7 +162,6 @@
         });
     }
 
-
     async function handleData2(data) {
         return {
             id: data?.id ?? '-',
@@ -178,6 +177,9 @@
             qty_barang: data?.qty_barang ?? '-',
             qty_refund: data?.qty_refund ?? '-',
             qty_ke_supplier: data?.qty_ke_supplier ?? '-',
+            qty_max_edit: data?.qty_max_edit ?? data?.qty_request ?? 1,
+            stok_tersedia: data?.stok_tersedia ?? 0,
+            can_edit: data?.can_edit ?? false,
             stock: data?.stock
         };
     }
@@ -198,13 +200,14 @@
                             <thead class="glossy-thead">
                                 <tr>
                                     <th scope="col" class="${tdClass} text-center" style="width:5%">No</th>
-                                    <th scope="col" class="${tdClass}" style="width:30%">Barang</th>
-                                    <th scope="col" class="${tdClass}" style="width:15%">Kompensasi</th>
-                                    <th scope="col" class="${tdClass}" style="width:15%">Qty Retur</th>
+                                    <th scope="col" class="${tdClass}" style="width:28%">Barang</th>
+                                    <th scope="col" class="${tdClass}" style="width:12%">Kompensasi</th>
+                                    <th scope="col" class="${tdClass}" style="width:13%">Qty Retur</th>
                                     <th scope="col" class="${tdClass} text-right" style="width:10%">Harga Jual</th>
                                     <th scope="col" class="${tdClass} text-right" style="width:10%">Hpp</th>
                                     <th scope="col" class="${tdClass} text-right" style="width:10%">Refund</th>
-                                    <th scope="col" class="${tdClass} text-right" style="width:20%">Qty ke Suplier</th>
+                                    <th scope="col" class="${tdClass} text-right" style="width:7%">Qty ke Suplier</th>
+                                    <th scope="col" class="${tdClass} text-center" style="width:5%">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>`;
@@ -219,6 +222,24 @@
                 });
             }
             const number = display_from + index;
+
+            const editPayload = encodeURIComponent(JSON.stringify({
+                id: element.id,
+                barang: element.barang,
+                tipe_kompensasi: element.tipe_kompensasi,
+                qty_request: element.qty_request,
+                qty_max_edit: element.qty_max_edit,
+                stok_tersedia: element.stok_tersedia,
+            }));
+
+            const editButton = element.can_edit ?
+                `<button type="button" class="btn btn-sm btn-outline-warning"
+                        onclick="openEditDetailRetur('${editPayload}')"
+                        data-toggle="tooltip" data-placement="top" title="Koreksi detail retur">
+                        <i class="fa fa-edit"></i>
+                    </button>` :
+                `<span class="badge badge-secondary" title="Sudah dikirim ke supplier">Terkunci</span>`;
+
             getDataTable += `
                 <tr class="glossy-tr">
                     <td class="${tdClass} text-center">${number}</td>
@@ -244,6 +265,7 @@
                     <td class="${tdClass} text-right">${element.format_hpp}</td>
                     <td class="${tdClass} text-right">${element.format_jumlah_refund}</td>
                     <td class="${tdClass} text-right">${element.qty_ke_supplier}</td>
+                    <td class="${tdClass} text-center">${editButton}</td>
                 </tr>
             `;
         });
@@ -261,6 +283,104 @@
         $('#countPage2').text(`${display_from} - ${display_to}`);
         $('[data-toggle="tooltip"]').tooltip();
         renderPagination('getListData2', '#pagination-js2', totalPage2);
+    }
+
+    async function openEditDetailRetur(encodedData) {
+        const d = JSON.parse(decodeURIComponent(encodedData));
+
+        swal({
+            title: 'Koreksi Detail Retur',
+            html: `
+                <p class="font-weight-bold mb-2">${d.barang}</p>
+                <div class="px-4 text-left">
+                    <div class="form-group">
+                        <label for="edit-retur-kompensasi" class="form-control-label">Kompensasi<span class="text-danger ml-1">*</span></label>
+                        <select id="edit-retur-kompensasi" class="form-control">
+                            <option value="refund" ${d.tipe_kompensasi === 'refund' ? 'selected' : ''}>Refund</option>
+                            <option value="barang" ${d.tipe_kompensasi === 'barang' ? 'selected' : ''}>Barang Sejenis</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-retur-qty" class="form-control-label">Qty Retur<span class="text-danger ml-1">*</span></label>
+                        <input type="number" id="edit-retur-qty" class="form-control" min="1" max="${d.qty_max_edit}" value="${d.qty_request}">
+                        <small class="text-danger">Maks: ${d.qty_max_edit}</small>
+                        <small class="text-success ml-2">Stok tersedia: ${d.stok_tersedia}</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-retur-pin" class="form-control-label">PIN<span class="text-danger ml-1">*</span></label>
+                        <input type="password" id="edit-retur-pin" class="form-control" placeholder="Masukkan PIN Toko" autocomplete="new-password">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-retur-message" class="form-control-label">Alasan<span class="text-danger ml-1">*</span></label>
+                        <textarea id="edit-retur-message" class="form-control" rows="3" placeholder="Contoh: salah input qty"></textarea>
+                    </div>
+                </div>
+            `,
+            type: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Simpan Koreksi',
+            cancelButtonText: 'Batal',
+            confirmButtonColor: '#f0ad4e',
+            cancelButtonColor: '#6c757d',
+            reverseButtons: true,
+        }).then(async () => {
+            const tipe = document.getElementById('edit-retur-kompensasi')?.value;
+            const qty = parseInt(document.getElementById('edit-retur-qty')?.value);
+            const pin = document.getElementById('edit-retur-pin')?.value?.trim();
+            const message = document.getElementById('edit-retur-message')?.value?.trim();
+
+            if (!tipe || isNaN(qty) || qty < 1) {
+                notificationAlert('error', 'Gagal', 'Kompensasi dan qty wajib diisi dengan benar!');
+                return;
+            }
+            if (qty > Number(d.qty_max_edit)) {
+                notificationAlert('error', 'Gagal', `Qty maksimal ${d.qty_max_edit}!`);
+                return;
+            }
+            if (!pin) {
+                notificationAlert('error', 'Gagal', 'PIN tidak boleh kosong!');
+                return;
+            }
+            if (!message) {
+                notificationAlert('error', 'Gagal', 'Alasan tidak boleh kosong!');
+                return;
+            }
+
+            await submitEditDetailRetur({
+                id: d.id,
+                toko_id: {{ auth()->user()->toko_id }},
+                user_id: {{ auth()->user()->id }},
+                tipe_kompensasi: tipe,
+                qty_request: qty,
+                pin: pin,
+                message: message,
+            });
+        }).catch(swal.noop);
+    }
+
+    async function submitEditDetailRetur(payload) {
+        loadingPage(true);
+
+        const res = await renderAPI(
+            'PUT',
+            '{{ route('retur.member.putDetail') }}',
+            payload
+        ).then(r => r).catch(e => e.response);
+
+        loadingPage(false);
+        swal.close();
+
+        if (res && res.status == 200) {
+            notificationAlert('success', 'Pemberitahuan', res.data.message || 'Berhasil diperbarui.');
+
+            await Promise.all([
+                getListData2(defaultLimitPage2, currentPage2, defaultAscending2, defaultSearch2,
+                    customFilter2),
+                getListData(defaultLimitPage, currentPage, defaultAscending, defaultSearch, customFilter),
+            ]);
+        } else {
+            notificationAlert('error', 'Gagal', res?.data?.message || 'Terjadi kesalahan pada sistem.');
+        }
     }
 
     async function renderModalDetail() {

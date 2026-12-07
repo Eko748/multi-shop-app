@@ -684,6 +684,8 @@ class ReturMemberService
                 }
 
                 // Kompensasi BARANG: proses pengeluaran stok/batch barang pengganti & rekap bulanan
+                $totalNilaiKeluar = 0.0;
+
                 if ($qtyBarang > 0) {
                     $stok = $this->stokRepo->findByBarangId($detail['barang_id']);
                     if (! $stok || $stok->stok < $qtyBarang) {
@@ -698,7 +700,6 @@ class ReturMemberService
 
                     $qtyNeeded = $qtyBarang;
                     $stokDetails = $this->stokDetailRepo->findAvailableByBarangId($detail['barang_id'], $tokoId);
-                    $totalNilaiKeluar = 0.0;
 
                     foreach ($stokDetails as $ds) {
                         if ($qtyNeeded <= 0) {
@@ -752,12 +753,25 @@ class ReturMemberService
                     }
                 }
 
+                // Samakan valuasi aset retur dengan nilai batch barang pengganti yang keluar
+                $nilaiReturAktual = ($qtyBarang > 0) ? $totalNilaiKeluar : $nilaiRetur;
+                $hppAktual = ($qtyBarang > 0 && $qtyRequest > 0)
+                    ? ($totalNilaiKeluar / $qtyRequest)
+                    : $hpp;
+
+                if ($nilaiReturAktual !== $nilaiRetur || $hppAktual !== $hpp) {
+                    $this->detailRepo->update($returDetail->id, [
+                        'hpp' => $hppAktual,
+                        'total_hpp' => $nilaiReturAktual,
+                    ]);
+                }
+
                 if ($barang && $tokoId > 0 && $barang->jenis_barang_id && $qtyRequest > 0) {
                     $stockBulananService->catatRetur(
                         tokoId: $tokoId,
                         jenisBarangId: (int) $barang->jenis_barang_id,
                         qty: $qtyRequest,
-                        nilaiRetur: $nilaiRetur,
+                        nilaiRetur: $nilaiReturAktual,
                         tanggal: $tanggalStr
                     );
                 }

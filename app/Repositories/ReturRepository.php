@@ -15,16 +15,16 @@ class ReturRepository
      */
     public function getReturData(int $month, int $year, $tokoId = null): array
     {
-        $isFilteredByToko = !empty($tokoId) && strtolower((string) $tokoId) !== 'all';
+        $isFilteredByToko = ! empty($tokoId) && strtolower((string) $tokoId) !== 'all';
         $endDate = Carbon::create($year, $month, 1)->endOfMonth()->toDateTimeString();
 
         // 1. Stok Retur Member (Belum dikirim ke supplier per $endDate)
-        $returMemberQuery = ReturMemberDetail::where('created_at', '<=', $endDate)
-            ->when($isFilteredByToko, function ($query) use ($tokoId) {
-                $query->whereHas('retur', function ($q) use ($tokoId) {
-                    $q->where('toko_id', $tokoId);
-                });
-            });
+        $returMemberQuery = ReturMemberDetail::whereHas('retur', function ($q) use ($tokoId, $isFilteredByToko, $endDate) {
+            $q->where('tanggal', '<=', $endDate);
+            if ($isFilteredByToko) {
+                $q->where('toko_id', $tokoId);
+            }
+        });
 
         $subQueryKeSupplier = 'COALESCE((
             SELECT SUM(rsd.qty)
@@ -37,8 +37,14 @@ class ReturRepository
 
         $returMember = $returMemberQuery
             ->selectRaw("
-                SUM(GREATEST(qty_request - {$subQueryKeSupplier}, 0) * hpp) as total_hpp,
-                SUM(GREATEST(qty_request - {$subQueryKeSupplier}, 0)) as total_qty
+                COALESCE(SUM(
+                    CASE
+                        WHEN qty_request > 0 THEN
+                            (GREATEST(qty_request - {$subQueryKeSupplier}, 0) / qty_request) * COALESCE(NULLIF(total_hpp, 0), qty_request * hpp)
+                        ELSE 0
+                    END
+                ), 0) as total_hpp,
+                COALESCE(SUM(GREATEST(qty_request - {$subQueryKeSupplier}, 0)), 0) as total_qty
             ", [$endDate, $endDate])
             ->first();
 

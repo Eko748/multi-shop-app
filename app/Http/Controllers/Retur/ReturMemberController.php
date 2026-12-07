@@ -2,22 +2,21 @@
 
 namespace App\Http\Controllers\Retur;
 
-use App\Helpers\PinCheck;
 use App\Http\Controllers\Controller;
 use App\Services\ReturMemberService;
+use Illuminate\Http\Request;
 use App\Traits\ApiResponse;
 use App\Traits\HasFilter;
-use Exception;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use App\Helpers\PinCheck;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Exception;
 
 class ReturMemberController extends Controller
 {
     use ApiResponse, HasFilter;
 
     private array $menu = [];
-
     protected $service;
 
     public function __construct(ReturMemberService $service)
@@ -38,14 +37,14 @@ class ReturMemberController extends Controller
     {
         try {
             $filter = $this->makeFilter($request, 30, [
-                'toko_id' => $request->toko_id,
+                'toko_id' => $request->toko_id
             ]);
             $data = $this->service->getAll($filter);
 
             return $this->success($data['data'], 200, 'Berhasil', $data['pagination']);
         } catch (Exception $e) {
             return $this->error(500, "Gagal mengambil data {$this->title[0]}", [
-                'exception' => $e->getMessage(),
+                'exception' => $e->getMessage()
             ]);
         }
     }
@@ -61,7 +60,7 @@ class ReturMemberController extends Controller
             return $this->success($data['data'], 200, 'Berhasil', $data['pagination']);
         } catch (\Exception $e) {
             return $this->error(500, "Gagal mengambil data {$this->title[0]}", [
-                'exception' => $e->getMessage(),
+                'exception' => $e->getMessage()
             ]);
         }
     }
@@ -78,7 +77,7 @@ class ReturMemberController extends Controller
             return $this->success($data['data'], 200, 'Berhasil', $data['pagination']);
         } catch (Exception $e) {
             return $this->error(500, "Gagal mengambil data {$this->title[0]}", [
-                'exception' => $e->getMessage(),
+                'exception' => $e->getMessage()
             ]);
         }
     }
@@ -96,7 +95,7 @@ class ReturMemberController extends Controller
             return $this->success($data['data'], 200, 'Berhasil', $data['pagination']);
         } catch (Exception $e) {
             return $this->error(500, "Gagal mengambil data {$this->title[0]}", [
-                'exception' => $e->getMessage(),
+                'exception' => $e->getMessage()
             ]);
         }
     }
@@ -151,7 +150,7 @@ class ReturMemberController extends Controller
 
             $data = $this->service->update($validated['id'], $validated);
 
-            if (! $data) {
+            if (!$data) {
                 return $this->error(404, 'Data tidak ditemukan');
             }
 
@@ -215,7 +214,7 @@ class ReturMemberController extends Controller
 
             $deleted = $this->service->delete($validated['id'], $validated);
 
-            if (! $deleted) {
+            if (!$deleted) {
                 return $this->error(404, 'Data tidak ditemukan');
             }
 

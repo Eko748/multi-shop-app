@@ -69,6 +69,13 @@ class TransaksiKasirController extends Controller
         return view('transaksi.kasir.v2', compact('menu'));
     }
 
+    public function indexCancel(Request $request)
+    {
+        $menu = ['Riwayat Cancel Nota', $this->label[1]];
+
+        return view('transaksi.kasir.cancel', compact('menu'));
+    }
+
     public function get(Request $request)
     {
         try {

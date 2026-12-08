@@ -142,6 +142,8 @@
                                             class="fa fa-cash-register"></i> Transaksi Kasir</a></li>
                                 <li><a class="dropdown-item" href="{{ route('transaksi.kasir.v2') }}"><i
                                             class="fa fa-qrcode"></i> Transaksi Kasir v2</a></li>
+                                <li><a class="dropdown-item" href="{{ route('transaksi.kasir.cancel') }}"><i
+                                            class="fa fa-ban"></i> Riwayat Cancel Nota</a></li>
                             @endif
                             @if (hasMenu(19))
                                 <li><a class="dropdown-item" href="{{ route('transaksi.index') }}"><i

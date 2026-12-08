@@ -87,6 +87,10 @@
                                     <form id="custom-filter" class="p-3">
                                         <div class="d-flex flex-column flex-md-row justify-content-md-end align-items-md-center"
                                             style="gap: 1rem;">
+                                            <div class="w-25 w-md-auto filter-input">
+                                                <select id="filter_created_by" name="created_by" class="form-control">
+                                                </select>
+                                            </div>
                                             <div class="input-group w-25 w-md-auto filter-input">
                                                 <div class="input-group-prepend">
                                                     <span class="input-group-text">
@@ -125,8 +129,8 @@
                                         <option value="200">200</option>
                                     </select>
                                     <input class="tb-search form-control ms-auto" type="search" name="search"
-                                        placeholder="Cari Data" aria-label="search"
-                                        style="flex: 1 1 100px; max-width: 200px;">
+                                        placeholder="Cari Nota / Member / Barang / Kasir" aria-label="search"
+                                        style="flex: 1 1 100px; max-width: 260px;">
                                 </div>
                             </div>
                         </div>
@@ -243,6 +247,14 @@
                 isModal: '#modal-form',
                 isForm: true,
                 isImage: true
+            },
+            {
+                id: '#filter_created_by',
+                isFilter: {
+                    toko_id: {{ auth()->user()->toko_id }},
+                },
+                isUrl: '{{ route('tb.kasir.users') }}',
+                placeholder: 'Semua Pembuat / Kasir',
             },
         ];
         const notyf = new Notyf({
@@ -1033,7 +1045,8 @@
 
                 customFilter = {
                     'start_date': $("#daterange").val() != '' ? startDate : '',
-                    'end_date': $("#daterange").val() != '' ? endDate : ''
+                    'end_date': $("#daterange").val() != '' ? endDate : '',
+                    'created_by': $("#filter_created_by").val() || ''
                 };
 
                 defaultSearch = $('.tb-search').val();
@@ -1046,6 +1059,7 @@
 
             document.getElementById('tb-reset').addEventListener('click', async function() {
                 $('#daterange').val('');
+                $('#filter_created_by').val(null).trigger('change');
                 customFilter = {};
                 defaultSearch = $('.tb-search').val();
                 defaultLimitPage = $("#limitPage").val();

@@ -46,6 +46,10 @@ class TransaksiKasirRepo
                     ->orWhereHas('member', function ($qMember) use ($search) {
                         $qMember->where('nama', 'like', '%'.$search.'%');
                     })
+                    // Search Nama Pembuat / Kasir
+                    ->orWhereHas('createdBy', function ($qUser) use ($search) {
+                        $qUser->where('nama', 'like', '%'.$search.'%');
+                    })
                     // Search Nama Barang lewat Relasi Berantai
                     ->orWhereHas('details', function ($qDetail) use ($search) {
                         $qDetail->whereNull('deleted_at')
@@ -64,6 +68,11 @@ class TransaksiKasirRepo
         // Filter Nota
         if (! empty($filter->nota)) {
             $query->where('nota', $filter->nota);
+        }
+
+        // Filter Pembuat / Kasir
+        if (! empty($filter->created_by)) {
+            $query->where('created_by', $filter->created_by);
         }
 
         return $query;

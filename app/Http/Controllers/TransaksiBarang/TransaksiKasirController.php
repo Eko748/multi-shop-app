@@ -16,6 +16,7 @@ use App\Models\Member;
 use App\Models\Promo;
 use App\Models\StockBarang;
 use App\Models\Toko;
+use App\Models\User;
 use App\Services\TransaksiBarang\TransaksiKasirCancelService;
 use App\Services\TransaksiBarang\TransaksiKasirService;
 use App\Traits\ApiResponse;
@@ -86,6 +87,7 @@ class TransaksiKasirController extends Controller
                     'role_id' => $request->input('role_id'),
                     'toko_id' => $request->input('toko_id'),
                     'nota' => $request->input('nota'),
+                    'created_by' => $request->input('created_by'),
                 ]
             );
             $data = $this->service->getAll($filter);
@@ -116,6 +118,52 @@ class TransaksiKasirController extends Controller
             return $this->success($data['data'], 200, 'Berhasil', $data['pagination']);
         } catch (Exception $e) {
             return $this->error(500, "Gagal mengambil data cancel {$this->title[0]}", [
+                'exception' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    public function getUsers(Request $request)
+    {
+        try {
+            $limit = (int) $request->input('limit', 30);
+            $search = trim((string) $request->input('search', ''));
+            $tokoId = $request->input('toko_id');
+
+            $query = User::query()
+                ->select('id', 'nama')
+                ->whereIn('id', function ($sub) use ($tokoId) {
+                    $sub->select('created_by')
+                        ->from('transaksi_kasir')
+                        ->whereNull('deleted_at');
+
+                    if (! empty($tokoId)) {
+                        $sub->where('toko_id', $tokoId);
+                    }
+                })
+                ->orderBy('nama');
+
+            if ($search !== '') {
+                $query->where('nama', 'like', '%'.$search.'%');
+            }
+
+            $paginated = $query->paginate($limit);
+
+            $data = collect($paginated->items())->map(function ($user) {
+                return [
+                    'id' => $user->id,
+                    'text' => $user->nama,
+                ];
+            });
+
+            return response()->json([
+                'data' => $data,
+                'pagination' => [
+                    'more' => $paginated->hasMorePages(),
+                ],
+            ]);
+        } catch (Exception $e) {
+            return $this->error(500, 'Gagal mengambil data pembuat transaksi', [
                 'exception' => $e->getMessage(),
             ]);
         }

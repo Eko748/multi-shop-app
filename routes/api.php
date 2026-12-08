@@ -292,6 +292,7 @@ Route::prefix('jurnal-keuangan')->as('jk.')->middleware('validate.neraca')->grou
 Route::prefix('transaksi-barang')->as('tb.')->middleware('validate.neraca')->group(function () {
     Route::prefix('kasir')->as('kasir.')->group(function () {
         Route::get('get', [TransaksiKasirController::class, 'get'])->name('get');
+        Route::get('users', [TransaksiKasirController::class, 'getUsers'])->name('users');
         Route::get('cancel', [TransaksiKasirController::class, 'getCancel'])->name('cancel');
         Route::get('detail', [TransaksiKasirController::class, 'detail'])->name('detail');
         Route::post('post', [TransaksiKasirController::class, 'post'])->name('post')->middleware('permission:POST /transaksi-barang/kasir/post');

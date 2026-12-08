@@ -33,14 +33,45 @@ class StokRepository
 
     public function getStokPerJenis($tokoId, int $month, int $year)
     {
+        $isSpecificToko = $tokoId !== null && $tokoId !== 'all' && $tokoId != 0;
+
+        $targetYear = $year;
+        $targetMonth = $month;
+
+        $hasCurrentPeriod = StockBarangBulanan::query()
+            ->where('tahun', $year)
+            ->where('bulan', $month)
+            ->when($isSpecificToko, fn ($q) => $q->where('toko_id', $tokoId))
+            ->exists();
+
+        if (! $hasCurrentPeriod) {
+            $latestPeriod = StockBarangBulanan::query()
+                ->when($isSpecificToko, fn ($q) => $q->where('toko_id', $tokoId))
+                ->where(function ($q) use ($year, $month) {
+                    $q->where('tahun', '<', $year)
+                        ->orWhere(function ($sub) use ($year, $month) {
+                            $sub->where('tahun', $year)
+                                ->where('bulan', '<', $month);
+                        });
+                })
+                ->orderByDesc('tahun')
+                ->orderByDesc('bulan')
+                ->first(['tahun', 'bulan']);
+
+            if ($latestPeriod) {
+                $targetYear = (int) $latestPeriod->tahun;
+                $targetMonth = (int) $latestPeriod->bulan;
+            }
+        }
+
         // Selalu baca dari tabel stock_barang_bulanan agar nilai konsisten dengan Neraca
         $query = StockBarangBulanan::query()
             ->leftJoin('jenis_barang', 'stock_barang_bulanan.jenis_barang_id', '=', 'jenis_barang.id')
-            ->where('stock_barang_bulanan.tahun', $year)
-            ->where('stock_barang_bulanan.bulan', $month);
+            ->where('stock_barang_bulanan.tahun', $targetYear)
+            ->where('stock_barang_bulanan.bulan', $targetMonth);
 
         // Filter toko jika spesifik (bukan 'all', 0, atau null)
-        if ($tokoId !== null && $tokoId !== 'all' && $tokoId != 0) {
+        if ($isSpecificToko) {
             $query->where('stock_barang_bulanan.toko_id', $tokoId);
         }
 

@@ -37,7 +37,7 @@ class NeracaKeuanganService
         protected PengirimanBarangRepo $pengirimanBarangRepo,
     ) {}
 
-    public function generateNeraca(int $month, int $year, $tokoId)
+    public function generateNeraca(int $month, int $year, $tokoId, bool $includeParentKasBesar = true)
     {
         // Ambil data dari masing-masing repository
         $pengeluaranAset = $this->pengeluaranRepo->getPengeluaranAset($month, $year, $tokoId);
@@ -50,7 +50,7 @@ class NeracaKeuanganService
         $stokProblem = $this->stokProblemRepo->getStockProblem($month, $year, $tokoId);
         $pengirimanData = $this->pengirimanBarangRepo->getStokPengirimanBarang($month, $year, $tokoId);
         // Kas besar/kecil via service
-        $kasData = $this->generateKas($tokoId, $month, $year);
+        $kasData = $this->generateKas($tokoId, $month, $year, $includeParentKasBesar);
 
         // Satukan hasil akhir
         return [
@@ -164,7 +164,7 @@ class NeracaKeuanganService
         return $items;
     }
 
-    private function generateKas($tokoId, int $month, int $year)
+    private function generateKas($tokoId, int $month, int $year, bool $includeParentKasBesar = true)
     {
         // Cek apakah $tokoId valid (bukan null, kosong, atau 'all')
         $isFilteredByToko = !empty($tokoId) && strtolower((string)$tokoId) !== 'all';
@@ -181,7 +181,9 @@ class NeracaKeuanganService
 
         // List Kas Toko Parent (Khusus untuk Kas Besar jika toko ini Child)
         $kasParentList = $tokoParentId
-            ? Kas::where('toko_id', $tokoParentId)->orderBy('jenis_barang_id')->get()
+            ? ($includeParentKasBesar
+                ? Kas::where('toko_id', $tokoParentId)->orderBy('jenis_barang_id')->get()
+                : collect())
             : $kasList;
 
         $jenisBarangMap = JenisBarang::pluck('nama_jenis_barang', 'id')->toArray();
@@ -270,31 +272,21 @@ class NeracaKeuanganService
 
     private function getSaldoAkhirKas($kasId, int $month, int $year): int
     {
-        // Cek bulan yang diminta
-        $current = KasSaldoHistory::where('kas_id', $kasId)
-            ->where('tahun', $year)
-            ->where('bulan', $month)
+        // Ambil saldo akhir bulan berjalan atau fallback ke periode terakhir sebelum/sama dengan target (termasuk lintas tahun)
+        $history = KasSaldoHistory::where('kas_id', $kasId)
+            ->where(function ($q) use ($year, $month) {
+                $q->where('tahun', '<', $year)
+                    ->orWhere(function ($sub) use ($year, $month) {
+                        $sub->where('tahun', $year)
+                            ->where('bulan', '<=', $month);
+                    });
+            })
+            ->orderByDesc('tahun')
+            ->orderByDesc('bulan')
             ->orderByDesc('id')
             ->first();
 
-        if ($current) {
-            return (int) $current->saldo_akhir;
-        }
-
-        // Mundur sampai Januari pada tahun yang sama
-        for ($m = $month - 1; $m >= 1; $m--) {
-            $saldo = KasSaldoHistory::where('kas_id', $kasId)
-                ->where('tahun', $year)
-                ->where('bulan', $m)
-                ->orderByDesc('id')
-                ->first();
-
-            if ($saldo) {
-                return (int) $saldo->saldo_akhir;
-            }
-        }
-
-        return 0;
+        return $history ? (int) $history->saldo_akhir : 0;
     }
 
     private function composeNeracaStructure(

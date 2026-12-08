@@ -62,7 +62,7 @@ class NeracaController extends Controller
                 ];
 
                 foreach ($tokos as $toko) {
-                    $result = $this->neracaKeuanganService->generateNeraca($month, $year, $toko->id);
+                    $result = $this->neracaKeuanganService->generateNeraca($month, $year, $toko->id, false);
 
                     // Akumulasi langsung nilai stock_hilang
                     if (isset($result['note']['stock_hilang'])) {
@@ -121,52 +121,120 @@ class NeracaController extends Controller
                 $base[$i]['subkategori'][$j]['total'] += $incoming[$i]['subkategori'][$j]['total'] ?? 0;
                 $base[$i]['subkategori'][$j]['format'] = RupiahGenerate::build($base[$i]['subkategori'][$j]['total']);
 
-                // Petakan item incoming berdasarkan 'kode'
-                $incomingItemsMap = [];
-                if (isset($incoming[$i]['subkategori'][$j]['item'])) {
-                    foreach ($incoming[$i]['subkategori'][$j]['item'] as $incItem) {
-                        if (isset($incItem['kode'])) {
-                            $incomingItemsMap[$incItem['kode']] = $incItem;
-                        }
-                    }
-                }
+                $baseItems = $subcat['item'] ?? [];
+                $incomingItems = $incoming[$i]['subkategori'][$j]['item'] ?? [];
 
-                // Loop item di base, lalu gabungkan nilai dan format ulang teks qty di dalam kurung
-                foreach ($subcat['item'] as $k => $item) {
-                    $code = $item['kode'] ?? null;
-                    if ($code && isset($incomingItemsMap[$code])) {
-                        $incItem = $incomingItemsMap[$code];
-
-                        // 1. Akumulasi nilai nominal rupiah
-                        $base[$i]['subkategori'][$j]['item'][$k]['nilai'] += $incItem['nilai'] ?? 0;
-                        $base[$i]['subkategori'][$j]['item'][$k]['format'] = RupiahGenerate::build($base[$i]['subkategori'][$j]['item'][$k]['nilai']);
-
-                        // 2. Akumulasi angka di dalam kurung (misal: "Stok Barang (10)" atau "Aksesoris (5)")
-                        $baseName = $item['nama'] ?? '';
-                        $incName = $incItem['nama'] ?? '';
-
-                        // Ambil angka di dalam kurung dari base dan incoming menggunakan regex
-                        preg_match('/\(([\d\.]+)\)$/', $baseName, $baseMatch);
-                        preg_match('/\(([\d\.]+)\)$/', $incName, $incMatch);
-
-                        if (!empty($baseMatch) && !empty($incMatch)) {
-                            // Bersihkan titik pemisah ribuan jika ada, lalu jadikan integer
-                            $baseQty = (int) str_replace('.', '', $baseMatch[1]);
-                            $incQty = (int) str_replace('.', '', $incMatch[1]);
-                            $totalQty = $baseQty + $incQty;
-
-                            // Ganti bagian teks di dalam kurung dengan total kuantitas yang baru
-                            $base[$i]['subkategori'][$j]['item'][$k]['nama'] = preg_replace(
-                                '/\([\d\.]+\)$/',
-                                '(' . number_format($totalQty, 0, ',', '.') . ')',
-                                $baseName
-                            );
-                        }
-                    }
-                }
+                $base[$i]['subkategori'][$j]['item'] = $this->mergeSubcategoryItems($baseItems, $incomingItems);
             }
         }
 
         return $base;
+    }
+
+    private function mergeSubcategoryItems(array $baseItems, array $incomingItems): array
+    {
+        $result = $baseItems;
+
+        $parentIndexByKode = [];
+        $childIndexByKey = [];
+
+        foreach ($result as $idx => $item) {
+            if (! empty($item['sub'])) {
+                $childKey = $item['sub'] . '|' . $this->normalizeItemName($item['nama'] ?? '');
+                $childIndexByKey[$childKey] = $idx;
+            } elseif (isset($item['kode'])) {
+                $parentIndexByKode[$item['kode']] = $idx;
+            }
+        }
+
+        $newChildrenBySub = [];
+
+        foreach ($incomingItems as $incItem) {
+            if (! empty($incItem['sub'])) {
+                $sub = $incItem['sub'];
+                $childKey = $sub . '|' . $this->normalizeItemName($incItem['nama'] ?? '');
+
+                if (isset($childIndexByKey[$childKey])) {
+                    $idx = $childIndexByKey[$childKey];
+                    $result[$idx] = $this->accumulateItem($result[$idx], $incItem);
+                } else {
+                    $newChildrenBySub[$sub][] = $incItem;
+                }
+            } elseif (isset($incItem['kode'])) {
+                $kode = $incItem['kode'];
+                if (isset($parentIndexByKode[$kode])) {
+                    $idx = $parentIndexByKode[$kode];
+                    $result[$idx] = $this->accumulateItem($result[$idx], $incItem);
+                } else {
+                    $result[] = $incItem;
+                    $parentIndexByKode[$kode] = count($result) - 1;
+                }
+            }
+        }
+
+        if (! empty($newChildrenBySub)) {
+            $rebuilt = [];
+            foreach ($result as $item) {
+                $rebuilt[] = $item;
+                $kode = $item['kode'] ?? null;
+                if ($kode && empty($item['sub']) && isset($newChildrenBySub[$kode])) {
+                    foreach ($newChildrenBySub[$kode] as $newChild) {
+                        $rebuilt[] = $newChild;
+                    }
+                    unset($newChildrenBySub[$kode]);
+                }
+            }
+
+            foreach ($newChildrenBySub as $remaining) {
+                foreach ($remaining as $newChild) {
+                    $rebuilt[] = $newChild;
+                }
+            }
+
+            $result = $rebuilt;
+        }
+
+        // Rapikan penomoran kode child per group sub agar berurutan
+        $subCounters = [];
+        foreach ($result as $idx => $item) {
+            if (! empty($item['sub'])) {
+                $sub = $item['sub'];
+                $subCounters[$sub] = ($subCounters[$sub] ?? 0) + 1;
+                $result[$idx]['kode'] = $sub . '.' . $subCounters[$sub];
+            }
+        }
+
+        return $result;
+    }
+
+    private function accumulateItem(array $baseItem, array $incItem): array
+    {
+        $baseItem['nilai'] = ($baseItem['nilai'] ?? 0) + ($incItem['nilai'] ?? 0);
+        $baseItem['format'] = RupiahGenerate::build($baseItem['nilai']);
+
+        $baseName = $baseItem['nama'] ?? '';
+        $incName = $incItem['nama'] ?? '';
+
+        preg_match('/\(([\d\.]+)\)$/', $baseName, $baseMatch);
+        preg_match('/\(([\d\.]+)\)$/', $incName, $incMatch);
+
+        if (! empty($baseMatch) && ! empty($incMatch)) {
+            $baseQty = (int) str_replace('.', '', $baseMatch[1]);
+            $incQty = (int) str_replace('.', '', $incMatch[1]);
+            $totalQty = $baseQty + $incQty;
+
+            $baseItem['nama'] = preg_replace(
+                '/\([\d\.]+\)$/',
+                '(' . number_format($totalQty, 0, ',', '.') . ')',
+                $baseName
+            );
+        }
+
+        return $baseItem;
+    }
+
+    private function normalizeItemName(string $name): string
+    {
+        return trim((string) preg_replace('/\s*\([\d\.]+\)$/', '', $name));
     }
 }

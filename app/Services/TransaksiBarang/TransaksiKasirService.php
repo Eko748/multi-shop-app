@@ -30,10 +30,16 @@ class TransaksiKasirService
 
     protected $repo2;
 
-    public function __construct(TransaksiKasirRepo $repository, TransaksiKasirDetailRepo $repo2)
-    {
+    protected TransaksiKasirCancelService $cancelService;
+
+    public function __construct(
+        TransaksiKasirRepo $repository,
+        TransaksiKasirDetailRepo $repo2,
+        ?TransaksiKasirCancelService $cancelService = null
+    ) {
         $this->repository = $repository;
         $this->repo2 = $repo2;
+        $this->cancelService = $cancelService ?? app(TransaksiKasirCancelService::class);
     }
 
     public function getAll($filter)
@@ -448,6 +454,15 @@ class TransaksiKasirService
             $header->save();
             $header->delete();
 
+            $this->cancelService->recordCancelBatch(
+                header: $header,
+                details: $details,
+                deletedBy: $deletedBy,
+                tanggalHapus: $now,
+                tipeHapus: 'nota',
+                keterangan: $data['message'] ?? null
+            );
+
             return true;
         });
     }
@@ -606,6 +621,15 @@ class TransaksiKasirService
             $detail->deleted_by = $deletedBy;
             $detail->save();
             $detail->delete();
+
+            $this->cancelService->recordCancel(
+                header: $header,
+                detail: $detail,
+                deletedBy: $deletedBy,
+                tanggalHapus: $now,
+                tipeHapus: 'detail',
+                keterangan: $data['message'] ?? null
+            );
 
             if ($isLastItem) {
                 $header->deleted_by = $deletedBy;
@@ -782,6 +806,15 @@ class TransaksiKasirService
                 $detail->save();
                 $detail->delete();
             }
+
+            $this->cancelService->recordCancelBatch(
+                header: $header,
+                details: $details,
+                deletedBy: $data['deleted_by'] ?? null,
+                tanggalHapus: $now,
+                tipeHapus: 'detail',
+                keterangan: $data['message'] ?? null
+            );
 
             /**
              * =====================================================

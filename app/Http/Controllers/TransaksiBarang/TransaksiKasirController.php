@@ -16,6 +16,7 @@ use App\Models\Member;
 use App\Models\Promo;
 use App\Models\StockBarang;
 use App\Models\Toko;
+use App\Services\TransaksiBarang\TransaksiKasirCancelService;
 use App\Services\TransaksiBarang\TransaksiKasirService;
 use App\Traits\ApiResponse;
 use App\Traits\HasFilter;
@@ -40,13 +41,18 @@ class TransaksiKasirController extends Controller
 
     protected $service;
 
-    public function __construct(TransaksiKasirService $service)
-    {
+    protected TransaksiKasirCancelService $cancelService;
+
+    public function __construct(
+        TransaksiKasirService $service,
+        ?TransaksiKasirCancelService $cancelService = null
+    ) {
         $this->menu;
         $this->title = [
             'Transaksi Kasir',
         ];
         $this->service = $service;
+        $this->cancelService = $cancelService ?? app(TransaksiKasirCancelService::class);
     }
 
     public function index(Request $request)
@@ -80,6 +86,29 @@ class TransaksiKasirController extends Controller
             return $this->success($data['data'], 200, 'Berhasil', $data['pagination']);
         } catch (Exception $e) {
             return $this->error(500, "Gagal mengambil data {$this->title[0]}", [
+                'exception' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    public function getCancel(Request $request)
+    {
+        try {
+            $filter = $this->makeFilter(
+                $request,
+                30,
+                [
+                    'role_id' => $request->input('role_id'),
+                    'toko_id' => $request->input('toko_id'),
+                    'nota' => $request->input('nota'),
+                    'status_cancel' => $request->input('status_cancel'),
+                ]
+            );
+            $data = $this->cancelService->getAll($filter);
+
+            return $this->success($data['data'], 200, 'Berhasil', $data['pagination']);
+        } catch (Exception $e) {
+            return $this->error(500, "Gagal mengambil data cancel {$this->title[0]}", [
                 'exception' => $e->getMessage(),
             ]);
         }
@@ -190,6 +219,7 @@ class TransaksiKasirController extends Controller
                 'transaksi_kasir_detail_id' => 'required|integer|exists:transaksi_kasir_detail,id',
                 'deleted_by' => 'required|integer|exists:users,id',
                 'toko_id' => 'required|integer|exists:toko,id',
+                'message' => 'nullable|string',
             ]);
 
             // $pinCheck = PinCheck::validate($validated['toko_id'], $validated['pin']);

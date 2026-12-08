@@ -19,6 +19,7 @@ class TransaksiKasirCancel extends Model
         'tanggal_transaksi' => 'datetime',
         'tanggal_hapus' => 'datetime',
         'qty' => 'integer',
+        'nominal' => 'float',
     ];
 
     public function transaksiKasir(): BelongsTo

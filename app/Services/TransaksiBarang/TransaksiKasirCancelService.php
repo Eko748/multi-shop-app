@@ -2,6 +2,7 @@
 
 namespace App\Services\TransaksiBarang;
 
+use App\Helpers\RupiahGenerate;
 use App\Models\TransaksiKasir;
 use App\Models\TransaksiKasirCancel;
 use App\Models\TransaksiKasirDetail;
@@ -51,6 +52,7 @@ class TransaksiKasirCancelService
             'deleted_by' => $deletedBy,
             'nota' => $header->nota,
             'qty' => (int) $detail->qty,
+            'nominal' => (float) ($detail->subtotal ?? 0),
             'tanggal_transaksi' => $tanggalTransaksi->toDateTimeString(),
             'tanggal_hapus' => $tanggalHapus->toDateTimeString(),
             'status_cancel' => $statusCancel,
@@ -101,6 +103,7 @@ class TransaksiKasirCancelService
                 'nama_barang' => $item->barang->nama ?? '-',
                 'toko' => $item->toko->singkatan ?? $item->toko->nama ?? 'Tidak Diketahui',
                 'qty' => (int) $item->qty,
+                'nominal' => RupiahGenerate::build($item->nominal ?? 0),
                 'nota' => $item->nota,
                 'tanggal_transaksi' => $item->tanggal_transaksi ? $item->tanggal_transaksi->format('d-m-Y H:i:s') : null,
                 'member' => $item->member ? $item->member->nama : 'Guest',
@@ -124,6 +127,7 @@ class TransaksiKasirCancelService
             'data' => [
                 'item' => $data,
                 'total_qty' => $result['total_qty'],
+                'total_nominal' => $result['total_nominal'],
             ],
             'pagination' => $pagination,
         ];

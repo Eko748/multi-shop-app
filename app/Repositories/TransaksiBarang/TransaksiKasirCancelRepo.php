@@ -2,6 +2,7 @@
 
 namespace App\Repositories\TransaksiBarang;
 
+use App\Helpers\RupiahGenerate;
 use App\Models\TransaksiKasirCancel;
 use Illuminate\Support\Carbon;
 
@@ -71,6 +72,7 @@ class TransaksiKasirCancelRepo
         }
 
         $totalQty = (clone $query)->sum('qty');
+        $totalNominal = (clone $query)->sum('nominal');
 
         $records = ! empty($filter->limit)
             ? $query->orderByDesc('id')->paginate($filter->limit)
@@ -79,6 +81,7 @@ class TransaksiKasirCancelRepo
         return [
             'records' => $records,
             'total_qty' => (int) $totalQty,
+            'total_nominal' => RupiahGenerate::build($totalNominal),
         ];
     }
 }

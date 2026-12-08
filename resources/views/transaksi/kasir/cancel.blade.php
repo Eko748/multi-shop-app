@@ -220,7 +220,12 @@
                     return;
                 }
 
-                await setListData(items, getDataRest.data.pagination, getDataRest.data.data.total_qty ?? 0);
+                await setListData(
+                    items,
+                    getDataRest.data.pagination,
+                    getDataRest.data.data.total_qty ?? 0,
+                    getDataRest.data.data.total_nominal ?? 'Rp 0'
+                );
             } else {
                 $('#listData').html(`
                     <div class="col-12">
@@ -237,7 +242,7 @@
             }
         }
 
-        async function setListData(dataList, pagination, totalQty) {
+        async function setListData(dataList, pagination, totalQty, totalNominal) {
             totalPage = pagination.total_pages;
             currentPage = pagination.current_page;
             let display_from = ((defaultLimitPage * (currentPage - 1)) + 1);
@@ -253,20 +258,22 @@
                                     <thead class="glossy-thead">
                                         <tr>
                                             <th scope="col" class="${tdClass} text-center" style="width:4%">No</th>
-                                            <th scope="col" class="${tdClass}" style="width:10%">Toko</th>
+                                            <th scope="col" class="${tdClass}" style="width:8%">Toko</th>
                                             <th scope="col" class="${tdClass}" style="width:18%">Nama Barang</th>
                                             <th scope="col" class="${tdClass} text-center" style="width:6%">Qty</th>
+                                            <th scope="col" class="${tdClass} text-right" style="width:10%">Nominal</th>
                                             <th scope="col" class="${tdClass}" style="width:15%">Nota Transaksi</th>
-                                            <th scope="col" class="${tdClass}" style="width:12%">Tgl Transaksi</th>
-                                            <th scope="col" class="${tdClass}" style="width:12%">Member / Guest</th>
-                                            <th scope="col" class="${tdClass}" style="width:15%">Informasi</th>
-                                            <th scope="col" class="${tdClass} text-center" style="width:10%">Status Cancel Nota</th>
+                                            <th scope="col" class="${tdClass}" style="width:11%">Tgl Transaksi</th>
+                                            <th scope="col" class="${tdClass}" style="width:11%">Member / Guest</th>
+                                            <th scope="col" class="${tdClass}" style="width:14%">Informasi</th>
+                                            <th scope="col" class="${tdClass} text-center" style="width:8%">Status</th>
                                         </tr>
                                     </thead>
                                     <thead>
                                         <tr>
-                                            <th colspan="3" class="${tdClass} text-right">Total Qty</th>
+                                            <th colspan="3" class="${tdClass}"></th>
                                             <th class="${tdClass} text-center"><span class="badge badge-primary">${totalQty || 0}</span></th>
+                                            <th class="${tdClass} text-right"><span class="badge badge-primary">${escapeHtml(totalNominal || 'Rp 0')}</span></th>
                                             <th colspan="5"></th>
                                         </tr>
                                     </thead>
@@ -289,6 +296,7 @@
                         <td class="${tdClass}">${escapeHtml(item?.toko ?? '-')}</td>
                         <td class="${tdClass}">${escapeHtml(item?.nama_barang ?? '-')}</td>
                         <td class="${tdClass} text-center">${item?.qty ?? 0}</td>
+                        <td class="${tdClass} text-right">${escapeHtml(item?.nominal ?? 'Rp 0')}</td>
                         <td class="${tdClass}">
                             <div class="font-weight-bold">${escapeHtml(item?.nota ?? '-')}</div>
                             ${tipeBadge}

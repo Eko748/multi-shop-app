@@ -66,6 +66,24 @@
             width: 200px;
         }
 
+        .login-history-table {
+            table-layout: auto !important;
+            width: 100%;
+        }
+
+        .login-history-table th,
+        .login-history-table td {
+            max-width: none !important;
+            padding: 0.65rem 0.75rem !important;
+            vertical-align: middle;
+        }
+
+        .login-history-table td.ua-col {
+            min-width: 220px;
+            max-width: 320px !important;
+            white-space: normal;
+        }
+
         @media (max-width: 767.98px) {
             .custom-header {
                 flex-direction: column;
@@ -227,7 +245,7 @@
                         <div class="mb-3 p-3 bg-light rounded border" id="detail-user-info">
                         </div>
                         <div class="table-responsive">
-                            <table class="table table-bordered table-hover mb-0 bg-white">
+                            <table class="table table-bordered table-hover mb-0 bg-white login-history-table">
                                 <thead class="thead-light">
                                     <tr>
                                         <th class="text-center align-middle text-nowrap" style="width: 45px;">No</th>
@@ -831,7 +849,7 @@
                     rows += `
                         <tr style="background-color: #ffffff;">
                             <td class="text-center align-middle">${idx + 1}.</td>
-                            <td class="align-middle" style="min-width: 220px; max-width: 300px; white-space: normal;">
+                            <td class="align-middle ua-col">
                                 <div class="font-weight-bold text-dark">${item.device}</div>
                                 <small class="text-muted d-block text-break mt-1">${item.user_agent}</small>
                             </td>

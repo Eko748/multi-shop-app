@@ -3,6 +3,7 @@
     $daftarToko = Auth::user()->role_id == 1 ? \App\Models\Toko::all() : collect();
     $activeTokoId = session('active_toko_id', Auth::user()->toko_id ?? 'ALL');
     $tokoSingkatan = session('active_toko_singkatan', Auth::user()->toko->singkatan ?? 'APP');
+    $userLocationName = session('user_location_name');
 @endphp
 
 <style>
@@ -341,6 +342,28 @@
         position: relative;
         z-index: 1;
     }
+
+    .lm-header-location {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(6, 37, 28, 0.65);
+        border: 1px solid rgba(46, 205, 123, 0.45);
+        color: #eafaf1;
+        padding: 5px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        white-space: nowrap;
+        max-width: 340px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        z-index: 2;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .lm-header-location i {
+        color: #2ecd7b;
+    }
 </style>
 
 <div class="lm-header-wrap">
@@ -573,6 +596,12 @@
             </div>
 
             <!-- Tampilan Desktop -->
+            @if ($userLocationName)
+                <div class="lm-header-location d-none d-lg-flex align-items-center" title="Lokasi Anda: {{ session('user_location_full', $userLocationName) }}">
+                    <i class="fa fa-map-marker-alt mr-2"></i>
+                    <span>Lokasi Anda: <strong>{{ $userLocationName }}</strong></span>
+                </div>
+            @endif
             <div class="collapse navbar-collapse">
                 <ul class="navbar-nav ml-auto align-items-center">
                     <li class="d-none d-lg-block p-0">

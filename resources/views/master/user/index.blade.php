@@ -251,6 +251,7 @@
                                         <th class="text-center align-middle text-nowrap" style="width: 45px;">No</th>
                                         <th class="align-middle">Perangkat / Browser</th>
                                         <th class="align-middle text-nowrap">IP Address</th>
+                                        <th class="align-middle">Lokasi</th>
                                         <th class="align-middle text-nowrap">Waktu Login</th>
                                         <th class="align-middle text-nowrap">Aktivitas Terakhir</th>
                                         <th class="align-middle text-nowrap">Waktu Logout</th>
@@ -785,7 +786,7 @@
         async function loadUserLoginHistory(userId) {
             const tbody = $('#detail-login-history-body');
             const infoBox = $('#detail-user-info');
-            tbody.html('<tr><td colspan="8" class="text-center py-3"><i class="fa fa-spinner fa-spin mr-1"></i> Memuat riwayat login...</td></tr>');
+            tbody.html('<tr><td colspan="9" class="text-center py-3"><i class="fa fa-spinner fa-spin mr-1"></i> Memuat riwayat login...</td></tr>');
             infoBox.html('');
 
             try {
@@ -817,7 +818,7 @@
 
                 const list = res.data?.data || [];
                 if (!list.length) {
-                    tbody.html('<tr style="background-color: #ffffff;"><td colspan="8" class="text-center text-muted py-4">Belum ada riwayat login.</td></tr>');
+                    tbody.html('<tr style="background-color: #ffffff;"><td colspan="9" class="text-center text-muted py-4">Belum ada riwayat login.</td></tr>');
                     return;
                 }
 
@@ -846,6 +847,13 @@
                            </button>`
                         : '<span class="text-muted">-</span>';
 
+                    const locationHtml = (item.latitude && item.longitude)
+                        ? `<div class="font-weight-bold text-dark">${item.location_name || 'Lokasi Terdeteksi'}</div>
+                           <a href="https://www.google.com/maps?q=${item.latitude},${item.longitude}" target="_blank" class="small text-info text-nowrap">
+                               <i class="fa fa-map-marker-alt mr-1"></i>${item.latitude}, ${item.longitude}
+                           </a>`
+                        : (item.location_name ? `<span class="text-dark">${item.location_name}</span>` : '<span class="text-muted">-</span>');
+
                     rows += `
                         <tr style="background-color: #ffffff;">
                             <td class="text-center align-middle">${idx + 1}.</td>
@@ -854,6 +862,7 @@
                                 <small class="text-muted d-block text-break mt-1">${item.user_agent}</small>
                             </td>
                             <td class="align-middle text-nowrap">${item.ip_address}</td>
+                            <td class="align-middle" style="min-width: 170px;">${locationHtml}</td>
                             <td class="align-middle text-nowrap">${item.login_at}</td>
                             <td class="align-middle text-nowrap">${item.last_activity}</td>
                             <td class="align-middle text-nowrap">${item.logout_at}</td>
@@ -866,7 +875,7 @@
                 tbody.html(rows);
             } catch (error) {
                 const msg = error?.response?.data?.message || 'Gagal memuat riwayat login.';
-                tbody.html(`<tr><td colspan="8" class="text-center text-danger py-3">${msg}</td></tr>`);
+                tbody.html(`<tr><td colspan="9" class="text-center text-danger py-3">${msg}</td></tr>`);
             }
         }
 

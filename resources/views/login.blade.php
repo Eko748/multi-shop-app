@@ -483,10 +483,46 @@
             $('#password').focus();
         }
 
+        // --- GEOLOCATION HELPER ---
+        window.loginCoordinates = {
+            latitude: null,
+            longitude: null
+        };
+
+        function fetchGeolocation(timeoutMs = 3000) {
+            return new Promise((resolve) => {
+                if (window.loginCoordinates.latitude !== null && window.loginCoordinates.longitude !== null) {
+                    resolve(window.loginCoordinates);
+                    return;
+                }
+                if (!navigator.geolocation) {
+                    resolve(window.loginCoordinates);
+                    return;
+                }
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        window.loginCoordinates = {
+                            latitude: position.coords.latitude,
+                            longitude: position.coords.longitude
+                        };
+                        resolve(window.loginCoordinates);
+                    },
+                    () => resolve(window.loginCoordinates),
+                    {
+                        enableHighAccuracy: true,
+                        timeout: timeoutMs,
+                        maximumAge: 60000
+                    }
+                );
+            });
+        }
+
+        // Ambil koordinat di background saat halaman login dibuka
+        fetchGeolocation(5000);
+
         // --- 1. FUNCTION SUBMIT LOGIN ---
-        window.submitLogin = function(element) {
+        window.submitLogin = async function(element) {
             if (isSubmitting) return; // Hentikan jika sedang proses kirim
-            isSubmitting = true;
             let container = element ? $(element).closest('form, div') : $(document);
             let username = $('#username').val() || container.find('input[name="username"]').val();
             let password = $('#password').val() || container.find('input[name="password"]').val();
@@ -498,8 +534,12 @@
                 return;
             }
 
+            isSubmitting = true;
+
             if (typeof loadingPage === 'function') loadingPage(true);
             $('.btn-login, #btn-login, button[type="submit"]').prop('disabled', true);
+
+            const coords = await fetchGeolocation(2500);
 
             $.ajax({
                 url: '{{ route('post_login') }}',
@@ -507,7 +547,9 @@
                 data: {
                     _token: csrfToken,
                     username: username,
-                    password: password
+                    password: password,
+                    latitude: coords.latitude,
+                    longitude: coords.longitude
                 },
                 success: function(response) {
                     if (response.new_csrf_token) {

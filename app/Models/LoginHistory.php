@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Http;
 
 class LoginHistory extends Model
 {
@@ -63,5 +64,67 @@ class LoginHistory extends Model
         }
 
         return "{$browser} ({$os})";
+    }
+
+    /**
+     * Reverse-geocode lat/long into a concise Indonesian locality name.
+     * Returns ['short' => 'Plumbon', 'full' => 'Plumbon, Cirebon'] or null values on failure.
+     */
+    public static function reverseGeocode(?float $latitude, ?float $longitude): array
+    {
+        if ($latitude === null || $longitude === null) {
+            return ['short' => null, 'full' => null];
+        }
+
+        try {
+            $response = Http::timeout(4)
+                ->withHeaders([
+                    'User-Agent' => config('app.name', 'GSS') . '/1.0',
+                    'Accept-Language' => 'id,en',
+                ])
+                ->get('https://nominatim.openstreetmap.org/reverse', [
+                    'format' => 'jsonv2',
+                    'lat' => $latitude,
+                    'lon' => $longitude,
+                    'zoom' => 14,
+                    'addressdetails' => 1,
+                ]);
+
+            if ($response->successful()) {
+                $data = $response->json();
+                $address = $data['address'] ?? [];
+
+                $primary = $address['village']
+                    ?? $address['suburb']
+                    ?? $address['town']
+                    ?? $address['city_district']
+                    ?? $address['district']
+                    ?? $address['municipality']
+                    ?? $address['city']
+                    ?? $address['county']
+                    ?? $address['state']
+                    ?? null;
+
+                $secondary = $address['city']
+                    ?? $address['county']
+                    ?? $address['regency']
+                    ?? $address['state']
+                    ?? null;
+
+                $parts = array_values(array_unique(array_filter([$primary, $secondary])));
+                $full = !empty($parts)
+                    ? implode(', ', $parts)
+                    : ($data['name'] ?? ($data['display_name'] ?? null));
+
+                return [
+                    'short' => $primary ?: $full,
+                    'full' => $full,
+                ];
+            }
+        } catch (\Throwable $e) {
+            // Abaikan jika layanan geocode gagal/timeout agar proses login tetap lancar.
+        }
+
+        return ['short' => null, 'full' => null];
     }
 }

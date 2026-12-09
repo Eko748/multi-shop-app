@@ -150,6 +150,7 @@
                                             <th class="text-center align-middle text-nowrap" style="width: 45px;">No</th>
                                             <th class="align-middle">Perangkat / Browser</th>
                                             <th class="align-middle text-nowrap">IP Address</th>
+                                            <th class="align-middle">Lokasi</th>
                                             <th class="align-middle text-nowrap">Waktu Login</th>
                                             <th class="align-middle text-nowrap">Aktivitas Terakhir</th>
                                             <th class="align-middle text-nowrap">Waktu Logout</th>
@@ -307,7 +308,7 @@
 
         async function loadMyLoginHistory() {
             const tbody = $('#my-login-history-body');
-            const colSpan = isSuperAdmin ? 8 : 7;
+            const colSpan = isSuperAdmin ? 9 : 8;
             tbody.html(`<tr><td colspan="${colSpan}" class="text-center py-3"><i class="fa fa-spinner fa-spin mr-1"></i> Memuat riwayat login...</td></tr>`);
 
             try {
@@ -348,6 +349,13 @@
                         actionCol = `<td class="text-center align-middle text-nowrap">${actionBtn}</td>`;
                     }
 
+                    const locationHtml = (item.latitude && item.longitude)
+                        ? `<div class="font-weight-bold text-dark">${item.location_name || 'Lokasi Terdeteksi'}</div>
+                           <a href="https://www.google.com/maps?q=${item.latitude},${item.longitude}" target="_blank" class="small text-info text-nowrap">
+                               <i class="fa fa-map-marker-alt mr-1"></i>${item.latitude}, ${item.longitude}
+                           </a>`
+                        : (item.location_name ? `<span class="text-dark">${item.location_name}</span>` : '<span class="text-muted">-</span>');
+
                     rows += `
                         <tr style="background-color: #ffffff;">
                             <td class="text-center align-middle">${idx + 1}.</td>
@@ -356,6 +364,7 @@
                                 <small class="text-muted d-block text-break mt-1">${item.user_agent}</small>
                             </td>
                             <td class="align-middle text-nowrap">${item.ip_address}</td>
+                            <td class="align-middle" style="min-width: 170px;">${locationHtml}</td>
                             <td class="align-middle text-nowrap">${item.login_at}</td>
                             <td class="align-middle text-nowrap">${item.last_activity}</td>
                             <td class="align-middle text-nowrap">${item.logout_at}</td>

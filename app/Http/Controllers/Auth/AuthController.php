@@ -36,16 +36,32 @@ class AuthController extends Controller
                     'last_activity' => Carbon::now(),
                 ]);
 
+                $latitude = is_numeric($request->input('latitude')) ? (float) $request->input('latitude') : null;
+                $longitude = is_numeric($request->input('longitude')) ? (float) $request->input('longitude') : null;
+                $geo = LoginHistory::reverseGeocode($latitude, $longitude);
+
                 LoginHistory::create([
                     'user_id' => $user->id,
                     'session_id' => $request->session()->getId(),
                     'ip_address' => $request->ip(),
                     'user_agent' => $request->userAgent(),
                     'device' => LoginHistory::parseDevice($request->userAgent()),
+                    'latitude' => $latitude,
+                    'longitude' => $longitude,
+                    'location_name' => $geo['full'],
                     'login_at' => Carbon::now(),
                     'last_activity' => Carbon::now(),
                     'status' => 'active',
                 ]);
+
+                if (!empty($geo['short'])) {
+                    session([
+                        'user_location_name' => $geo['short'],
+                        'user_location_full' => $geo['full'],
+                    ]);
+                } else {
+                    session()->forget(['user_location_name', 'user_location_full']);
+                }
 
                 // Cek jika Super Admin / Level 1
                 if ($user->id_level == 1 || $user->role_id == 1) {

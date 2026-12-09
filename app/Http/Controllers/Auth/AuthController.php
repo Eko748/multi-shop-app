@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Helpers\ActivityLogger;
 use App\Http\Controllers\Controller;
+use App\Models\LoginHistory;
 use App\Models\Toko;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -33,6 +34,17 @@ class AuthController extends Controller
                 $user->update([
                     'ip_login' => $request->ip(),
                     'last_activity' => Carbon::now(),
+                ]);
+
+                LoginHistory::create([
+                    'user_id' => $user->id,
+                    'session_id' => $request->session()->getId(),
+                    'ip_address' => $request->ip(),
+                    'user_agent' => $request->userAgent(),
+                    'device' => LoginHistory::parseDevice($request->userAgent()),
+                    'login_at' => Carbon::now(),
+                    'last_activity' => Carbon::now(),
+                    'status' => 'active',
                 ]);
 
                 // Cek jika Super Admin / Level 1
@@ -133,6 +145,7 @@ class AuthController extends Controller
 
     public function postCancelLogin(Request $request)
     {
+        $this->markSessionLoggedOut($request);
         Auth::logout();
 
         $request->session()->forget([
@@ -152,6 +165,7 @@ class AuthController extends Controller
 
     public function cancelLogin(Request $request)
     {
+        $this->markSessionLoggedOut($request);
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
@@ -184,12 +198,26 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        $this->markSessionLoggedOut($request);
         Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
         return redirect('/');
+    }
+
+    private function markSessionLoggedOut(Request $request): void
+    {
+        $sessionId = $request->session()->getId();
+        if (!empty($sessionId)) {
+            LoginHistory::where('session_id', $sessionId)
+                ->where('status', 'active')
+                ->update([
+                    'status' => 'logged_out',
+                    'logout_at' => Carbon::now(),
+                ]);
+        }
     }
 
     public function index(Request $request)

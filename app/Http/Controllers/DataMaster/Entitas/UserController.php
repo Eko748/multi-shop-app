@@ -5,13 +5,16 @@ namespace App\Http\Controllers\DataMaster\Entitas;
 use App\Http\Controllers\Controller;
 use App\Imports\UserImport;
 use App\Models\LevelUser;
+use App\Models\LoginHistory;
 use App\Models\Toko;
 use App\Models\User;
 use App\Traits\ApiResponse;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Facades\Excel;
 
 class UserController extends Controller
@@ -126,13 +129,23 @@ class UserController extends Controller
 
     public function post(Request $request)
     {
+        if (auth()->check() && (int) auth()->user()->role_id !== 1 && (int) $request->role_id === 1) {
+            return $this->error(403, 'Anda tidak memiliki izin untuk memilih role Super Admin.');
+        }
+
         $request->validate(
             [
                 'toko_id' => 'required',
                 'role_id' => 'required',
                 'nama' => 'required|max:255',
-                'username' => 'required|max:255',
-                'password' => 'required|min:8|regex:/([0-9])/',
+                'username' => [
+                    'required',
+                    'string',
+                    'min:3',
+                    'max:255',
+                    Rule::unique('users', 'username')->whereNull('deleted_at'),
+                ],
+                'password' => ['required', 'string', 'min:6', 'regex:/[a-zA-Z]/', 'regex:/[0-9]/'],
                 'alamat' => 'required|max:255',
             ],
             [
@@ -140,9 +153,11 @@ class UserController extends Controller
                 'role_id.required' => 'Nama Level tidak boleh kosong.',
                 'nama.required' => 'Nama tidak boleh kosong.',
                 'username.required' => 'Username tidak boleh kosong.',
+                'username.min' => 'Username minimal 3 karakter.',
+                'username.unique' => 'Username sudah digunakan.',
                 'password.required' => 'Password tidak boleh kosong.',
-                'password.min' => 'Password minimal 8 karakter.',
-                'password.regex' => 'Password harus mengandung minimal satu angka.',
+                'password.min' => 'Password minimal 6 karakter.',
+                'password.regex' => 'Password harus mengandung minimal 1 huruf dan 1 angka.',
                 'alamat.required' => 'Alamat tidak boleh kosong.',
             ]
         );
@@ -255,33 +270,44 @@ class UserController extends Controller
 
     public function update(Request $request)
     {
-        try {
-            $request->validate(
-                [
-                    'toko_id' => 'required',
-                    'role_id' => 'required',
-                    'nama' => 'required|max:255',
-                    'username' => 'required|max:255',
-                    'password' => 'nullable|min:8|regex:/([0-9])/',
-                    'alamat' => 'required|max:255',
-                ],
-                [
-                    'toko_id.required' => 'Nama Toko tidak boleh kosong.',
-                    'role_id.required' => 'Nama Level tidak boleh kosong.',
-                    'nama.required' => 'Nama tidak boleh kosong.',
-                    'username.required' => 'Username tidak boleh kosong.',
-                    'password.min' => 'Password minimal 8 karakter.',
-                    'password.regex' => 'Password harus mengandung minimal satu angka.',
-                    'alamat.required' => 'Alamat tidak boleh kosong.',
-                ]
-            );
+        if (auth()->check() && (int) auth()->user()->role_id !== 1 && (int) $request->role_id === 1) {
+            return $this->error(403, 'Anda tidak memiliki izin untuk memilih role Super Admin.');
+        }
 
+        $request->validate(
+            [
+                'id' => 'required|exists:users,id',
+                'role_id' => 'required',
+                'nama' => 'required|max:255',
+                'username' => [
+                    'required',
+                    'string',
+                    'min:3',
+                    'max:255',
+                    Rule::unique('users', 'username')->ignore($request->id)->whereNull('deleted_at'),
+                ],
+                'password' => ['nullable', 'string', 'min:6', 'regex:/[a-zA-Z]/', 'regex:/[0-9]/'],
+                'alamat' => 'required|max:255',
+            ],
+            [
+                'role_id.required' => 'Nama Level tidak boleh kosong.',
+                'nama.required' => 'Nama tidak boleh kosong.',
+                'username.required' => 'Username tidak boleh kosong.',
+                'username.min' => 'Username minimal 3 karakter.',
+                'username.unique' => 'Username sudah digunakan.',
+                'password.min' => 'Password minimal 6 karakter.',
+                'password.regex' => 'Password harus mengandung minimal 1 huruf dan 1 angka.',
+                'alamat.required' => 'Alamat tidak boleh kosong.',
+            ]
+        );
+
+        try {
             DB::beginTransaction();
 
             $data = User::findOrFail($request->id);
+            $originalData = $data->toArray();
 
             $updateData = [
-                'toko_id' => $request->toko_id,
                 'role_id' => $request->role_id,
                 'nama' => $request->nama,
                 'username' => $request->username,
@@ -373,5 +399,197 @@ class UserController extends Controller
         Excel::import(new UserImport, $request->file('file'));
 
         return back()->with('success', 'Data berhasil diimpor!');
+    }
+
+    public function checkUsername(Request $request)
+    {
+        $username = trim((string) $request->query('username', ''));
+        $ignoreId = $request->query('ignore_id');
+
+        if (mb_strlen($username) < 3) {
+            return response()->json([
+                'status_code' => 422,
+                'available' => false,
+                'message' => 'Username minimal 3 karakter.',
+            ], 422);
+        }
+
+        $query = User::whereRaw('LOWER(username) = ?', [strtolower($username)]);
+        if (!empty($ignoreId)) {
+            $query->where('id', '!=', (int) $ignoreId);
+        }
+
+        $exists = $query->exists();
+
+        return response()->json([
+            'status_code' => 200,
+            'available' => !$exists,
+            'message' => $exists
+                ? 'Username sudah digunakan.'
+                : 'Username aman digunakan.',
+        ], 200);
+    }
+
+    public function loginHistory(Request $request)
+    {
+        if (!auth()->check() || (int) auth()->user()->role_id !== 1) {
+            return response()->json([
+                'status_code' => 403,
+                'message' => 'Hanya Super Admin yang dapat melihat riwayat login user.',
+            ], 403);
+        }
+
+        $request->validate([
+            'user_id' => 'required|integer|exists:users,id',
+        ]);
+
+        $user = User::with(['toko:id,nama', 'role:id,name'])->findOrFail($request->user_id);
+        $histories = $this->buildLoginHistoryData((int) $user->id, $request);
+
+        return response()->json([
+            'status_code' => 200,
+            'message' => 'Sukses',
+            'user' => [
+                'id' => $user->id,
+                'nama' => $user->nama,
+                'username' => $user->username,
+                'toko' => optional($user->toko)->nama ?? '-',
+                'role' => optional($user->role)->name ?? '-',
+            ],
+            'data' => $histories,
+        ], 200);
+    }
+
+    public function myLoginHistory(Request $request)
+    {
+        if (!auth()->check()) {
+            return response()->json([
+                'status_code' => 401,
+                'message' => 'Unauthenticated.',
+            ], 401);
+        }
+
+        $histories = $this->buildLoginHistoryData((int) auth()->id(), $request);
+
+        return response()->json([
+            'status_code' => 200,
+            'message' => 'Sukses',
+            'data' => $histories,
+        ], 200);
+    }
+
+    public function forceLogoutSession(Request $request)
+    {
+        if (!auth()->check() || (int) auth()->user()->role_id !== 1) {
+            return response()->json([
+                'status_code' => 403,
+                'message' => 'Hanya Super Admin yang dapat melakukan logout paksa.',
+            ], 403);
+        }
+
+        $request->validate([
+            'login_history_id' => 'required|integer|exists:login_histories,id',
+        ]);
+
+        $history = LoginHistory::findOrFail($request->login_history_id);
+
+        if (!empty($history->session_id)) {
+            DB::table('sessions')->where('id', $history->session_id)->delete();
+        }
+
+        $history->update([
+            'status' => 'force_logged_out',
+            'logout_at' => Carbon::now(),
+            'forced_by' => auth()->id(),
+        ]);
+
+        $this->saveLogAktivitas(
+            logName: $this->title[0],
+            subjectType: LoginHistory::class,
+            subjectId: $history->id,
+            event: 'Force Logout',
+            properties: [
+                'target_user_id' => $history->user_id,
+                'session_id' => $history->session_id,
+                'ip_address' => $history->ip_address,
+            ],
+            description: "Session login ID {$history->id} milik user ID {$history->user_id} di-logout paksa.",
+            userId: (string) auth()->id(),
+            message: '(Sistem) Force logout session.'
+        );
+
+        return response()->json([
+            'status_code' => 200,
+            'message' => 'Session berhasil di-logout secara paksa.',
+        ], 200);
+    }
+
+    private function buildLoginHistoryData(int $targetUserId, Request $request): array
+    {
+        $activeSessions = DB::table('sessions')
+            ->where('user_id', $targetUserId)
+            ->get()
+            ->keyBy('id');
+
+        if ($activeSessions->isNotEmpty()) {
+            $existingSessionIds = LoginHistory::where('user_id', $targetUserId)
+                ->whereIn('session_id', $activeSessions->keys()->all())
+                ->pluck('session_id')
+                ->all();
+
+            foreach ($activeSessions as $sessionId => $sessionRow) {
+                if (!in_array($sessionId, $existingSessionIds, true)) {
+                    LoginHistory::create([
+                        'user_id' => $targetUserId,
+                        'session_id' => $sessionId,
+                        'ip_address' => $sessionRow->ip_address,
+                        'user_agent' => $sessionRow->user_agent,
+                        'device' => LoginHistory::parseDevice($sessionRow->user_agent),
+                        'login_at' => Carbon::createFromTimestamp($sessionRow->last_activity),
+                        'last_activity' => Carbon::createFromTimestamp($sessionRow->last_activity),
+                        'status' => 'active',
+                    ]);
+                }
+            }
+        }
+
+        $currentSessionId = $request->hasSession() ? $request->session()->getId() : null;
+
+        return LoginHistory::with(['forcedByUser:id,nama'])
+            ->where('user_id', $targetUserId)
+            ->orderByDesc('login_at')
+            ->orderByDesc('id')
+            ->limit(50)
+            ->get()
+            ->map(function (LoginHistory $item) use ($activeSessions, $currentSessionId) {
+                $sessionRow = $item->session_id ? ($activeSessions[$item->session_id] ?? null) : null;
+                $isSessionAlive = $sessionRow !== null;
+
+                $effectiveStatus = $item->status;
+                if ($effectiveStatus === 'active' && !$isSessionAlive) {
+                    $effectiveStatus = 'expired';
+                }
+
+                $lastActivity = $isSessionAlive
+                    ? Carbon::createFromTimestamp($sessionRow->last_activity)
+                    : $item->last_activity;
+
+                return [
+                    'id' => $item->id,
+                    'session_id' => $item->session_id,
+                    'ip_address' => $item->ip_address ?? '-',
+                    'device' => $item->device ?: LoginHistory::parseDevice($item->user_agent),
+                    'user_agent' => $item->user_agent ?? '-',
+                    'login_at' => $item->login_at ? $item->login_at->format('d-m-Y H:i:s') : '-',
+                    'last_activity' => $lastActivity ? $lastActivity->format('d-m-Y H:i:s') : '-',
+                    'logout_at' => $item->logout_at ? $item->logout_at->format('d-m-Y H:i:s') : '-',
+                    'status' => $effectiveStatus,
+                    'is_active' => $effectiveStatus === 'active',
+                    'is_current_session' => $currentSessionId !== null && $item->session_id === $currentSessionId,
+                    'forced_by_name' => optional($item->forcedByUser)->nama,
+                ];
+            })
+            ->values()
+            ->all();
     }
 }

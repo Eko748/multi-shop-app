@@ -210,6 +210,50 @@
             </div>
         </div>
     </div>
+
+    @if ((int) auth()->user()->role_id === 1)
+        <div id="modal-detail" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="modalDetailLabel"
+            aria-hidden="true">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modalDetailLabel">
+                            <i class="fa fa-history mr-1"></i> Riwayat Login User
+                        </h5>
+                        <button type="button" class="btn-close close" data-bs-dismiss="modal" aria-label="Close"><i
+                                class="fa fa-xmark"></i></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3 p-2 bg-light rounded border d-flex flex-wrap gap-3" id="detail-user-info">
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-striped mb-0">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center">No</th>
+                                        <th>Perangkat / Browser</th>
+                                        <th>IP Address</th>
+                                        <th>Waktu Login</th>
+                                        <th>Aktivitas Terakhir</th>
+                                        <th>Waktu Logout</th>
+                                        <th class="text-center">Status</th>
+                                        <th class="text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="detail-login-history-body">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fa fa-times mr-1"></i> Tutup
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
 @endsection
 
 @section('asset_js')
@@ -218,6 +262,7 @@
 
 @section('js')
     <script>
+        const isSuperAdmin = @json((int) auth()->user()->role_id === 1);
         let title = 'Data User';
         let defaultLimitPage = 10;
         let currentPage = 1;
@@ -225,6 +270,12 @@
         let defaultAscending = 0;
         let defaultSearch = '';
         let customFilter = {};
+        let currentModalMode = 'add';
+        let currentEditUserId = null;
+        let usernameDebounceTimer = null;
+        let isUsernameAvailable = false;
+        let detailTargetUserId = null;
+        let detailTargetUserName = '';
         let selectOptions = [{
                 id: '#toko_id',
                 isUrl: '{{ route('master.toko') }}',
@@ -236,6 +287,9 @@
                 isUrl: '{{ route('master.levelUser') }}',
                 placeholder: 'Pilih Role',
                 isModal: '#modal-form',
+                isFilter: {
+                    exclude_super_admin: isSuperAdmin ? 0 : 1
+                }
             }
         ];
 
@@ -291,8 +345,19 @@
                 status = `<span class="badge badge-secondary custom-badge">Tidak Diketahui</span>`;
             }
 
+            let detail_button = '';
             let edit_button = '';
             let delete_button = '';
+
+            if (isSuperAdmin) {
+                detail_button = `
+            <button class="p-1 btn detail-data action_button" onClick="openDetailModal(${data.id}, '${encodeURIComponent(data.nama)}')">
+                <span class="text-dark" title="Riwayat Login: ${data.nama}">Detail</span>
+                <div class="icon text-info" title="Riwayat Login: ${data.nama}">
+                    <i class="fa fa-history"></i>
+                </div>
+            </button>`;
+            }
 
             if (hasPermission('PUT /user/put')) {
                 edit_button = `
@@ -318,7 +383,7 @@
                 </a>`;
             }
 
-            if (!edit_button && !delete_button) {
+            if (!detail_button && !edit_button && !delete_button) {
                 edit_button =
                     `<span style="background-color: rgba(0, 123, 255, 0.1); color: #007bff; font-style: italic; padding: 4px 8px; border-radius: 4px; display: inline-block;">Tidak ada aksi</span>`;
             }
@@ -330,6 +395,7 @@
                 nama_toko: data?.nama_toko ?? '-',
                 username: data?.username ?? '-',
                 alamat: data?.alamat ?? '-',
+                detail_button,
                 edit_button,
                 delete_button,
             };
@@ -355,6 +421,7 @@
                         <td class="${classCol}">${element.alamat}</td>
                         <td class="${classCol}">
                             <div class="d-flex justify-content-center w-100">
+                                ${element.detail_button ? `<div class="hovering p-1">${element.detail_button}</div>` : ''}
                                 <div class="hovering p-1">
                                     ${element.edit_button}
                                 </div>
@@ -447,11 +514,24 @@
         }
 
         async function renderModalForm(mode = 'add', data = {}) {
+            currentModalMode = mode;
+            currentEditUserId = mode === 'edit' ? data.id : null;
+            isUsernameAvailable = mode === 'edit';
+            clearTimeout(usernameDebounceTimer);
+
             const title = mode === 'edit' ?
                 '<i class="fa fa-edit mr-1"></i>Edit Data User' :
                 '<i class="fa fa-circle-plus mr-1"></i>Tambah Data User';
 
             $('#modalLabel').html(title);
+
+            const passwordLabel = mode === 'edit'
+                ? 'Password <small class="text-muted">(opsional, isi jika ingin mengganti)</small>'
+                : 'Password<span style="color: red">*</span>';
+
+            const passwordPlaceholder = mode === 'edit'
+                ? 'Kosongkan jika tidak ingin mengubah password'
+                : 'Masukkan password';
 
             const formContent = `
                 <div class="row">
@@ -462,8 +542,9 @@
                                         <div class="form-group">
                                             <label for="toko_id" class=" form-control-label">Toko<span
                                                     style="color: red">*</span></label>
-                                            <select name="toko_id" id="toko_id" class="form-control select2" tabindex="1">
+                                            <select name="toko_id" id="toko_id" class="form-control select2" tabindex="1" ${mode === 'edit' ? 'disabled' : ''}>
                                             </select>
+                                            ${mode === 'edit' ? `<small class="text-muted">Toko tidak dapat diubah setelah user dibuat.</small><input type="hidden" name="toko_id" value="${data.toko_id ?? ''}">` : ''}
                                         </div>
                                     </div>
                                     <div class="col-md-6">
@@ -486,25 +567,35 @@
                                         <div class="form-group">
                                             <label for="username" class=" form-control-label">Username<span
                                                     style="color: red">*</span></label>
-                                            <input type="text" id="username" name="username" placeholder="Masukkan username"
-                                                class="form-control">
+                                            <input type="text" id="username" name="username" placeholder="Masukkan username (min. 3 karakter)"
+                                                class="form-control" autocomplete="off">
+                                            <small id="username-feedback" class="form-text mt-1"></small>
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <label for="password" class=" form-control-label">Password<span
-                                                    style="color: red">*</span></label>
-                                            <input type="password" id="password" class="form-control" name="password"
-                                                placeholder="Masukkan password" aria-label="Recipient's username"
-                                                aria-describedby="basic-addon2">
+                                            <label for="password" class=" form-control-label">${passwordLabel}</label>
+                                            <div class="input-group">
+                                                <input type="password" id="password" class="form-control" name="password"
+                                                    placeholder="${passwordPlaceholder}" autocomplete="new-password">
+                                                <button type="button" class="btn btn-outline-secondary" id="toggle-password" tabindex="-1" title="Lihat/Sembunyikan Password">
+                                                    <i class="fa fa-eye"></i>
+                                                </button>
+                                            </div>
+                                            <div id="password-rules" class="mt-2 small">
+                                                <div id="rule-length" class="text-muted"><i class="fa fa-circle mr-1"></i> Minimal 6 karakter</div>
+                                                <div id="rule-letter" class="text-muted"><i class="fa fa-circle mr-1"></i> Minimal 1 huruf (a-z / A-Z)</div>
+                                                <div id="rule-number" class="text-muted"><i class="fa fa-circle mr-1"></i> Minimal 1 angka (0-9)</div>
+                                                <div class="text-muted"><i class="fa fa-info-circle mr-1"></i> Simbol diperbolehkan (tidak wajib)</div>
+                                            </div>
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label for="alamat" class=" form-control-label">Alamat<span
                                                     style="color: red">*</span></label>
-                                            <textarea name="alamat" id="alamat" rows="4"
-                                                placeholder="Masukkan alamat" class="form-control"></textarea>
+                                            <input type="text" name="alamat" id="alamat"
+                                                placeholder="Masukkan alamat" class="form-control">
                                         </div>
                                     </div>
                                 </div>
@@ -515,13 +606,23 @@
 
             await $('#form-data').html(formContent);
 
-            await selectData(selectOptions);
+            const modalSelectOptions = selectOptions.map(opt => {
+                if (opt.id === '#toko_id') {
+                    return { ...opt, isDisabled: mode === 'edit' };
+                }
+                return opt;
+            });
+
+            await selectData(modalSelectOptions);
+
+            bindFormInteractions();
 
             if (mode === 'edit') {
                 $('#nama').val(data.nama);
                 $('#username').val(data.username);
                 $('#no_hp').val(data.no_hp);
                 $('#alamat').val(data.alamat);
+                $('#username-feedback').html('<span class="text-muted"><i class="fa fa-info-circle mr-1"></i>Username saat ini</span>');
 
                 setSelect2Value(
                     "#role_id",
@@ -547,6 +648,226 @@
             }
         }
 
+        function setRuleState(selector, valid, neutral = false) {
+            const el = $(selector);
+            const label = el.text().trim();
+            if (neutral) {
+                el.removeClass('text-success text-danger').addClass('text-muted');
+                el.html(`<i class="fa fa-circle mr-1"></i> ${label}`);
+            } else if (valid) {
+                el.removeClass('text-muted text-danger').addClass('text-success');
+                el.html(`<i class="fa fa-circle-check mr-1"></i> ${label}`);
+            } else {
+                el.removeClass('text-muted text-success').addClass('text-danger');
+                el.html(`<i class="fa fa-circle-xmark mr-1"></i> ${label}`);
+            }
+        }
+
+        function validatePasswordLive(value) {
+            if (currentModalMode === 'edit' && value.length === 0) {
+                setRuleState('#rule-length', false, true);
+                setRuleState('#rule-letter', false, true);
+                setRuleState('#rule-number', false, true);
+                return true;
+            }
+
+            const hasLength = value.length >= 6;
+            const hasLetter = /[a-zA-Z]/.test(value);
+            const hasNumber = /[0-9]/.test(value);
+
+            setRuleState('#rule-length', hasLength);
+            setRuleState('#rule-letter', hasLetter);
+            setRuleState('#rule-number', hasNumber);
+
+            return hasLength && hasLetter && hasNumber;
+        }
+
+        function bindFormInteractions() {
+            $('#toggle-password').off('click').on('click', function() {
+                const input = $('#password');
+                const icon = $(this).find('i');
+                if (input.attr('type') === 'password') {
+                    input.attr('type', 'text');
+                    icon.removeClass('fa-eye').addClass('fa-eye-slash');
+                } else {
+                    input.attr('type', 'password');
+                    icon.removeClass('fa-eye-slash').addClass('fa-eye');
+                }
+            });
+
+            $('#password').off('input').on('input', function() {
+                validatePasswordLive($(this).val());
+            });
+
+            $('#username').off('input').on('input', function() {
+                clearTimeout(usernameDebounceTimer);
+                const val = $(this).val().trim();
+
+                if (val.length === 0) {
+                    isUsernameAvailable = false;
+                    $('#username-feedback').html(
+                        '<span class="text-danger"><i class="fa fa-circle-xmark mr-1"></i>Username wajib diisi.</span>'
+                    );
+                    return;
+                }
+
+                if (val.length < 3) {
+                    isUsernameAvailable = false;
+                    $('#username-feedback').html(
+                        '<span class="text-danger"><i class="fa fa-circle-xmark mr-1"></i>Username minimal 3 karakter.</span>'
+                    );
+                    return;
+                }
+
+                isUsernameAvailable = null;
+                $('#username-feedback').html(
+                    '<span class="text-muted"><i class="fa fa-spinner fa-spin mr-1"></i>Mengecek ketersediaan username...</span>'
+                );
+
+                usernameDebounceTimer = setTimeout(async () => {
+                    try {
+                        const res = await renderAPI('GET', '{{ route('user.checkUsername') }}', {
+                            username: val,
+                            ignore_id: currentEditUserId || ''
+                        });
+
+                        if ($('#username').val().trim() !== val) return;
+
+                        if (res.data && res.data.available) {
+                            isUsernameAvailable = true;
+                            $('#username-feedback').html(
+                                `<span class="text-success"><i class="fa fa-circle-check mr-1"></i>${res.data.message || 'Username aman digunakan.'}</span>`
+                            );
+                        } else {
+                            isUsernameAvailable = false;
+                            $('#username-feedback').html(
+                                `<span class="text-danger"><i class="fa fa-circle-xmark mr-1"></i>${res.data?.message || 'Username sudah digunakan.'}</span>`
+                            );
+                        }
+                    } catch (err) {
+                        if ($('#username').val().trim() !== val) return;
+                        isUsernameAvailable = false;
+                        $('#username-feedback').html(
+                            `<span class="text-danger"><i class="fa fa-circle-xmark mr-1"></i>${err?.response?.data?.message || 'Gagal mengecek username.'}</span>`
+                        );
+                    }
+                }, 500);
+            });
+        }
+
+        async function openDetailModal(userId, encodedName) {
+            if (!isSuperAdmin) return;
+            detailTargetUserId = userId;
+            detailTargetUserName = decodeURIComponent(encodedName || '');
+            $('#modalDetailLabel').html(`<i class="fa fa-history mr-1"></i> Riwayat Login: ${detailTargetUserName}`);
+            $('#modal-detail').modal('show');
+            await loadUserLoginHistory(userId);
+        }
+
+        async function loadUserLoginHistory(userId) {
+            const tbody = $('#detail-login-history-body');
+            const infoBox = $('#detail-user-info');
+            tbody.html('<tr><td colspan="8" class="text-center py-3"><i class="fa fa-spinner fa-spin mr-1"></i> Memuat riwayat login...</td></tr>');
+            infoBox.html('');
+
+            try {
+                const res = await renderAPI('GET', '{{ route('user.loginHistory') }}', {
+                    user_id: userId
+                });
+
+                const user = res.data?.user || {};
+                infoBox.html(`
+                    <div><strong>Nama:</strong> ${user.nama || '-'}</div>
+                    <div><strong>Username:</strong> ${user.username || '-'}</div>
+                    <div><strong>Role:</strong> ${user.role || '-'}</div>
+                    <div><strong>Toko:</strong> ${user.toko || '-'}</div>
+                `);
+
+                const list = res.data?.data || [];
+                if (!list.length) {
+                    tbody.html('<tr><td colspan="8" class="text-center text-muted py-3">Belum ada riwayat login.</td></tr>');
+                    return;
+                }
+
+                let rows = '';
+                list.forEach((item, idx) => {
+                    let badge = '';
+                    if (item.status === 'active') {
+                        badge = '<span class="badge badge-success">Aktif</span>';
+                        if (item.is_current_session) {
+                            badge += ' <span class="badge badge-primary">Sesi Ini</span>';
+                        }
+                    } else if (item.status === 'force_logged_out') {
+                        badge = '<span class="badge badge-danger">Logout Paksa</span>';
+                        if (item.forced_by_name) {
+                            badge += `<div class="small text-muted mt-1">oleh ${item.forced_by_name}</div>`;
+                        }
+                    } else if (item.status === 'logged_out') {
+                        badge = '<span class="badge badge-secondary">Logout</span>';
+                    } else {
+                        badge = '<span class="badge badge-warning">Kedaluwarsa</span>';
+                    }
+
+                    const actionBtn = item.is_active
+                        ? `<button type="button" class="btn btn-sm btn-danger btn-force-logout" data-id="${item.id}">
+                                <i class="fa fa-power-off mr-1"></i>Logout Paksa
+                           </button>`
+                        : '<span class="text-muted">-</span>';
+
+                    rows += `
+                        <tr>
+                            <td class="text-center">${idx + 1}.</td>
+                            <td>
+                                <div class="font-weight-bold">${item.device}</div>
+                                <small class="text-muted text-break">${item.user_agent}</small>
+                            </td>
+                            <td>${item.ip_address}</td>
+                            <td>${item.login_at}</td>
+                            <td>${item.last_activity}</td>
+                            <td>${item.logout_at}</td>
+                            <td class="text-center">${badge}</td>
+                            <td class="text-center">${actionBtn}</td>
+                        </tr>
+                    `;
+                });
+
+                tbody.html(rows);
+            } catch (error) {
+                const msg = error?.response?.data?.message || 'Gagal memuat riwayat login.';
+                tbody.html(`<tr><td colspan="8" class="text-center text-danger py-3">${msg}</td></tr>`);
+            }
+        }
+
+        function bindForceLogout() {
+            $(document).off('click', '.btn-force-logout').on('click', '.btn-force-logout', function() {
+                const historyId = $(this).data('id');
+                swal({
+                    title: 'Logout Paksa Session?',
+                    text: 'Perangkat terkait akan langsung ter-logout dari sistem.',
+                    type: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Ya, Logout Paksa',
+                    cancelButtonText: 'Batal',
+                    reverseButtons: true,
+                }).then(async (confirm) => {
+                    if (!confirm) return;
+                    try {
+                        const res = await renderAPI('POST', '{{ route('user.forceLogout') }}', {
+                            login_history_id: historyId
+                        });
+                        notificationAlert('success', 'Berhasil', res.data?.message || 'Session berhasil di-logout paksa.');
+                        if (detailTargetUserId) {
+                            await loadUserLoginHistory(detailTargetUserId);
+                        }
+                    } catch (error) {
+                        notificationAlert('error', 'Gagal', error?.response?.data?.message || 'Gagal melakukan logout paksa.');
+                    }
+                }).catch(swal.noop);
+            });
+        }
+
         async function saveData() {
             $(document).on("click", "#save-btn", async function(e) {
                 e.preventDefault();
@@ -560,6 +881,29 @@
                 formData.append('user_id', userId);
 
                 if (saveButton.disabled) return;
+
+                const usernameVal = ($('#username').val() || '').trim();
+                if (usernameVal.length < 3) {
+                    notificationAlert('warning', 'Validasi', 'Username minimal 3 karakter.');
+                    $('#username').focus();
+                    return;
+                }
+                if (isUsernameAvailable === null) {
+                    notificationAlert('info', 'Validasi', 'Sedang mengecek ketersediaan username, silakan tunggu sebentar.');
+                    return;
+                }
+                if (isUsernameAvailable === false) {
+                    notificationAlert('warning', 'Validasi', 'Username sudah digunakan, silakan pilih username lain.');
+                    $('#username').focus();
+                    return;
+                }
+
+                const passwordVal = $('#password').val() || '';
+                if (!validatePasswordLive(passwordVal)) {
+                    notificationAlert('warning', 'Validasi', 'Password minimal 6 karakter dan harus mengandung minimal 1 huruf dan 1 angka.');
+                    $('#password').focus();
+                    return;
+                }
 
                 swal({
                     title: "Konfirmasi",
@@ -621,8 +965,14 @@
                         }
                     } catch (error) {
                         loadingPage(false);
-                        notificationAlert('error', 'Kesalahan', error?.response?.data
-                            ?.message || 'Terjadi kesalahan saat menyimpan data.');
+                        let errMsg = error?.response?.data?.message || 'Terjadi kesalahan saat menyimpan data.';
+                        if (error?.response?.data?.errors) {
+                            const firstErr = Object.values(error.response.data.errors)[0];
+                            if (Array.isArray(firstErr) && firstErr.length) {
+                                errMsg = firstErr[0];
+                            }
+                        }
+                        notificationAlert('error', 'Kesalahan', errMsg);
                         saveButton.disabled = false;
                         btn.html(btn.data('original-content'));
                     }
@@ -636,6 +986,7 @@
                 searchList(),
                 deleteData(),
                 saveData(),
+                bindForceLogout(),
             ])
         }
     </script>

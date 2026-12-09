@@ -76,6 +76,13 @@ Route::prefix('user')->as('user.')->group(function () {
     Route::put('put', [UserController::class, 'update'])->name('update')->middleware('permission:PUT /user/put');
     Route::patch('patch', [UserController::class, 'updateProfile'])->name('updateProfile')->middleware('permission:PUT /user/put');
     Route::delete('delete', [UserController::class, 'delete'])->name('delete')->middleware('permission:DELETE /user/delete');
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('check-username', [UserController::class, 'checkUsername'])->name('checkUsername');
+        Route::get('login-history', [UserController::class, 'loginHistory'])->name('loginHistory');
+        Route::get('my-login-history', [UserController::class, 'myLoginHistory'])->name('myLoginHistory');
+        Route::post('force-logout', [UserController::class, 'forceLogoutSession'])->name('forceLogout');
+    });
 });
 
 Route::prefix('toko')->as('toko.')->group(function () {

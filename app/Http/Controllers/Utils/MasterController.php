@@ -1025,6 +1025,10 @@ class MasterController extends Controller
             $query->where('id', 4);
         }
 
+        if ((auth()->check() && (int) auth()->user()->role_id !== 1) || $request->boolean('exclude_super_admin')) {
+            $query->where('id', '!=', 1);
+        }
+
         if (! empty($request['search'])) {
             $searchTerm = trim(strtolower($request['search']));
 

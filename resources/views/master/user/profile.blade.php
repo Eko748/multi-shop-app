@@ -112,6 +112,43 @@
                     </div>
                 </div>
 
+                <!-- ===== BOTTOM: RIWAYAT LOGIN ===== -->
+                <div class="col-12 mt-2">
+                    <div class="card shadow-sm border-0 rounded glossy-card bg-light">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="mb-0 d-flex align-items-center">
+                                    <i class="fa fa-history mr-2 text-info"></i>
+                                    Riwayat Login Saya
+                                </h5>
+                                <button type="button" class="btn btn-sm btn-outline-primary" id="btn-refresh-history">
+                                    <i class="fa fa-sync-alt mr-1"></i> Refresh
+                                </button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped mb-0 bg-white">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center">No</th>
+                                            <th>Perangkat / Browser</th>
+                                            <th>IP Address</th>
+                                            <th>Waktu Login</th>
+                                            <th>Aktivitas Terakhir</th>
+                                            <th>Waktu Logout</th>
+                                            <th class="text-center">Status</th>
+                                            @if ((int) auth()->user()->role_id === 1)
+                                                <th class="text-center">Aksi</th>
+                                            @endif
+                                        </tr>
+                                    </thead>
+                                    <tbody id="my-login-history-body">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </div>
 
         </div>
@@ -125,6 +162,7 @@
 @section('js')
     <script>
         const userId = @json(auth()->user()->id);
+        const isSuperAdmin = @json((int) auth()->user()->role_id === 1);
         const notyf = new Notyf({
             duration: 3000,
             position: {
@@ -249,9 +287,110 @@
             });
         }
 
+        async function loadMyLoginHistory() {
+            const tbody = $('#my-login-history-body');
+            const colSpan = isSuperAdmin ? 8 : 7;
+            tbody.html(`<tr><td colspan="${colSpan}" class="text-center py-3"><i class="fa fa-spinner fa-spin mr-1"></i> Memuat riwayat login...</td></tr>`);
+
+            try {
+                const res = await renderAPI('GET', @json(route('user.myLoginHistory')), {});
+                const list = res.data?.data || [];
+
+                if (!list.length) {
+                    tbody.html(`<tr><td colspan="${colSpan}" class="text-center text-muted py-3">Belum ada riwayat login.</td></tr>`);
+                    return;
+                }
+
+                let rows = '';
+                list.forEach((item, idx) => {
+                    let badge = '';
+                    if (item.status === 'active') {
+                        badge = '<span class="badge badge-success">Aktif</span>';
+                        if (item.is_current_session) {
+                            badge += ' <span class="badge badge-primary">Sesi Ini</span>';
+                        }
+                    } else if (item.status === 'force_logged_out') {
+                        badge = '<span class="badge badge-danger">Logout Paksa</span>';
+                        if (item.forced_by_name) {
+                            badge += `<div class="small text-muted mt-1">oleh ${item.forced_by_name}</div>`;
+                        }
+                    } else if (item.status === 'logged_out') {
+                        badge = '<span class="badge badge-secondary">Logout</span>';
+                    } else {
+                        badge = '<span class="badge badge-warning">Kedaluwarsa</span>';
+                    }
+
+                    let actionCol = '';
+                    if (isSuperAdmin) {
+                        const actionBtn = item.is_active
+                            ? `<button type="button" class="btn btn-sm btn-danger btn-force-logout-self" data-id="${item.id}" data-current="${item.is_current_session ? 1 : 0}">
+                                    <i class="fa fa-power-off mr-1"></i>Logout Paksa
+                               </button>`
+                            : '<span class="text-muted">-</span>';
+                        actionCol = `<td class="text-center">${actionBtn}</td>`;
+                    }
+
+                    rows += `
+                        <tr>
+                            <td class="text-center">${idx + 1}.</td>
+                            <td>
+                                <div class="font-weight-bold">${item.device}</div>
+                                <small class="text-muted text-break">${item.user_agent}</small>
+                            </td>
+                            <td>${item.ip_address}</td>
+                            <td>${item.login_at}</td>
+                            <td>${item.last_activity}</td>
+                            <td>${item.logout_at}</td>
+                            <td class="text-center">${badge}</td>
+                            ${actionCol}
+                        </tr>
+                    `;
+                });
+
+                tbody.html(rows);
+            } catch (error) {
+                const msg = error?.response?.data?.message || 'Gagal memuat riwayat login.';
+                tbody.html(`<tr><td colspan="${colSpan}" class="text-center text-danger py-3">${msg}</td></tr>`);
+            }
+        }
+
+        function bindProfileHistoryEvents() {
+            $('#btn-refresh-history').off('click').on('click', function() {
+                loadMyLoginHistory();
+            });
+
+            if (isSuperAdmin) {
+                $(document).off('click', '.btn-force-logout-self').on('click', '.btn-force-logout-self', async function() {
+                    const historyId = $(this).data('id');
+                    const isCurrent = $(this).data('current') == 1;
+                    const confirmMsg = isCurrent
+                        ? 'Ini adalah sesi Anda saat ini. Anda akan langsung keluar setelah logout paksa. Lanjutkan?'
+                        : 'Perangkat lain yang menggunakan sesi ini akan langsung ter-logout. Lanjutkan?';
+
+                    if (!confirm(confirmMsg)) return;
+
+                    try {
+                        const res = await renderAPI('POST', @json(route('user.forceLogout')), {
+                            login_history_id: historyId
+                        });
+                        notyf.success(res.data?.message || 'Session berhasil di-logout paksa.');
+                        if (isCurrent) {
+                            window.location.href = '/';
+                        } else {
+                            await loadMyLoginHistory();
+                        }
+                    } catch (error) {
+                        handleError(error);
+                    }
+                });
+            }
+        }
+
         function initPageLoad() {
             updateProfile();
             updatePassword();
+            bindProfileHistoryEvents();
+            loadMyLoginHistory();
         }
 
         $(document).ready(function() {

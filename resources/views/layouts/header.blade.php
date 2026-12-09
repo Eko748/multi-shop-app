@@ -1,12 +1,13 @@
 <style>
-    /* ===== Header bertema Kasir / POS ===== */
+    /* ===== Header bertema Konter HP: aksesoris, sparepart, kartu data ===== */
     .shop-header.pcoded-header {
         position: relative;
         background:
-            radial-gradient(rgba(125, 255, 184, .10) 1px, transparent 1.5px) 0 0 / 14px 14px,
-            linear-gradient(135deg, #051c16 0%, #0a3529 58%, #0f4f3a 100%) !important;
+            radial-gradient(rgba(255, 255, 255, .07) 1px, transparent 1.5px) 0 0 / 14px 14px,
+            linear-gradient(120deg, #08205a 0%, #0f3a9e 55%, #1456d9 100%) !important;
         color: #fff;
-        box-shadow: 0 4px 14px rgba(3, 25, 19, .45);
+        border-bottom: 3px solid #ffc61a;
+        box-shadow: 0 4px 14px rgba(8, 32, 90, .4);
     }
 
     /* Lapisan latar: overflow disembunyikan di sini saja, supaya dropdown tidak terpotong */
@@ -23,94 +24,66 @@
         z-index: 2;
     }
 
-    /* Laser scanner yang menyapu seluruh header */
-    .sh-laser {
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        left: 0;
-        width: 2px;
-        background: #ff3b3b;
-        box-shadow: 0 0 10px 3px rgba(255, 59, 59, .65);
-        opacity: 0;
-        animation: sh-scan 6.5s ease-in-out infinite;
-    }
-
-    .sh-laser::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        right: 2px;
-        width: 70px;
-        background: linear-gradient(90deg, transparent, rgba(255, 59, 59, .18));
-    }
-
-    @keyframes sh-scan {
-        0% {
-            transform: translateX(-10px);
-            opacity: 0;
-        }
-
-        6% {
-            opacity: 1;
-        }
-
-        46% {
-            opacity: 1;
-        }
-
-        52%,
-        100% {
-            transform: translateX(calc(100vw + 10px));
-            opacity: 0;
-        }
-    }
-
-    /* Barcode di tengah (hanya desktop) */
-    .sh-barcode {
-        position: absolute;
-        left: 50%;
-        top: 50%;
-        transform: translate(-50%, -50%);
-        color: #fff;
-        opacity: .2;
-    }
-
-    /* Ikon melayang */
+    /* Ikon produk melayang */
     .sh-item {
         position: absolute;
-        width: 22px;
-        height: 22px;
+        width: 24px;
+        height: 24px;
         fill: none;
         stroke: currentColor;
-        stroke-width: 1.6;
+        stroke-width: 1.5;
         stroke-linejoin: round;
         stroke-linecap: round;
-        color: #7dffb8;
-        opacity: .25;
+        color: #bcd2ff;
+        opacity: .38;
         animation: sh-float 6s ease-in-out infinite;
     }
 
-    .sh-item.amber {
-        color: #ffb020;
-        opacity: .4;
-        animation-delay: -2s;
+    .sh-item.gold {
+        color: #ffc61a;
+        opacity: .5;
     }
+
+    .sh-item:nth-of-type(2) { animation-delay: -1.5s; }
+    .sh-item:nth-of-type(3) { animation-delay: -3s; }
+    .sh-item:nth-of-type(4) { animation-delay: -4.5s; }
 
     @keyframes sh-float {
-
-        0%,
-        100% {
-            transform: translateY(0) rotate(-5deg);
-        }
-
-        50% {
-            transform: translateY(-6px) rotate(5deg);
-        }
+        0%, 100% { transform: translateY(0) rotate(-4deg); }
+        50% { transform: translateY(-5px) rotate(4deg); }
     }
 
-    /* Pita struk berjalan di bagian bawah */
+    /* Indikator sinyal (empat batang) */
+    .sh-signal {
+        position: absolute;
+        right: 235px;
+        top: 12px;
+        display: flex;
+        align-items: flex-end;
+        gap: 3px;
+        height: 18px;
+    }
+
+    .sh-signal i {
+        display: block;
+        width: 4px;
+        border-radius: 1px;
+        background: #ffc61a;
+        opacity: .25;
+        animation: sh-bar 2.4s ease-in-out infinite;
+    }
+
+    .sh-signal i:nth-child(1) { height: 5px; }
+    .sh-signal i:nth-child(2) { height: 9px; animation-delay: .2s; }
+    .sh-signal i:nth-child(3) { height: 13px; animation-delay: .4s; }
+    .sh-signal i:nth-child(4) { height: 18px; animation-delay: .6s; }
+
+    @keyframes sh-bar {
+        0%, 100% { opacity: .2; }
+        40%, 70% { opacity: .85; }
+    }
+
+    /* Papan layanan berjalan di bagian bawah, seperti spanduk konter */
     .sh-tape {
         position: absolute;
         left: 0;
@@ -118,42 +91,52 @@
         bottom: 3px;
         overflow: hidden;
         white-space: nowrap;
-        font: 700 10px/1.2 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-        color: rgba(125, 255, 184, .38);
+        font: 700 10px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        letter-spacing: .6px;
+        color: rgba(255, 255, 255, .5);
     }
 
     .sh-tape-track {
         display: inline-flex;
         width: max-content;
-        animation: sh-tape 32s linear infinite;
+        animation: sh-tape 38s linear infinite;
     }
 
     .sh-tape-track span {
-        padding-right: 28px;
+        padding-right: 22px;
+    }
+
+    .sh-tape-track span::after {
+        content: "";
+        display: inline-block;
+        width: 5px;
+        height: 5px;
+        margin-left: 22px;
+        vertical-align: middle;
+        background: #ffc61a;
+        transform: rotate(45deg);
+        opacity: .8;
     }
 
     @keyframes sh-tape {
-        to {
-            transform: translateX(-50%);
-        }
+        to { transform: translateX(-50%); }
     }
 
-    /* Badge toko ala layar kasir */
+    /* Badge toko berbentuk kartu SIM */
     .shop-header .logo {
-        min-width: 40px;
+        min-width: 44px;
         height: 38px;
-        padding: 0 8px;
+        padding: 0 9px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        border-radius: 8px;
-        background: #04120d;
-        color: #7dffb8;
-        border: 1px solid rgba(125, 255, 184, .55);
-        font: 800 13px/1 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-        letter-spacing: .5px;
-        text-shadow: 0 0 8px rgba(125, 255, 184, .7);
-        box-shadow: inset 0 0 10px rgba(125, 255, 184, .18), 0 2px 6px rgba(0, 0, 0, .35);
+        background: linear-gradient(145deg, #ffd84d, #f5b400);
+        color: #3b2a00;
+        font: 800 13px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        letter-spacing: .4px;
+        border-radius: 6px;
+        clip-path: polygon(0 0, 72% 0, 100% 30%, 100% 100%, 0 100%);
+        box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .35);
     }
 
     .shop-header .brand .font-weight-bold {
@@ -162,11 +145,11 @@
     }
 
     .shop-header .site-tag {
-        color: rgba(255, 255, 255, .78);
+        color: rgba(255, 255, 255, .8);
         font-size: 12px;
     }
 
-    /* Tombol ala tuts kalkulator */
+    /* Tombol bulat seperti tombol fisik ponsel */
     .shop-header .neu-btn {
         width: 38px;
         height: 38px;
@@ -174,49 +157,50 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        border-radius: 8px;
+        border-radius: 12px;
         color: #fff;
-        background: #14473a;
-        border: 1px solid rgba(255, 255, 255, .16);
-        border-bottom: 3px solid #072a21;
-        box-shadow: none;
-        transition: background .15s, transform .08s, border-bottom-width .08s;
+        background: rgba(255, 255, 255, .12);
+        border: 1px solid rgba(255, 255, 255, .22);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .15);
+        transition: background .15s, transform .08s;
     }
 
-    .shop-header .neu-btn:hover,
-    .shop-header .neu-btn.active {
-        background: #1b5d4c;
+    .shop-header .neu-btn:hover {
+        background: rgba(255, 255, 255, .22);
         color: #fff;
+    }
+
+    .shop-header .neu-btn.active {
+        background: #ffc61a;
+        border-color: #ffc61a;
+        color: #3b2a00;
     }
 
     .shop-header .neu-btn:active {
-        transform: translateY(2px);
-        border-bottom-width: 1px;
+        transform: scale(.93);
     }
 
     .shop-header .neu-btn:focus-visible {
-        outline: 2px solid #ffb020;
+        outline: 2px solid #ffc61a;
         outline-offset: 2px;
     }
 
     .shop-header .neu-btn .fa-volume-up {
-        color: #7dffb8;
+        color: #ffc61a;
     }
 
     .shop-header .neu-btn.is-danger {
-        background: #a62b2b;
-        border-bottom-color: #5e1616;
+        background: #d93a3a;
+        border-color: #f28b8b;
     }
 
     @media (prefers-reduced-motion: reduce) {
-
         .sh-bg *,
         .sh-item {
             animation: none !important;
         }
 
-        .sh-laser {
-            left: 62%;
+        .sh-signal i {
             opacity: .7;
         }
     }
@@ -225,42 +209,45 @@
 <header class="site-header shop-header navbar pcoded-header navbar-expand-lg" id="siteHeader" role="banner"
     aria-label="Site header">
 
-    {{-- Latar SVG animasi bertema kasir --}}
+    {{-- Latar SVG bertema konter HP --}}
     <div class="sh-bg" aria-hidden="true">
         <svg width="0" height="0" style="position:absolute">
             <defs>
-                <symbol id="sh-coin" viewBox="0 0 24 24">
-                    <circle cx="12" cy="12" r="9" />
-                    <text x="12" y="15.5" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor"
-                        stroke="none">Rp</text>
+                <symbol id="sh-phone" viewBox="0 0 24 24">
+                    <rect x="7" y="2" width="10" height="20" rx="2.5" />
+                    <path d="M10.5 18.5h3" />
                 </symbol>
-                <symbol id="sh-receipt" viewBox="0 0 24 24">
-                    <path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21z" />
-                    <path d="M9 8h6M9 12h6M9 16h4" />
+                <symbol id="sh-sim" viewBox="0 0 24 24">
+                    <path d="M7 3h7l4 4v14H7z" />
+                    <rect x="9.5" y="11" width="5" height="6" rx="1" />
+                    <path d="M9.5 14h5M12 11v6" />
+                </symbol>
+                <symbol id="sh-buds" viewBox="0 0 24 24">
+                    <path d="M4 14v-2a8 8 0 0 1 16 0v2" />
+                    <rect x="3" y="14" width="4" height="6" rx="1.5" />
+                    <rect x="17" y="14" width="4" height="6" rx="1.5" />
+                </symbol>
+                <symbol id="sh-plug" viewBox="0 0 24 24">
+                    <path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0z" />
+                    <path d="M12 17v5" />
                 </symbol>
             </defs>
         </svg>
 
-        {{-- Barcode produk --}}
-        <svg class="sh-barcode d-none d-md-block" width="150" height="44" viewBox="0 0 150 44">
-            <path d="M0 14H150" stroke="currentColor" stroke-width="28"
-                stroke-dasharray="2 2 1 3 3 1 2 2 4 2 1 1 3 3 2 1 1 2 4 2 2 3 1 2 3 2 1 3 2 2 4 1 1 2 3 2 2 1 3 3 1 2 2 4 1 1 2 3 1 2 3 2 1 2 2 3 4 1 2 2 1 3 2 2 3 1 1 2 4 2 2 1 3 1 2 3 2 2 1 4" />
-            <text x="75" y="40" text-anchor="middle" font-size="7" letter-spacing="2.5" fill="currentColor"
-                font-family="monospace">8 992761 130012</text>
-        </svg>
+        {{-- Ikon produk melayang (desktop saja) --}}
+        <svg class="sh-item d-none d-md-block" style="left:28%; top:14px;"><use href="#sh-phone" /></svg>
+        <svg class="sh-item gold d-none d-md-block" style="left:42%; top:12px;"><use href="#sh-sim" /></svg>
+        <svg class="sh-item d-none d-md-block" style="left:58%; top:15px;"><use href="#sh-buds" /></svg>
+        <svg class="sh-item d-none d-md-block" style="left:72%; top:13px;"><use href="#sh-plug" /></svg>
 
-        {{-- Ikon melayang --}}
-        <svg class="sh-item amber d-none d-md-block" style="left:30%; top:14px;"><use href="#sh-coin" /></svg>
-        <svg class="sh-item d-none d-md-block" style="left:68%; top:16px;"><use href="#sh-receipt" /></svg>
+        {{-- Indikator sinyal --}}
+        <div class="sh-signal d-none d-lg-flex"><i></i><i></i><i></i><i></i></div>
 
-        {{-- Laser scanner --}}
-        <div class="sh-laser"></div>
-
-        {{-- Pita struk --}}
+        {{-- Papan layanan --}}
         <div class="sh-tape">
             <div class="sh-tape-track">
-                <span>12.500 + 8.000 + 45.000 + 3.500 + 27.000 = TOTAL 96.000 TUNAI 100.000 KEMBALI 4.000</span>
-                <span>12.500 + 8.000 + 45.000 + 3.500 + 27.000 = TOTAL 96.000 TUNAI 100.000 KEMBALI 4.000</span>
+                <span>PULSA SEMUA OPERATOR</span><span>PAKET DATA</span><span>KARTU PERDANA</span><span>CASING &amp; TEMPERED GLASS</span><span>CHARGER &amp; KABEL DATA</span><span>TWS &amp; HEADSET</span><span>LCD, BATERAI &amp; SPAREPART</span><span>SERVICE HP</span>
+                <span>PULSA SEMUA OPERATOR</span><span>PAKET DATA</span><span>KARTU PERDANA</span><span>CASING &amp; TEMPERED GLASS</span><span>CHARGER &amp; KABEL DATA</span><span>TWS &amp; HEADSET</span><span>LCD, BATERAI &amp; SPAREPART</span><span>SERVICE HP</span>
             </div>
         </div>
     </div>
@@ -403,7 +390,7 @@
 <div id="global-loading-overlay"
     style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: rgba(255, 255, 255, 0.85); z-index: 9999999; backdrop-filter: blur(4px);">
     <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center;">
-        <div class="spinner-border text-success" role="status" style="width: 3rem; height: 3rem;">
+        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
             <span class="sr-only">Memuat...</span>
         </div>
         <p class="mt-3 font-weight-bold text-dark" style="font-size: 14px; letter-spacing: 0.5px;">

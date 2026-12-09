@@ -458,7 +458,8 @@
 
         #pos-camera-reader video {
             border-radius: 10px;
-            max-height: 260px;
+            width: 100% !important;
+            max-height: 280px;
             object-fit: cover;
         }
 
@@ -762,53 +763,57 @@
                                     </div>
                                 </div>
 
-                                <!-- AREA KAMERA -->
-                                <div class="pos-camera-box mb-3" id="pos-camera-container">
-                                    <div id="pos-camera-reader" class="d-none"></div>
-                                    <div class="pos-camera-placeholder" id="pos-camera-placeholder">
-                                        <i class="fa fa-camera fa-2x mb-2 d-block"></i>
-                                        <div class="font-weight-bold">Kamera Scanner Siap</div>
-                                        <small>Klik <strong>Buka Kamera</strong> untuk memindai QR/Barcode langsung dari
-                                            kamera device, atau langsung scan menggunakan scanner USB.</small>
-                                    </div>
-                                </div>
-
-                                <!-- TANGGAL & MEMBER -->
                                 <div class="row mb-3">
-                                    <div class="col-md-6 mb-2 mb-md-0">
-                                        <label class="pos-label" for="pos-tanggal">Tanggal Nota</label>
-                                        <div class="input-group">
-                                            <div class="input-group-prepend">
-                                                <span class="input-group-text bg-white"><i
-                                                        class="fa fa-calendar text-success"></i></span>
+                                    <!-- KIRI: KAMERA -->
+                                    <div class="col-md-6 mb-3 mb-md-0">
+                                        <div class="pos-camera-box h-100" id="pos-camera-container">
+                                            <div id="pos-camera-reader" class="d-none"></div>
+                                            <div class="pos-camera-placeholder" id="pos-camera-placeholder">
+                                                <i class="fa fa-camera fa-2x mb-2 d-block"></i>
+                                                <div class="font-weight-bold">Kamera Scanner Siap</div>
+                                                <small>Klik <strong>Buka Kamera</strong> untuk memindai QR/Barcode, atau
+                                                    langsung scan menggunakan scanner USB.</small>
                                             </div>
-                                            <input type="text" id="pos-tanggal" class="form-control" readonly>
                                         </div>
                                     </div>
-                                    <div class="col-md-6">
-                                        <label class="pos-label" for="pos-member">Member (Opsional)</label>
-                                        <select id="pos-member" class="form-control" style="width: 100%;">
-                                            <option value="guest" selected>Guest</option>
-                                        </select>
-                                    </div>
-                                </div>
 
-                                <!-- INPUT QR MANUAL / USB SCANNER -->
-                                <div class="mb-3">
-                                    <label class="pos-label" for="pos-scan-input">Scan / Input Kode QR atau
-                                        Barcode</label>
-                                    <div class="input-group">
-                                        <div class="input-group-prepend">
-                                            <span class="input-group-text bg-white"><i
-                                                    class="fa fa-search text-muted"></i></span>
+                                    <!-- KANAN: TANGGAL, MEMBER, SCAN -->
+                                    <div class="col-md-6">
+                                        <div class="mb-2">
+                                            <label class="pos-label" for="pos-tanggal">Tanggal Nota</label>
+                                            <div class="input-group">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text bg-white"><i
+                                                            class="fa fa-calendar text-success"></i></span>
+                                                </div>
+                                                <input type="text" id="pos-tanggal" class="form-control" readonly>
+                                            </div>
                                         </div>
-                                        <input type="text" id="pos-scan-input" class="form-control"
-                                            placeholder="Scan atau ketik kode QR / Barcode lalu Enter..." autofocus>
-                                        <div class="input-group-append">
-                                            <button type="button" class="btn btn-success font-weight-bold px-3"
-                                                onclick="handleManualScan()">
-                                                Scan
-                                            </button>
+
+                                        <div class="mb-2">
+                                            <label class="pos-label" for="pos-member">Member (Opsional)</label>
+                                            <select id="pos-member" class="form-control" style="width: 100%;">
+                                                <option value="guest" selected>Guest</option>
+                                            </select>
+                                        </div>
+
+                                        <div>
+                                            <label class="pos-label" for="pos-scan-input">Scan / Input Kode QR atau
+                                                Barcode</label>
+                                            <div class="input-group">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text bg-white"><i
+                                                            class="fa fa-search text-muted"></i></span>
+                                                </div>
+                                                <input type="text" id="pos-scan-input" class="form-control"
+                                                    placeholder="Scan / ketik kode lalu Enter..." autofocus>
+                                                <div class="input-group-append">
+                                                    <button type="button" class="btn btn-success font-weight-bold px-3"
+                                                        onclick="handleManualScan()">
+                                                        Scan
+                                                    </button>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -2139,7 +2144,7 @@
                 <button type="button" class="hist-act text-success border-success" title="Cetak"
                     onclick="openStrukPreview('${row.id}')"><i class="fa fa-print"></i></button>
                 ${canDelete ? `<button type="button" class="hist-act text-danger border-danger" title="Hapus"
-                                                                                        onclick="openDeleteModal('${row.id}', '${escapeHtml(row.nota || '')}')"><i class="fa fa-trash-alt"></i></button>` : ''}
+                                                                                            onclick="openDeleteModal('${row.id}', '${escapeHtml(row.nota || '')}')"><i class="fa fa-trash-alt"></i></button>` : ''}
             </td>
         </tr>
     `).join(''));
@@ -2367,7 +2372,7 @@
                 <button type="button" class="btn btn-sm btn-outline-secondary" title="Salin QR Code"
                     onclick="copyQr('${encodeURIComponent(qrCode)}')"><i class="fa fa-copy"></i></button>
                 ${canDeleteKasir() ? `<button type="button" class="btn btn-sm btn-outline-danger" title="Hapus item ini"
-                                                                                    onclick="deleteDetailItem('${d.id}')"><i class="fa fa-trash"></i></button>` : ''}
+                                                                                        onclick="deleteDetailItem('${d.id}')"><i class="fa fa-trash"></i></button>` : ''}
             </div>
         </div>`;
             }).join('') : '<p class="text-muted text-center my-3">Tidak ada rincian.</p>';

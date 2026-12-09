@@ -515,7 +515,7 @@
                         });
                     },
                     {
-                        enableHighAccuracy: true,
+                        enableHighAccuracy: false,
                         timeout: timeoutMs,
                         maximumAge: 60000
                     }
@@ -567,7 +567,20 @@
                         icon: 'error',
                         title: 'Geolocation Wajib Aktif',
                         text: geoMsg,
-                        confirmButtonText: 'Mengerti'
+                        confirmButtonText: 'Mengerti',
+                        confirmButtonColor: '#2563eb',
+                        didOpen: (popup) => {
+                            const btn = popup.querySelector('.swal2-confirm');
+                            if (btn) {
+                                btn.style.backgroundColor = '#2563eb';
+                                btn.style.color = '#ffffff';
+                                btn.style.border = 'none';
+                                btn.style.borderRadius = '8px';
+                                btn.style.padding = '10px 24px';
+                                btn.style.fontWeight = '600';
+                                btn.style.cursor = 'pointer';
+                            }
+                        }
                     });
                 }
                 return;

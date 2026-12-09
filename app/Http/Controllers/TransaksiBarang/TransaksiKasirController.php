@@ -66,8 +66,11 @@ class TransaksiKasirController extends Controller
     public function indexV2(Request $request)
     {
         $menu = ['Transaksi Kasir v2', $this->label[1]];
+        $tokos = Auth::user()->role_id == 1
+            ? Toko::select('id', 'singkatan', 'nama')->orderBy('id')->get()
+            : collect();
 
-        return view('transaksi.kasir.v2', compact('menu'));
+        return view('transaksi.kasir.v2', compact('menu', 'tokos'));
     }
 
     public function indexCancel(Request $request)
@@ -80,12 +83,20 @@ class TransaksiKasirController extends Controller
     public function get(Request $request)
     {
         try {
+            $tokoId = $request->filled('filter_toko_id')
+                ? $request->input('filter_toko_id')
+                : $request->input('toko_id');
+
+            if (strtoupper((string) $tokoId) === 'ALL') {
+                $tokoId = null;
+            }
+
             $filter = $this->makeFilter(
                 $request,
                 30,
                 [
                     'role_id' => $request->input('role_id'),
-                    'toko_id' => $request->input('toko_id'),
+                    'toko_id' => $tokoId,
                     'nota' => $request->input('nota'),
                     'created_by' => $request->input('created_by'),
                 ]
@@ -128,7 +139,13 @@ class TransaksiKasirController extends Controller
         try {
             $limit = (int) $request->input('limit', 30);
             $search = trim((string) $request->input('search', ''));
-            $tokoId = $request->input('toko_id');
+            $tokoId = $request->filled('filter_toko_id')
+                ? $request->input('filter_toko_id')
+                : $request->input('toko_id');
+
+            if (strtoupper((string) $tokoId) === 'ALL') {
+                $tokoId = null;
+            }
 
             $query = User::query()
                 ->select('id', 'nama')

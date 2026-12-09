@@ -56,6 +56,7 @@ class TransaksiKasirService
 
             $res = [
                 'id' => $item->public_id,
+                'toko_id' => $item->toko_id,
                 'nota' => $item->nota,
                 'member' => $item->member ? $item->member->nama : 'Guest',
                 'qty' => (int) $totalQty,

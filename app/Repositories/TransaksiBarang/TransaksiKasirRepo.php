@@ -61,7 +61,7 @@ class TransaksiKasirRepo
         }
 
         // Filter Toko
-        if (! empty($filter->toko_id)) {
+        if (! empty($filter->toko_id) && strtoupper((string) $filter->toko_id) !== 'ALL') {
             $query->where('toko_id', $filter->toko_id);
         }
 

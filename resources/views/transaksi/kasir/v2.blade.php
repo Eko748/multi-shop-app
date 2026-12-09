@@ -223,6 +223,61 @@
             background: #fff;
         }
 
+        @media (min-width: 992px) {
+            .hist-sticky-card {
+                position: sticky;
+                top: 120px;
+                z-index: 10;
+            }
+        }
+
+        .hist-pagination {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .hist-page-btn {
+            min-width: 32px;
+            height: 32px;
+            padding: 0 8px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .hist-page-btn:hover:not(:disabled):not(.active) {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        .hist-page-btn.active {
+            background: var(--pos-primary);
+            border-color: var(--pos-primary);
+            color: #ffffff;
+        }
+
+        .hist-page-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .hist-page-dots {
+            padding: 0 4px;
+            color: #64748b;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
         .pos-success-banner {
             background: var(--pos-accent-soft);
             border: 2px solid var(--pos-accent);
@@ -803,18 +858,24 @@
 
                     <!-- KIRI: FILTER + TOTAL -->
                     <div class="col-lg-4 mb-3">
-                        <div class="pos-card p-3">
-                            <div class="input-group mb-3">
+                        <div class="pos-card p-3 hist-sticky-card">
+                            <div class="input-group mb-2">
                                 <input type="text" id="history-search" class="form-control"
-                                    placeholder="Cari nomor nota...">
+                                    placeholder="Cari nomor nota, member, barang...">
                                 <div class="input-group-append">
                                     <button type="button" class="btn btn-dark font-weight-bold"
-                                        onclick="loadHistory()">Cari</button>
+                                        onclick="loadHistory(1)">Cari</button>
                                 </div>
                             </div>
 
+                            <div class="mb-2">
+                                <select id="hist-kasir-filter" class="form-control form-control-sm" style="width: 100%;">
+                                    <option value="">Semua Kasir</option>
+                                </select>
+                            </div>
+
                             <div class="hist-chip-wrap mb-2" id="hist-toko-chips">
-                                <button type="button" class="hist-chip active" data-toko="all">Semua</button>
+                                <button type="button" class="hist-chip active" data-toko-id="">Semua</button>
                             </div>
 
                             <div class="d-flex flex-wrap align-items-center mb-3" style="gap: 6px;">
@@ -822,8 +883,16 @@
                                     Ini</button>
                                 <button type="button" class="hist-chip" data-range="month" id="range-month">Bulan
                                     Ini</button>
-                                <input type="text" id="hist-date-range" class="form-control form-control-sm"
-                                    placeholder="Pilih Tanggal" readonly style="width: 150px; background:#fff;">
+                                <div class="input-group input-group-sm" style="flex: 1; min-width: 185px;">
+                                    <input type="text" id="hist-date-range" class="form-control form-control-sm"
+                                        placeholder="Rentang Tanggal..." readonly style="background:#fff;">
+                                    <div class="input-group-append d-none" id="hist-date-clear-wrap">
+                                        <button type="button" class="btn btn-outline-secondary" id="hist-date-clear"
+                                            title="Reset ke Hari Ini">
+                                            <i class="fa fa-times"></i>
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="hist-total-box mb-3">
@@ -887,17 +956,8 @@
                             </div>
                             <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap"
                                 style="gap: 8px;">
-                                <small class="text-muted" id="hist-page-info">-</small>
-                                <div class="btn-group">
-                                    <button type="button" class="btn btn-sm btn-outline-dark" id="hist-prev"
-                                        onclick="loadHistory(histPage - 1)">
-                                        <i class="fa fa-chevron-left"></i>
-                                    </button>
-                                    <button type="button" class="btn btn-sm btn-outline-dark" id="hist-next"
-                                        onclick="loadHistory(histPage + 1)">
-                                        <i class="fa fa-chevron-right"></i>
-                                    </button>
-                                </div>
+                                <small class="text-muted font-weight-bold" id="hist-page-info">-</small>
+                                <div class="hist-pagination" id="hist-pagination"></div>
                             </div>
                         </div>
                     </div>
@@ -1004,9 +1064,12 @@
 
 @section('js')
     <script>
-        const POS_TOKO_ID = {{ (int) session('active_toko_id', auth()->user()->toko_id ?? 0) }};
+        const ACTIVE_TOKO_RAW = @json((string) session('active_toko_id', auth()->user()->toko_id ?? ''));
+        const IS_TOKO_ALL = ACTIVE_TOKO_RAW.toUpperCase() === 'ALL' || ACTIVE_TOKO_RAW === '';
+        const POS_TOKO_ID = IS_TOKO_ALL ? 0 : (parseInt(ACTIVE_TOKO_RAW, 10) || 0);
         const POS_USER_ID = {{ (int) auth()->user()->id }};
         const USER_TOKO_ID = {{ (int) auth()->user()->toko_id }};
+        const ALL_TOKOS = @json($tokos ?? []);
 
         function parseRp(str) {
             return parseInt(String(str ?? '').replace(/\D/g, ''), 10) || 0;
@@ -1080,8 +1143,27 @@
             };
         }
 
+        function showTokoAllAlert() {
+            const msg = 'Anda sedang menggunakan mode Semua Toko (ALL). Silakan pilih salah satu toko terlebih dahulu pada dropdown toko di header sebelum melakukan transaksi Kasir POS.';
+            if (typeof swal === 'function') {
+                swal({
+                    title: 'Pilih Toko Terlebih Dahulu',
+                    text: msg,
+                    type: 'warning',
+                    confirmButtonText: 'Mengerti',
+                    confirmButtonColor: '#166534'
+                });
+            } else {
+                notificationAlert('warning', 'Pilih Toko Terlebih Dahulu', msg);
+            }
+        }
+
         function switchPosTab(tab) {
             if (tab === 'pos') {
+                if (IS_TOKO_ALL || !POS_TOKO_ID || POS_TOKO_ID <= 0) {
+                    showTokoAllAlert();
+                    return;
+                }
                 $('#pos-tab-panel').removeClass('d-none');
                 $('#history-tab-panel').addClass('d-none');
                 $('#tab-btn-pos').addClass('active');
@@ -1092,7 +1174,7 @@
                 $('#history-tab-panel').removeClass('d-none');
                 $('#tab-btn-pos').removeClass('active');
                 $('#tab-btn-history').addClass('active');
-                loadHistory();
+                loadHistory(1);
             }
         }
 
@@ -1190,12 +1272,16 @@
 
             $('#history-search').on('keydown', function(e) {
                 if (e.key === 'Enter') {
-                    loadHistory();
+                    loadHistory(1);
                 }
             });
 
             initHistoryFilters();
-            loadHistory();
+            if (IS_TOKO_ALL || !POS_TOKO_ID || POS_TOKO_ID <= 0) {
+                switchPosTab('history');
+            } else {
+                loadHistory(1);
+            }
         });
 
         function handleManualScan() {
@@ -1298,8 +1384,8 @@
         }
 
         async function lookupAndAddProduct(code) {
-            if (!POS_TOKO_ID || POS_TOKO_ID <= 0) {
-                notificationAlert('warning', 'Pilih Toko', 'Pilih toko spesifik di header sebelum bertransaksi.');
+            if (IS_TOKO_ALL || !POS_TOKO_ID || POS_TOKO_ID <= 0) {
+                showTokoAllAlert();
                 return;
             }
 
@@ -1597,9 +1683,8 @@
         }
 
         async function submitPosTransaction() {
-            if (!POS_TOKO_ID || POS_TOKO_ID <= 0) {
-                notificationAlert('warning', 'Pilih Toko',
-                    'Pilih toko spesifik di header sebelum menyimpan transaksi.');
+            if (IS_TOKO_ALL || !POS_TOKO_ID || POS_TOKO_ID <= 0) {
+                showTokoAllAlert();
                 return;
             }
             if (cartItems.length === 0) {
@@ -1703,8 +1788,55 @@
             };
         }
 
+        let histTokoId = IS_TOKO_ALL ? '' : String(POS_TOKO_ID || '');
+        let histTokoLabel = IS_TOKO_ALL ? 'Semua Toko' : '';
+
+        function renderTokoChips() {
+            if (!IS_TOKO_ALL) {
+                $('#hist-toko-chips').addClass('d-none');
+                return;
+            }
+            $('#hist-toko-chips').removeClass('d-none').html(
+                `<button type="button" class="hist-chip ${histTokoId === '' ? 'active' : ''}" data-toko-id="" data-toko-name="Semua Toko">Semua</button>` +
+                ALL_TOKOS.map(t =>
+                    `<button type="button" class="hist-chip ${String(histTokoId) === String(t.id) ? 'active' : ''}" data-toko-id="${t.id}" data-toko-name="${escapeHtml(t.singkatan || t.nama)}">${escapeHtml(t.singkatan || t.nama)}</button>`
+                ).join('')
+            );
+        }
+
         function initHistoryFilters() {
-            flatpickr('#hist-date-range', {
+            renderTokoChips();
+
+            $('#hist-kasir-filter').select2({
+                placeholder: 'Semua Kasir',
+                allowClear: true,
+                ajax: {
+                    url: '{{ route('tb.kasir.users') }}',
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term || '',
+                            page: params.page || 1,
+                            limit: 30,
+                            toko_id: IS_TOKO_ALL ? 'ALL' : POS_TOKO_ID,
+                            filter_toko_id: IS_TOKO_ALL ? histTokoId : POS_TOKO_ID
+                        };
+                    },
+                    processResults: function(res) {
+                        return {
+                            results: res.data || [],
+                            pagination: {
+                                more: res.pagination && res.pagination.more
+                            }
+                        };
+                    }
+                }
+            }).on('change', function() {
+                loadHistory(1);
+            });
+
+            const fpRange = flatpickr('#hist-date-range', {
                 mode: 'range',
                 dateFormat: 'Y-m-d',
                 locale: 'id',
@@ -1714,23 +1846,36 @@
                     histCustom.start = ymd(selected[0]);
                     histCustom.end = ymd(selected[1] || selected[0]);
                     $('[data-range]').removeClass('active');
-                    loadHistory();
+                    $('#hist-date-clear-wrap').removeClass('d-none');
+                    loadHistory(1);
                 }
+            });
+
+            $('#hist-date-clear').on('click', function() {
+                fpRange.clear();
+                $('#hist-date-clear-wrap').addClass('d-none');
+                histRange = 'today';
+                $('[data-range]').removeClass('active');
+                $('#range-today').addClass('active');
+                loadHistory(1);
             });
 
             $(document).on('click', '[data-range]', function() {
                 histRange = $(this).data('range');
                 $('[data-range]').removeClass('active');
                 $(this).addClass('active');
-                $('#hist-date-range').val('');
-                loadHistory();
+                fpRange.clear();
+                $('#hist-date-clear-wrap').addClass('d-none');
+                loadHistory(1);
             });
 
             $(document).on('click', '#hist-toko-chips .hist-chip', function() {
-                histTokoFilter = String($(this).data('toko'));
+                histTokoId = String($(this).data('toko-id') ?? '');
+                histTokoLabel = String($(this).data('toko-name') || 'Semua Toko');
                 $('#hist-toko-chips .hist-chip').removeClass('active');
                 $(this).addClass('active');
-                renderHistory();
+                $('#hist-kasir-filter').val(null).trigger('change.select2');
+                loadHistory(1);
             });
         }
 
@@ -1755,7 +1900,9 @@
                     page: histPage,
                     limit: HIST_LIMIT,
                     ascending: 0,
-                    toko_id: POS_TOKO_ID || 'all',
+                    toko_id: IS_TOKO_ALL ? 'ALL' : POS_TOKO_ID,
+                    filter_toko_id: IS_TOKO_ALL ? histTokoId : POS_TOKO_ID,
+                    created_by: $('#hist-kasir-filter').val() || '',
                     role_id: {{ (int) auth()->user()->role_id }},
                     search: $('#history-search').val() || '',
                     start_date: r.start ? r.start + ' 00:00:00' : '',
@@ -1775,13 +1922,6 @@
                 };
                 $('#pos-history-count-badge').text(histPagination.total ?? histRows.length);
 
-                const tokoList = [...new Set(histRows.map(x => x.toko).filter(Boolean))];
-                $('#hist-toko-chips').html(
-                    `<button type="button" class="hist-chip ${histTokoFilter === 'all' ? 'active' : ''}" data-toko="all">Semua</button>` +
-                    tokoList.map(t => `<button type="button" class="hist-chip ${histTokoFilter === t ? 'active' : ''}"
-                data-toko="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join('')
-                );
-
                 renderHistory();
             } catch (e) {
                 $('#history-tbody').html(
@@ -1789,28 +1929,54 @@
             }
         }
 
-        function renderHistory() {
-            const isAll = histTokoFilter === 'all';
-            const rows = histRows.filter(x => isAll || x.toko === histTokoFilter);
+        function renderHistPagination(cur, pages) {
+            const container = $('#hist-pagination');
+            if (pages <= 1) {
+                container.html(
+                    `<button type="button" class="hist-page-btn active" disabled>1</button>`
+                );
+                return;
+            }
 
-            // "Semua" -> total dari backend (seluruh data filter). Per toko -> hitung dari data yang dimuat
-            $('#hist-total-nominal').text(isAll ? (histTotals.nominal || 'Rp 0') :
-                formatRupiah(rows.reduce((s, x) => s + parseRp(x.nominal), 0)));
-            $('#hist-total-qty').text(isAll ? (histTotals.qty || 0) :
-                rows.reduce((s, x) => s + (parseInt(x.qty, 10) || 0), 0));
-            $('#hist-total-nota').text(isAll ? (histPagination.total ?? rows.length) : rows.length);
+            let html = `<button type="button" class="hist-page-btn" ${cur <= 1 ? 'disabled' : ''} onclick="loadHistory(${cur - 1})" title="Sebelumnya"><i class="fa fa-chevron-left"></i></button>`;
+
+            const pageSet = new Set([1, pages]);
+            for (let p = Math.max(1, cur - 2); p <= Math.min(pages, cur + 2); p++) {
+                pageSet.add(p);
+            }
+            const sorted = Array.from(pageSet).sort((a, b) => a - b);
+
+            let prev = 0;
+            sorted.forEach(p => {
+                if (prev && p - prev > 1) {
+                    html += `<span class="hist-page-dots">...</span>`;
+                }
+                html += `<button type="button" class="hist-page-btn ${p === cur ? 'active' : ''}" onclick="loadHistory(${p})">${p}</button>`;
+                prev = p;
+            });
+
+            html += `<button type="button" class="hist-page-btn" ${cur >= pages ? 'disabled' : ''} onclick="loadHistory(${cur + 1})" title="Berikutnya"><i class="fa fa-chevron-right"></i></button>`;
+            container.html(html);
+        }
+
+        function renderHistory() {
+            const rows = histRows;
+
+            $('#hist-total-nominal').text(histTotals.nominal || 'Rp 0');
+            $('#hist-total-qty').text(histTotals.qty || 0);
+            $('#hist-total-nota').text(histPagination.total ?? rows.length);
 
             const r = getHistRange();
+            const scopeName = IS_TOKO_ALL ? (histTokoLabel || 'Semua Toko') : (rows[0]?.toko || 'Toko Aktif');
             $('#hist-scope-label').text(
-                'Cakupan: ' + (isAll ? 'Semua Toko' : histTokoFilter) +
+                'Cakupan: ' + scopeName +
                 (r.start ? ` · ${r.start}${r.end !== r.start ? ' s/d ' + r.end : ''}` : '')
             );
 
             const cur = histPagination.current_page || 1;
             const pages = histPagination.total_pages || 1;
             $('#hist-page-info').text(`Halaman ${cur} dari ${pages} · ${histPagination.total ?? rows.length} data`);
-            $('#hist-prev').prop('disabled', cur <= 1);
-            $('#hist-next').prop('disabled', cur >= pages);
+            renderHistPagination(cur, pages);
 
             if (rows.length === 0) {
                 $('#history-tbody').html(

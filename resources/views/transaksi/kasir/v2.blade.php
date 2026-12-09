@@ -640,8 +640,14 @@
         body.pos-focus-mode .pcoded-navbar,
         body.pos-focus-mode .app-footer,
         body.pos-focus-mode footer,
-        body.pos-focus-mode #whatsappButton {
+        body.pos-focus-mode #whatsappButton,
+        body.pos-focus-mode .pos-v2-wrap .page-header {
             display: none !important;
+        }
+
+        body.pos-focus-mode .pcoded-content {
+            padding-top: 0 !important;
+            margin-top: 0 !important;
         }
 
         body.pos-focus-mode .pcoded-main-container {
@@ -1212,7 +1218,8 @@
         }
 
         function showTokoAllAlert() {
-            const msg = 'Anda sedang menggunakan mode Semua Toko (ALL). Silakan pilih salah satu toko terlebih dahulu pada dropdown toko di header sebelum melakukan transaksi Kasir POS.';
+            const msg =
+                'Anda sedang menggunakan mode Semua Toko (ALL). Silakan pilih salah satu toko terlebih dahulu pada dropdown toko di header sebelum melakukan transaksi Kasir POS.';
             if (typeof swal === 'function') {
                 swal({
                     title: 'Pilih Toko Terlebih Dahulu',
@@ -2006,7 +2013,8 @@
                 return;
             }
 
-            let html = `<button type="button" class="hist-page-btn" ${cur <= 1 ? 'disabled' : ''} onclick="loadHistory(${cur - 1})" title="Sebelumnya"><i class="fa fa-chevron-left"></i></button>`;
+            let html =
+                `<button type="button" class="hist-page-btn" ${cur <= 1 ? 'disabled' : ''} onclick="loadHistory(${cur - 1})" title="Sebelumnya"><i class="fa fa-chevron-left"></i></button>`;
 
             const pageSet = new Set([1, pages]);
             for (let p = Math.max(1, cur - 2); p <= Math.min(pages, cur + 2); p++) {
@@ -2019,11 +2027,13 @@
                 if (prev && p - prev > 1) {
                     html += `<span class="hist-page-dots">...</span>`;
                 }
-                html += `<button type="button" class="hist-page-btn ${p === cur ? 'active' : ''}" onclick="loadHistory(${p})">${p}</button>`;
+                html +=
+                    `<button type="button" class="hist-page-btn ${p === cur ? 'active' : ''}" onclick="loadHistory(${p})">${p}</button>`;
                 prev = p;
             });
 
-            html += `<button type="button" class="hist-page-btn" ${cur >= pages ? 'disabled' : ''} onclick="loadHistory(${cur + 1})" title="Berikutnya"><i class="fa fa-chevron-right"></i></button>`;
+            html +=
+                `<button type="button" class="hist-page-btn" ${cur >= pages ? 'disabled' : ''} onclick="loadHistory(${cur + 1})" title="Berikutnya"><i class="fa fa-chevron-right"></i></button>`;
             container.html(html);
         }
 
@@ -2070,7 +2080,7 @@
                 <button type="button" class="hist-act text-success border-success" title="Cetak"
                     onclick="openStrukPreview('${row.id}')"><i class="fa fa-print"></i></button>
                 ${canDelete ? `<button type="button" class="hist-act text-danger border-danger" title="Hapus"
-                                        onclick="openDeleteModal('${row.id}', '${escapeHtml(row.nota || '')}')"><i class="fa fa-trash-alt"></i></button>` : ''}
+                                                onclick="openDeleteModal('${row.id}', '${escapeHtml(row.nota || '')}')"><i class="fa fa-trash-alt"></i></button>` : ''}
             </td>
         </tr>
     `).join(''));
@@ -2298,7 +2308,7 @@
                 <button type="button" class="btn btn-sm btn-outline-secondary" title="Salin QR Code"
                     onclick="copyQr('${encodeURIComponent(qrCode)}')"><i class="fa fa-copy"></i></button>
                 ${canDeleteKasir() ? `<button type="button" class="btn btn-sm btn-outline-danger" title="Hapus item ini"
-                                    onclick="deleteDetailItem('${d.id}')"><i class="fa fa-trash"></i></button>` : ''}
+                                            onclick="deleteDetailItem('${d.id}')"><i class="fa fa-trash"></i></button>` : ''}
             </div>
         </div>`;
             }).join('') : '<p class="text-muted text-center my-3">Tidak ada rincian.</p>';

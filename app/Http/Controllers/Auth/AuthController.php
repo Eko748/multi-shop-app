@@ -19,6 +19,24 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
+        if (!is_numeric($request->input('latitude')) || !is_numeric($request->input('longitude'))) {
+            return response()->json([
+                'status_code' => 422,
+                'error' => true,
+                'message' => 'Akses lokasi (Geolocation) wajib diaktifkan untuk melakukan login.',
+            ], 422);
+        }
+
+        $latitude = (float) $request->input('latitude');
+        $longitude = (float) $request->input('longitude');
+        if ($latitude < -90 || $latitude > 90 || $longitude < -180 || $longitude > 180) {
+            return response()->json([
+                'status_code' => 422,
+                'error' => true,
+                'message' => 'Koordinat lokasi tidak valid. Pastikan Geolocation aktif dengan benar.',
+            ], 422);
+        }
+
         $credentials = $request->only('username', 'password');
 
         ActivityLogger::log('Login', []);

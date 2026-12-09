@@ -347,10 +347,12 @@
         position: absolute;
         left: 50%;
         transform: translateX(-50%);
-        background: rgba(6, 37, 28, 0.65);
-        border: 1px solid rgba(46, 205, 123, 0.45);
+        background: rgba(6, 37, 28, 0.78);
+        -webkit-backdrop-filter: blur(8px) !important;
+        backdrop-filter: blur(8px) !important;
+        border: 1px solid rgba(46, 205, 123, 0.5);
         color: #eafaf1;
-        padding: 5px 14px;
+        padding: 6px 16px;
         border-radius: 999px;
         font-size: 13px;
         white-space: nowrap;
@@ -358,7 +360,7 @@
         overflow: hidden;
         text-overflow: ellipsis;
         z-index: 2;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     }
 
     .lm-header-location i {

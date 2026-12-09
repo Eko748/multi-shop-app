@@ -489,14 +489,14 @@
             longitude: null
         };
 
-        function fetchGeolocation(timeoutMs = 3000) {
+        function fetchGeolocation(timeoutMs = 5000) {
             return new Promise((resolve) => {
                 if (window.loginCoordinates.latitude !== null && window.loginCoordinates.longitude !== null) {
-                    resolve(window.loginCoordinates);
+                    resolve({ ...window.loginCoordinates, errorCode: null });
                     return;
                 }
                 if (!navigator.geolocation) {
-                    resolve(window.loginCoordinates);
+                    resolve({ latitude: null, longitude: null, errorCode: 'UNSUPPORTED' });
                     return;
                 }
                 navigator.geolocation.getCurrentPosition(
@@ -505,9 +505,15 @@
                             latitude: position.coords.latitude,
                             longitude: position.coords.longitude
                         };
-                        resolve(window.loginCoordinates);
+                        resolve({ ...window.loginCoordinates, errorCode: null });
                     },
-                    () => resolve(window.loginCoordinates),
+                    (err) => {
+                        resolve({
+                            latitude: null,
+                            longitude: null,
+                            errorCode: err ? err.code : 'UNKNOWN'
+                        });
+                    },
                     {
                         enableHighAccuracy: true,
                         timeout: timeoutMs,
@@ -539,7 +545,33 @@
             if (typeof loadingPage === 'function') loadingPage(true);
             $('.btn-login, #btn-login, button[type="submit"]').prop('disabled', true);
 
-            const coords = await fetchGeolocation(2500);
+            const coords = await fetchGeolocation(5000);
+
+            if (coords.latitude === null || coords.longitude === null) {
+                isSubmitting = false;
+                if (typeof loadingPage === 'function') loadingPage(false);
+                $('.btn-login, #btn-login, button[type="submit"]').prop('disabled', false);
+
+                let geoMsg = 'Akses lokasi (Geolocation) wajib diaktifkan untuk login. Silakan izinkan akses lokasi pada browser Anda lalu coba lagi.';
+                if (coords.errorCode === 'UNSUPPORTED') {
+                    geoMsg = 'Browser Anda tidak mendukung Geolocation. Gunakan browser modern dan aktifkan akses lokasi untuk login.';
+                } else if (coords.errorCode === 2) {
+                    geoMsg = 'Lokasi tidak tersedia. Pastikan GPS / layanan lokasi perangkat Anda aktif lalu coba lagi.';
+                } else if (coords.errorCode === 3) {
+                    geoMsg = 'Gagal mendapatkan lokasi (timeout). Pastikan izin lokasi aktif dan sinyal baik lalu coba lagi.';
+                }
+
+                showErrorText(geoMsg);
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Geolocation Wajib Aktif',
+                        text: geoMsg,
+                        confirmButtonText: 'Mengerti'
+                    });
+                }
+                return;
+            }
 
             $.ajax({
                 url: '{{ route('post_login') }}',

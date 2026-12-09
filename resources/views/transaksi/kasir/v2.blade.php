@@ -562,10 +562,19 @@
             color: #ffffff;
         }
 
-        .pos-quick-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
+        .pos-quick-row {
+            display: flex;
+            flex-wrap: nowrap;
             gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .pos-quick-row .pos-quick-btn {
+            flex: 0 0 auto;
+            min-width: 58px;
+            white-space: nowrap;
         }
 
         .pos-quick-btn {
@@ -873,22 +882,27 @@
                                         Uang Pas (<span id="pos-uang-pas-label">Rp 0</span>)
                                     </a>
                                 </div>
-                                <input type="number" min="0" id="pos-nominal-bayar"
-                                    class="form-control font-weight-bold mb-2" value="0"
-                                    oninput="updatePaymentSummary()" style="font-size: 16px;">
+                                <input type="text" inputmode="numeric" autocomplete="off" id="pos-nominal-bayar"
+                                    class="form-control font-weight-bold mb-2" value="0" placeholder="0"
+                                    oninput="onBayarInput(this)" style="font-size: 16px;">
 
-                                <div class="pos-quick-grid mb-3">
-                                    <button type="button" class="pos-quick-btn" onclick="setUangPas()">Pas</button>
+                                <div class="pos-quick-row mb-3">
                                     <button type="button" class="pos-quick-btn"
-                                        onclick="addNominalBayar(10000)">10rb</button>
+                                        onclick="setNominalBayar(5000)">5rb</button>
                                     <button type="button" class="pos-quick-btn"
-                                        onclick="addNominalBayar(20000)">20rb</button>
+                                        onclick="setNominalBayar(10000)">10rb</button>
                                     <button type="button" class="pos-quick-btn"
-                                        onclick="addNominalBayar(50000)">50rb</button>
+                                        onclick="setNominalBayar(20000)">20rb</button>
                                     <button type="button" class="pos-quick-btn"
-                                        onclick="addNominalBayar(100000)">100rb</button>
+                                        onclick="setNominalBayar(50000)">50rb</button>
                                     <button type="button" class="pos-quick-btn"
-                                        onclick="addNominalBayar(200000)">200rb</button>
+                                        onclick="setNominalBayar(100000)">100rb</button>
+                                    <button type="button" class="pos-quick-btn"
+                                        onclick="setNominalBayar(200000)">200rb</button>
+                                    <button type="button" class="pos-quick-btn"
+                                        onclick="setNominalBayar(500000)">500rb</button>
+                                    <button type="button" class="pos-quick-btn"
+                                        onclick="setNominalBayar(1000000)">1jt</button>
                                 </div>
 
                                 <div class="d-flex justify-content-between align-items-center mb-3 px-2 py-2 rounded"
@@ -1488,13 +1502,17 @@
                     return;
                 }
 
-                const existing = cartItems.find(i => i.barang_id == data.id);
-                if (existing) {
+                const existingIdx = cartItems.findIndex(i => i.barang_id == data.id);
+                if (existingIdx >= 0) {
+                    const existing = cartItems[existingIdx];
                     if (existing.qty >= maxQty) {
                         setScanFeedback(`⚠️ Qty maksimal (${maxQty})`, 'text-warning');
                         return;
                     }
                     existing.qty += 1;
+                    // pindahkan ke paling atas
+                    cartItems.splice(existingIdx, 1);
+                    cartItems.unshift(existing);
                 } else {
                     const priceOptions = Array.isArray(data.is_member_price) && data.is_member_price.length ?
                         data.is_member_price : [{
@@ -1502,9 +1520,9 @@
                             text: 'Rp 0'
                         }];
 
-                    cartItems.push({
+                    cartItems.unshift({
                         barang_id: data.id,
-                        lookup_code: code, // <- baru: kode yang dipakai untuk mencari ulang harga
+                        lookup_code: code,
                         nama: namaBersih,
                         qr: parsed.qr,
                         qty: 1,
@@ -1520,6 +1538,7 @@
                 setScanFeedback('✅ Ditambahkan ke keranjang', 'text-success');
 
                 renderCart();
+                $('#pos-cart-items').scrollTop(0);
             } catch (err) {
                 setScanFeedback('⚠️ Gagal mencari produk', 'text-danger');
                 if (typeof window.playErrorSound === 'function') window.playErrorSound();
@@ -1548,30 +1567,28 @@
 
                     return `
                         <div class="pos-cart-item">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <div>
-                                    <div class="font-weight-bold text-dark" style="font-size: 13px;">${escapeHtml(item.nama)}</div>
-                                        ${item.qr ? `<small class="text-muted">${escapeHtml(item.qr)}</small>` : ''}
-                                    <div class="d-flex align-items-center mt-1" style="gap: 8px;">
-                                        <small class="text-muted">@ ${formatRupiah(item.harga)}</small>
-                                        <span class="badge" style="background:#dcfce7;color:#166534;">Stok: ${item.max_qty}</span>
-                                    </div>
+                            <div class="font-weight-bold text-dark mb-1" style="font-size: 13px;">${escapeHtml(item.nama)}</div>
+                            <div class="d-flex justify-content-between align-items-center mb-2" style="gap: 8px;">
+                                <small class="text-muted">${item.qr ? escapeHtml(item.qr) : ''}</small>
+                                <div class="d-flex align-items-center text-nowrap" style="gap: 6px;">
+                                    <small class="text-muted">@ ${formatRupiah(item.harga)}</small>
+                                    <span class="badge" style="background:#dcfce7;color:#166534;">Stok: ${item.max_qty}</span>
                                 </div>
-                                <button type="button" class="btn btn-sm text-danger p-0" onclick="removeCartItem(${idx})" title="Hapus">
-                                    <i class="fa fa-trash-alt"></i>
-                                </button>
                             </div>
-                            <div class="d-flex justify-content-between align-items-center" style="gap: 8px;">
+                            <div class="d-flex align-items-center" style="gap: 8px;">
                                 <div class="pos-qty-control">
                                     <button type="button" class="pos-qty-btn" onclick="changeCartQty(${idx}, -1)">−</button>
                                     <input type="number" class="pos-qty-input" value="${item.qty}" min="1" max="${item.max_qty}"
                                         onchange="setCartQty(${idx}, this.value)">
                                     <button type="button" class="pos-qty-btn" onclick="changeCartQty(${idx}, 1)">+</button>
                                 </div>
-                                <select class="form-control form-control-sm" style="max-width: 170px;"
+                                <select class="form-control form-control-sm flex-grow-1"
                                     onchange="changeCartPrice(${idx}, this.value)">
                                     ${optionsHtml}
                                 </select>
+                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeCartItem(${idx})" title="Hapus">
+                                    <i class="fa fa-trash-alt"></i>
+                                </button>
                             </div>
                         </div>
                     `;
@@ -1694,7 +1711,7 @@
 
         function clearCart() {
             cartItems = [];
-            $('#pos-nominal-bayar').val(0);
+            bayarManual = false;
             renderCart();
         }
 
@@ -1720,17 +1737,42 @@
             }
         }
 
-        function setUangPas() {
-            const {
-                totalNominal
-            } = getTotals();
-            $('#pos-nominal-bayar').val(totalNominal);
+        let bayarManual = false; // false = nominal bayar otomatis mengikuti total
+
+        function getBayar() {
+            return parseInt(String($('#pos-nominal-bayar').val()).replace(/\D/g, ''), 10) || 0;
+        }
+
+        function setBayarInput(n) {
+            $('#pos-nominal-bayar').val(n ? Number(n).toLocaleString('id-ID') : '0');
+        }
+
+        function onBayarInput(el) {
+            const pos = el.selectionStart;
+            const digitsBefore = el.value.slice(0, pos).replace(/\D/g, '').length;
+            const digits = el.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+
+            el.value = digits ? Number(digits).toLocaleString('id-ID') : '';
+
+            let c = 0,
+                i = 0;
+            for (; i < el.value.length && c < digitsBefore; i++) {
+                if (/\d/.test(el.value[i])) c++;
+            }
+            el.setSelectionRange(i, i);
+
+            bayarManual = true;
             updatePaymentSummary();
         }
 
-        function addNominalBayar(amount) {
-            const current = parseFloat($('#pos-nominal-bayar').val()) || 0;
-            $('#pos-nominal-bayar').val(current + amount);
+        function setUangPas() {
+            bayarManual = false;
+            updatePaymentSummary();
+        }
+
+        function setNominalBayar(amount) {
+            bayarManual = true;
+            setBayarInput(amount);
             updatePaymentSummary();
         }
 
@@ -1739,7 +1781,9 @@
                 totalQty,
                 totalNominal
             } = getTotals();
-            const bayar = parseFloat($('#pos-nominal-bayar').val()) || 0;
+            if (!bayarManual) setBayarInput(totalNominal);
+
+            const bayar = getBayar();
             const kembalian = bayar - totalNominal;
 
             $('#pos-cart-count-badge').text(cartItems.length);
@@ -1771,7 +1815,7 @@
                 totalQty,
                 totalNominal
             } = getTotals();
-            const totalBayar = parseFloat($('#pos-nominal-bayar').val()) || 0;
+            const totalBayar = getBayar();
 
             if (totalBayar < totalNominal) {
                 notificationAlert('warning', 'Nominal Kurang', 'Nominal bayar tidak boleh kurang dari total tagihan.');
@@ -2080,7 +2124,7 @@
                 <button type="button" class="hist-act text-success border-success" title="Cetak"
                     onclick="openStrukPreview('${row.id}')"><i class="fa fa-print"></i></button>
                 ${canDelete ? `<button type="button" class="hist-act text-danger border-danger" title="Hapus"
-                                                onclick="openDeleteModal('${row.id}', '${escapeHtml(row.nota || '')}')"><i class="fa fa-trash-alt"></i></button>` : ''}
+                                                                        onclick="openDeleteModal('${row.id}', '${escapeHtml(row.nota || '')}')"><i class="fa fa-trash-alt"></i></button>` : ''}
             </td>
         </tr>
     `).join(''));
@@ -2308,7 +2352,7 @@
                 <button type="button" class="btn btn-sm btn-outline-secondary" title="Salin QR Code"
                     onclick="copyQr('${encodeURIComponent(qrCode)}')"><i class="fa fa-copy"></i></button>
                 ${canDeleteKasir() ? `<button type="button" class="btn btn-sm btn-outline-danger" title="Hapus item ini"
-                                            onclick="deleteDetailItem('${d.id}')"><i class="fa fa-trash"></i></button>` : ''}
+                                                                    onclick="deleteDetailItem('${d.id}')"><i class="fa fa-trash"></i></button>` : ''}
             </div>
         </div>`;
             }).join('') : '<p class="text-muted text-center my-3">Tidak ada rincian.</p>';

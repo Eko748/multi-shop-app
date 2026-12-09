@@ -550,9 +550,11 @@
             background: #ffffff;
             color: #334155;
             font-weight: 600;
-            padding: 9px 12px;
+            font-size: 12px;
+            padding: 6px 4px;
             border-radius: 10px;
             cursor: pointer;
+            white-space: nowrap;
             transition: all 0.15s ease;
         }
 
@@ -841,7 +843,8 @@
                                             <i class="fa fa-shopping-basket mr-1 text-warning"></i>
                                             KERANJANG (<span id="pos-cart-summary">0 ITEM • 0 QTY</span>)
                                         </span>
-                                        <button type="button" class="btn btn-xs btn-outline-light"
+                                        <button type="button" class="btn btn-danger font-weight-bold"
+                                            style="font-size: 11px; padding: 2px 8px; line-height: 1.5;"
                                             onclick="clearCart()">
                                             <i class="fa fa-redo mr-1"></i> Kosongkan
                                         </button>
@@ -864,23 +867,31 @@
 
                             <!-- PEMBAYARAN -->
                             <div class="p-3 border-top bg-white">
-                                <div class="d-flex mb-3" style="gap: 8px;">
-                                    <button type="button" class="pos-method-btn active" id="btn-metode-cash"
-                                        onclick="setMetode('cash')">
-                                        <i class="fa fa-money-bill-wave mr-1"></i> Cash
-                                    </button>
-                                    <button type="button" class="pos-method-btn" id="btn-metode-cashless"
-                                        onclick="setMetode('cashless')">
-                                        <i class="fa fa-credit-card mr-1"></i> Cashless
-                                    </button>
-                                </div>
-
                                 <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <label class="pos-label mb-0" for="pos-nominal-bayar">Nominal Bayar (Rp)</label>
+                                    <label class="pos-label mb-0" for="pos-nominal-bayar">Pembayaran</label>
                                     <a href="javascript:void(0)" onclick="setUangPas()"
                                         class="text-success font-weight-bold" style="font-size: 12px;">
                                         Uang Pas (<span id="pos-uang-pas-label">Rp 0</span>)
                                     </a>
+                                </div>
+
+                                <div class="row no-gutters mb-2" style="gap: 8px; flex-wrap: nowrap;">
+                                    <div class="d-flex pos-method-group" style="flex: 0 0 44%; gap: 6px;">
+                                        <button type="button" class="pos-method-btn active" id="btn-metode-cash"
+                                            onclick="setMetode('cash')">
+                                            <i class="fa fa-money-bill-wave mr-1"></i> Cash
+                                        </button>
+                                        <button type="button" class="pos-method-btn" id="btn-metode-cashless"
+                                            onclick="setMetode('cashless')">
+                                            <i class="fa fa-credit-card mr-1"></i> Cashless
+                                        </button>
+                                    </div>
+                                    <div style="flex: 1; min-width: 0;">
+                                        <input type="text" inputmode="numeric" autocomplete="off"
+                                            id="pos-nominal-bayar" class="form-control font-weight-bold" value="0"
+                                            placeholder="0" oninput="onBayarInput(this)"
+                                            style="font-size: 16px; height: 100%;">
+                                    </div>
                                 </div>
                                 <input type="text" inputmode="numeric" autocomplete="off" id="pos-nominal-bayar"
                                     class="form-control font-weight-bold mb-2" value="0" placeholder="0"
@@ -891,6 +902,8 @@
                                         onclick="setNominalBayar(5000)">5rb</button>
                                     <button type="button" class="pos-quick-btn"
                                         onclick="setNominalBayar(10000)">10rb</button>
+                                    <button type="button" class="pos-quick-btn"
+                                        onclick="setNominalBayar(15000)">15rb</button>
                                     <button type="button" class="pos-quick-btn"
                                         onclick="setNominalBayar(20000)">20rb</button>
                                     <button type="button" class="pos-quick-btn"
@@ -903,6 +916,12 @@
                                         onclick="setNominalBayar(500000)">500rb</button>
                                     <button type="button" class="pos-quick-btn"
                                         onclick="setNominalBayar(1000000)">1jt</button>
+                                    <button type="button" class="pos-quick-btn"
+                                        onclick="setNominalBayar(2000000)">2jt</button>
+                                    <button type="button" class="pos-quick-btn"
+                                        onclick="setNominalBayar(3000000)">3jt</button>
+                                    <button type="button" class="pos-quick-btn"
+                                        onclick="setNominalBayar(5000000)">5jt</button>
                                 </div>
 
                                 <div class="d-flex justify-content-between align-items-center mb-3 px-2 py-2 rounded"
@@ -922,7 +941,6 @@
                 </div>
             </div>
 
-            <!-- TAB 2: RIWAYAT TRANSAKSI -->
             <!-- TAB 2: RIWAYAT TRANSAKSI -->
             <div id="history-tab-panel" class="d-none">
                 <div class="row">
@@ -2124,7 +2142,7 @@
                 <button type="button" class="hist-act text-success border-success" title="Cetak"
                     onclick="openStrukPreview('${row.id}')"><i class="fa fa-print"></i></button>
                 ${canDelete ? `<button type="button" class="hist-act text-danger border-danger" title="Hapus"
-                                                                        onclick="openDeleteModal('${row.id}', '${escapeHtml(row.nota || '')}')"><i class="fa fa-trash-alt"></i></button>` : ''}
+                                                                                        onclick="openDeleteModal('${row.id}', '${escapeHtml(row.nota || '')}')"><i class="fa fa-trash-alt"></i></button>` : ''}
             </td>
         </tr>
     `).join(''));
@@ -2352,7 +2370,7 @@
                 <button type="button" class="btn btn-sm btn-outline-secondary" title="Salin QR Code"
                     onclick="copyQr('${encodeURIComponent(qrCode)}')"><i class="fa fa-copy"></i></button>
                 ${canDeleteKasir() ? `<button type="button" class="btn btn-sm btn-outline-danger" title="Hapus item ini"
-                                                                    onclick="deleteDetailItem('${d.id}')"><i class="fa fa-trash"></i></button>` : ''}
+                                                                                    onclick="deleteDetailItem('${d.id}')"><i class="fa fa-trash"></i></button>` : ''}
             </div>
         </div>`;
             }).join('') : '<p class="text-muted text-center my-3">Tidak ada rincian.</p>';

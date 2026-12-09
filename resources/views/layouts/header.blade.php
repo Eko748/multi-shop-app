@@ -269,6 +269,41 @@
             animation: none !important;
         }
     }
+
+    /* ====== SVG harus tajam: matikan blur/efek kaca dari CSS tema ====== */
+    .lm-header-bar,
+    .lm-header-bar #siteHeader,
+    .lm-header-bar .m-header,
+    .lm-header-bar .navbar-collapse,
+    .lm-bg,
+    .lm-bg-svg,
+    .lm-bg-svg * {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        filter: none !important;
+    }
+
+    .lm-header-bar #siteHeader::before,
+    .lm-header-bar #siteHeader::after,
+    .lm-header-bar::before,
+    .lm-header-bar::after {
+        content: none !important;
+        display: none !important;
+    }
+
+    .lm-header-bar #siteHeader {
+        background: transparent !important;
+        background-image: none !important;
+    }
+
+    .lm-bg {
+        z-index: 0;
+    }
+
+    .lm-header-bar #siteHeader > .container-fluid {
+        position: relative;
+        z-index: 1;
+    }
 </style>
 
 <div class="lm-header-wrap">
@@ -280,7 +315,7 @@
             xmlns="http://www.w3.org/2000/svg">
             <defs>
                 <linearGradient id="lmFadeLeft" x1="0" x2="1" y1="0" y2="0">
-                    <stop offset="0" stop-color="#06251c" stop-opacity=".85" />
+                    <stop offset="0" stop-color="#06251c" stop-opacity=".6" />
                     <stop offset="1" stop-color="#06251c" stop-opacity="0" />
                 </linearGradient>
                 <linearGradient id="lmSweepGrad" x1="0" x2="1" y1="0" y2="0">
@@ -292,7 +327,7 @@
             </defs>
 
             <!-- Jalur PCB (statis) -->
-            <g fill="none" stroke="rgba(46,205,123,.2)" stroke-width="1.5" stroke-linejoin="round">
+            <g fill="none" stroke="rgba(46,205,123,.34)" stroke-width="1.6" stroke-linejoin="round">
                 <path id="lmT1" pathLength="1000"
                     d="M0 84H260L290 56H620L650 84H980L1010 56H1400L1430 84H1600" />
                 <path id="lmT2" pathLength="1000"
@@ -312,7 +347,7 @@
             </g>
 
             <!-- Ikon sparepart & aksesoris -->
-            <g fill="none" stroke="rgba(125,255,184,.55)" stroke-width="1.8" stroke-linecap="round"
+            <g fill="none" stroke="rgba(150,255,200,.78)" stroke-width="2" stroke-linecap="round"
                 stroke-linejoin="round">
 
                 <!-- HP + kilau tempered glass -->
@@ -410,7 +445,7 @@
                 transform="skewX(-20)" />
 
             <!-- Pudarkan sisi kiri supaya nama & logo tetap terbaca -->
-            <rect width="520" height="110" fill="url(#lmFadeLeft)" />
+            <rect width="340" height="110" fill="url(#lmFadeLeft)" />
         </svg>
     </div>
 

@@ -224,23 +224,23 @@
                                 class="fa fa-xmark"></i></button>
                     </div>
                     <div class="modal-body">
-                        <div class="mb-3 p-2 bg-light rounded border d-flex flex-wrap gap-3" id="detail-user-info">
+                        <div class="mb-3 p-3 bg-light rounded border" id="detail-user-info">
                         </div>
                         <div class="table-responsive">
-                            <table class="table table-bordered table-striped mb-0">
-                                <thead>
+                            <table class="table table-bordered table-hover mb-0 bg-white">
+                                <thead class="thead-light">
                                     <tr>
-                                        <th class="text-center">No</th>
-                                        <th>Perangkat / Browser</th>
-                                        <th>IP Address</th>
-                                        <th>Waktu Login</th>
-                                        <th>Aktivitas Terakhir</th>
-                                        <th>Waktu Logout</th>
-                                        <th class="text-center">Status</th>
-                                        <th class="text-center">Aksi</th>
+                                        <th class="text-center align-middle text-nowrap" style="width: 45px;">No</th>
+                                        <th class="align-middle">Perangkat / Browser</th>
+                                        <th class="align-middle text-nowrap">IP Address</th>
+                                        <th class="align-middle text-nowrap">Waktu Login</th>
+                                        <th class="align-middle text-nowrap">Aktivitas Terakhir</th>
+                                        <th class="align-middle text-nowrap">Waktu Logout</th>
+                                        <th class="text-center align-middle text-nowrap">Status</th>
+                                        <th class="text-center align-middle text-nowrap">Aksi</th>
                                     </tr>
                                 </thead>
-                                <tbody id="detail-login-history-body">
+                                <tbody id="detail-login-history-body" class="bg-white">
                                 </tbody>
                             </table>
                         </div>
@@ -777,15 +777,29 @@
 
                 const user = res.data?.user || {};
                 infoBox.html(`
-                    <div><strong>Nama:</strong> ${user.nama || '-'}</div>
-                    <div><strong>Username:</strong> ${user.username || '-'}</div>
-                    <div><strong>Role:</strong> ${user.role || '-'}</div>
-                    <div><strong>Toko:</strong> ${user.toko || '-'}</div>
+                    <div class="row">
+                        <div class="col-md-3 col-6 mb-2 mb-md-0">
+                            <small class="text-muted d-block">Nama</small>
+                            <span class="font-weight-bold text-dark">${user.nama || '-'}</span>
+                        </div>
+                        <div class="col-md-3 col-6 mb-2 mb-md-0">
+                            <small class="text-muted d-block">Username</small>
+                            <span class="font-weight-bold text-dark">${user.username || '-'}</span>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <small class="text-muted d-block">Role</small>
+                            <span class="font-weight-bold text-dark">${user.role || '-'}</span>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <small class="text-muted d-block">Toko</small>
+                            <span class="font-weight-bold text-dark">${user.toko || '-'}</span>
+                        </div>
+                    </div>
                 `);
 
                 const list = res.data?.data || [];
                 if (!list.length) {
-                    tbody.html('<tr><td colspan="8" class="text-center text-muted py-3">Belum ada riwayat login.</td></tr>');
+                    tbody.html('<tr style="background-color: #ffffff;"><td colspan="8" class="text-center text-muted py-4">Belum ada riwayat login.</td></tr>');
                     return;
                 }
 
@@ -809,24 +823,24 @@
                     }
 
                     const actionBtn = item.is_active
-                        ? `<button type="button" class="btn btn-sm btn-danger btn-force-logout" data-id="${item.id}">
+                        ? `<button type="button" class="btn btn-sm btn-danger btn-force-logout text-nowrap" data-id="${item.id}">
                                 <i class="fa fa-power-off mr-1"></i>Logout Paksa
                            </button>`
                         : '<span class="text-muted">-</span>';
 
                     rows += `
-                        <tr>
-                            <td class="text-center">${idx + 1}.</td>
-                            <td>
-                                <div class="font-weight-bold">${item.device}</div>
-                                <small class="text-muted text-break">${item.user_agent}</small>
+                        <tr style="background-color: #ffffff;">
+                            <td class="text-center align-middle">${idx + 1}.</td>
+                            <td class="align-middle" style="min-width: 220px; max-width: 300px; white-space: normal;">
+                                <div class="font-weight-bold text-dark">${item.device}</div>
+                                <small class="text-muted d-block text-break mt-1">${item.user_agent}</small>
                             </td>
-                            <td>${item.ip_address}</td>
-                            <td>${item.login_at}</td>
-                            <td>${item.last_activity}</td>
-                            <td>${item.logout_at}</td>
-                            <td class="text-center">${badge}</td>
-                            <td class="text-center">${actionBtn}</td>
+                            <td class="align-middle text-nowrap">${item.ip_address}</td>
+                            <td class="align-middle text-nowrap">${item.login_at}</td>
+                            <td class="align-middle text-nowrap">${item.last_activity}</td>
+                            <td class="align-middle text-nowrap">${item.logout_at}</td>
+                            <td class="text-center align-middle text-nowrap">${badge}</td>
+                            <td class="text-center align-middle text-nowrap">${actionBtn}</td>
                         </tr>
                     `;
                 });

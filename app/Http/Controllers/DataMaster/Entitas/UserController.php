@@ -545,8 +545,8 @@ class UserController extends Controller
                         'ip_address' => $sessionRow->ip_address,
                         'user_agent' => $sessionRow->user_agent,
                         'device' => LoginHistory::parseDevice($sessionRow->user_agent),
-                        'login_at' => Carbon::createFromTimestamp($sessionRow->last_activity),
-                        'last_activity' => Carbon::createFromTimestamp($sessionRow->last_activity),
+                        'login_at' => Carbon::createFromTimestamp($sessionRow->last_activity, config('app.timezone')),
+                        'last_activity' => Carbon::createFromTimestamp($sessionRow->last_activity, config('app.timezone')),
                         'status' => 'active',
                     ]);
                 }
@@ -571,7 +571,7 @@ class UserController extends Controller
                 }
 
                 $lastActivity = $isSessionAlive
-                    ? Carbon::createFromTimestamp($sessionRow->last_activity)
+                    ? Carbon::createFromTimestamp($sessionRow->last_activity, config('app.timezone'))
                     : $item->last_activity;
 
                 return [

@@ -118,37 +118,74 @@
         font-size: 12px;
     }
 
-    .lm-header-wrap .neu-btn {
+    /* ====== Tombol: solid, kontras, mudah dilihat ====== */
+    .lm-header-bar .neu-btn {
+        position: relative;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 38px;
-        height: 38px;
+        width: 40px;
+        height: 40px;
         margin-left: 8px;
+        padding: 0;
         border-radius: 10px;
-        color: #eafaf1;
-        background: rgba(255, 255, 255, .08);
-        border: 1px solid rgba(255, 255, 255, .18);
-        transition: background .15s, border-color .15s;
+        color: #0b3d2e !important;
+        background: #fff !important;
+        border: 1px solid #fff !important;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, .3) !important;
+        outline: none;
+        transition: background .15s, color .15s, transform .15s;
     }
 
-    .lm-header-wrap .neu-btn:hover,
-    .lm-header-wrap .neu-btn.active {
-        background: rgba(46, 205, 123, .25);
-        border-color: var(--lm-accent);
-        color: #fff;
+    .lm-header-bar .neu-btn i {
+        color: inherit !important;
+        font-size: 16px;
+    }
+
+    .lm-header-bar .neu-btn:hover,
+    .lm-header-bar .neu-btn.active {
+        background: #2ecd7b !important;
+        color: #06251c !important;
         text-decoration: none;
+        transform: translateY(-1px);
     }
 
-    .lm-header-wrap .neu-btn:focus-visible,
-    .lm-header-wrap select:focus-visible {
-        outline: 2px solid #fff;
+    .lm-header-bar .neu-btn:focus-visible,
+    .lm-header-bar select:focus-visible {
+        outline: 2px solid #7dffb8;
         outline-offset: 2px;
     }
 
-    .lm-header-wrap .neu-btn.text-danger {
-        color: #ff9d9d !important;
-        border-color: rgba(255, 120, 120, .6) !important;
+    /* Logout: merah jelas */
+    .lm-header-bar .neu-btn.text-danger {
+        color: #c62828 !important;
+        border-color: #fff !important;
+    }
+
+    .lm-header-bar .neu-btn.text-danger:hover {
+        background: #e5484d !important;
+        color: #fff !important;
+    }
+
+    /* Suara notifikasi: cukup titik status kecil (hijau = aktif, abu-abu = mati) */
+    #soundToggleBtn::after {
+        content: '';
+        position: absolute;
+        top: -3px;
+        right: -3px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #2ecd7b;
+        border: 2px solid #fff;
+    }
+
+    #soundToggleBtn:has(.fa-volume-mute, .fa-volume-off, .fa-volume-xmark, .fa-volume-times, .fa-volume-slash)::after {
+        background: #9aa5a0;
+    }
+
+    #soundToggleBtn:has(.fa-volume-mute, .fa-volume-off, .fa-volume-xmark, .fa-volume-times, .fa-volume-slash) i {
+        color: #8a948f !important;
     }
 
     /* ====== Animasi SVG ====== */

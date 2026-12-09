@@ -893,9 +893,6 @@
                                             style="font-size: 16px; height: 100%;">
                                     </div>
                                 </div>
-                                <input type="text" inputmode="numeric" autocomplete="off" id="pos-nominal-bayar"
-                                    class="form-control font-weight-bold mb-2" value="0" placeholder="0"
-                                    oninput="onBayarInput(this)" style="font-size: 16px;">
 
                                 <div class="pos-quick-row mb-3">
                                     <button type="button" class="pos-quick-btn"

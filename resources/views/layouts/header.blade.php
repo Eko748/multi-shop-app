@@ -13,8 +13,64 @@
         --lm-accent: #2ecd7b;
         --lm-line: rgba(46, 205, 123, .22);
         position: relative;
+        height: var(--lm-h-full);
+        z-index: 1029;
+    }
+
+    /* Header + navbar jadi satu unit yang menempel di atas saat scroll */
+    :root {
+        --lm-h-full: 64px;
+        --lm-h: 64px;
+    }
+
+    @media (min-width: 992px) {
+        :root {
+            --lm-h-full: 100px;
+            --lm-h: 100px;
+        }
+
+        html.lm-scrolled {
+            --lm-h: 64px;
+        }
+
+        /* Navbar horizontal ikut menempel tepat di bawah header (tanpa celah) */
+        .pcoded-navbar.theme-horizontal {
+            position: fixed !important;
+            top: var(--lm-h) !important;
+            margin-top: 0 !important;
+            z-index: 1028;
+            transition: top .25s ease;
+            border-bottom: 3px solid #2ecd7b;
+            box-shadow: 0 6px 16px rgba(6, 37, 28, .22);
+        }
+    }
+
+    .lm-header-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: var(--lm-h);
+        z-index: 1029;
+        display: flex;
+        align-items: center;
         background: linear-gradient(135deg, var(--lm-bg-1) 0%, var(--lm-bg-2) 70%, #0f5a40 100%);
         color: #eafaf1;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+        transition: height .25s ease;
+    }
+
+    .lm-header-bar #siteHeader {
+        position: relative !important;
+        top: auto !important;
+        left: auto !important;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        margin: 0;
+        padding: 0 12px;
+        display: flex;
+        align-items: center;
     }
 
     .lm-bg {
@@ -216,6 +272,7 @@
 </style>
 
 <div class="lm-header-wrap">
+<div class="lm-header-bar">
 
     {{-- Background SVG animasi: jalur PCB + sparepart & aksesoris HP yang bergerak --}}
     <div class="lm-bg" aria-hidden="true">
@@ -487,6 +544,7 @@
         @csrf
     </form>
 
+    </div>{{-- /.lm-header-bar --}}
 </div>
 
 <div id="global-loading-overlay"
@@ -527,5 +585,24 @@
                 }
             });
         }
+
+        /* ---- Header mengecil saat scroll (navbar mengikuti lewat --lm-h) ---- */
+        const root = document.documentElement;
+        let ticking = false;
+
+        function syncScrolled() {
+            root.classList.toggle('lm-scrolled', window.scrollY > 24);
+            ticking = false;
+        }
+
+        window.addEventListener('scroll', function() {
+            if (!ticking) {
+                ticking = true;
+                requestAnimationFrame(syncScrolled);
+            }
+        }, {
+            passive: true
+        });
+        syncScrolled();
     });
 </script>

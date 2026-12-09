@@ -13,17 +13,22 @@
         --lm-accent: #2ecd7b;
         --lm-line: rgba(46, 205, 123, .22);
         position: relative;
-        overflow: hidden;
         background: linear-gradient(135deg, var(--lm-bg-1) 0%, var(--lm-bg-2) 70%, #0f5a40 100%);
         color: #eafaf1;
     }
 
-    .lm-bg-svg {
+    .lm-bg {
         position: absolute;
         inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .lm-bg-svg {
+        display: block;
         width: 100%;
         height: 100%;
-        pointer-events: none;
     }
 
     .lm-header-wrap .site-header {
@@ -90,154 +95,267 @@
         border-color: rgba(255, 120, 120, .6) !important;
     }
 
-    /* ====== Kartu data ====== */
-    .lm-hero {
-        position: relative;
-        z-index: 2;
-        padding: 6px 16px 20px;
+    /* ====== Animasi SVG ====== */
+    .lm-bg-svg .lm-anim {
+        transform-box: fill-box;
+        transform-origin: center;
     }
 
-    .lm-cards {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 12px;
+    .lm-float {
+        animation: lmFloat var(--d, 7s) ease-in-out var(--dl, 0s) infinite;
     }
 
-    .lm-card {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 14px;
-        background: #fff;
-        color: #0f172a;
-        border-radius: 14px;
-        border-left: 5px solid var(--lm-accent);
-        box-shadow: 0 8px 20px rgba(0, 0, 0, .25);
-        text-decoration: none !important;
-        min-width: 0;
+    .lm-spin {
+        animation: lmSpin var(--d, 14s) linear infinite;
     }
 
-    a.lm-card:hover {
-        transform: translateY(-2px);
-        transition: transform .15s;
+    .lm-spin-rev {
+        animation: lmSpin var(--d, 10s) linear infinite reverse;
     }
 
-    .lm-card-icon {
-        flex: 0 0 auto;
-        width: 44px;
-        height: 44px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 12px;
-        font-size: 20px;
-        background: #e8f9f0;
-        color: #12935a;
+    .lm-pulse {
+        animation: lmPulse 2.4s ease-in-out var(--dl, 0s) infinite;
     }
 
-    .lm-card.is-alert {
-        border-left-color: #e5484d;
+    .lm-charge {
+        transform-origin: left center;
+        animation: lmCharge 4s ease-in-out infinite;
     }
 
-    .lm-card.is-alert .lm-card-icon {
-        background: #fdeaea;
-        color: #d23a3f;
+    .lm-flow {
+        stroke-dasharray: 55 945;
+        animation: lmFlow var(--d, 6s) linear var(--dl, 0s) infinite;
     }
 
-    .lm-card-label {
-        font-size: 12px;
-        color: #64748b;
-        line-height: 1.2;
+    .lm-sweep {
+        animation: lmSweep 11s ease-in-out infinite;
     }
 
-    .lm-card-value {
-        font-size: 20px;
-        font-weight: 800;
-        line-height: 1.2;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+    .lm-shine {
+        animation: lmShine 5s ease-in-out infinite;
     }
 
-    @media (max-width: 991.98px) {
-        .lm-cards {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+    @keyframes lmFloat {
+
+        0%,
+        100% {
+            transform: translateY(0) rotate(-2deg);
+        }
+
+        50% {
+            transform: translateY(-7px) rotate(3deg);
         }
     }
 
-    @media (max-width: 420px) {
-        .lm-card {
-            padding: 10px;
-            gap: 8px;
+    @keyframes lmSpin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @keyframes lmPulse {
+
+        0%,
+        100% {
+            opacity: .25;
         }
 
-        .lm-card-icon {
-            width: 36px;
-            height: 36px;
-            font-size: 16px;
+        50% {
+            opacity: 1;
+        }
+    }
+
+    @keyframes lmCharge {
+        0% {
+            transform: scaleX(.05);
         }
 
-        .lm-card-value {
-            font-size: 16px;
+        80%,
+        100% {
+            transform: scaleX(1);
+        }
+    }
+
+    @keyframes lmFlow {
+        from {
+            stroke-dashoffset: 55;
+        }
+
+        to {
+            stroke-dashoffset: -945;
+        }
+    }
+
+    @keyframes lmSweep {
+
+        0% {
+            transform: translateX(-500px);
+        }
+
+        55%,
+        100% {
+            transform: translateX(2100px);
+        }
+    }
+
+    @keyframes lmShine {
+        from {
+            transform: translate(-30px, 10px);
+        }
+
+        to {
+            transform: translate(30px, -10px);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .lm-bg-svg * {
+            animation: none !important;
         }
     }
 </style>
 
 <div class="lm-header-wrap">
 
-    {{-- Background SVG: ikon sparepart & aksesoris HP (layar, chip, baterai, baut, earphone, kabel) --}}
-    <svg class="lm-bg-svg" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-            <pattern id="lmPattern" width="200" height="200" patternUnits="userSpaceOnUse">
-                <g fill="none" stroke="rgba(46,205,123,.22)" stroke-width="1.6" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <!-- HP -->
-                    <g transform="translate(14 14) rotate(-12 18 30)">
-                        <rect width="36" height="60" rx="6" />
-                        <line x1="13" y1="6" x2="23" y2="6" />
-                        <circle cx="18" cy="52" r="2.5" />
-                    </g>
-                    <!-- Chip / IC -->
-                    <g transform="translate(110 16)">
-                        <rect x="6" y="6" width="28" height="28" rx="4" />
-                        <rect x="14" y="14" width="12" height="12" />
-                        <path d="M12 0v6M20 0v6M28 0v6M12 34v6M20 34v6M28 34v6M0 12h6M0 20h6M0 28h6M34 12h6M34 20h6M34 28h6" />
-                    </g>
-                    <!-- Baterai -->
-                    <g transform="translate(18 120) rotate(8 25 12)">
-                        <rect width="50" height="24" rx="4" />
-                        <rect x="50" y="8" width="5" height="8" rx="1" />
-                        <path d="M27 5l-7 8h8l-6 7" />
-                    </g>
-                    <!-- Baut / sekrup -->
-                    <g transform="translate(110 110)">
-                        <circle cx="14" cy="14" r="13" />
-                        <path d="M8 8l12 12M20 8L8 20" />
-                    </g>
-                    <!-- Earphone -->
-                    <g transform="translate(150 140)">
-                        <path d="M6 34V18a12 12 0 0 1 24 0v16" />
-                        <rect x="2" y="26" width="8" height="14" rx="3" />
-                        <rect x="26" y="26" width="8" height="14" rx="3" />
-                    </g>
-                    <!-- Kabel charger -->
-                    <path d="M70 176c14-18 28 18 42 0s24-14 30-4" />
-                    <rect x="142" y="168" width="14" height="9" rx="2" transform="rotate(-20 149 172)" />
-                    <!-- Obeng -->
-                    <g transform="translate(70 70) rotate(40)">
-                        <rect width="8" height="26" rx="3" />
-                        <path d="M4 26v14" />
+    {{-- Background SVG animasi: jalur PCB + sparepart & aksesoris HP yang bergerak --}}
+    <div class="lm-bg" aria-hidden="true">
+        <svg class="lm-bg-svg" viewBox="0 0 1600 110" preserveAspectRatio="xMidYMid slice" focusable="false"
+            xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="lmFadeLeft" x1="0" x2="1" y1="0" y2="0">
+                    <stop offset="0" stop-color="#06251c" stop-opacity=".85" />
+                    <stop offset="1" stop-color="#06251c" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="lmSweepGrad" x1="0" x2="1" y1="0" y2="0">
+                    <stop offset="0" stop-color="#fff" stop-opacity="0" />
+                    <stop offset=".5" stop-color="#9dffcb" stop-opacity=".16" />
+                    <stop offset="1" stop-color="#fff" stop-opacity="0" />
+                </linearGradient>
+                <clipPath id="lmPhoneClip"><rect width="26" height="44" rx="5" /></clipPath>
+            </defs>
+
+            <!-- Jalur PCB (statis) -->
+            <g fill="none" stroke="rgba(46,205,123,.2)" stroke-width="1.5" stroke-linejoin="round">
+                <path id="lmT1" pathLength="1000"
+                    d="M0 84H260L290 56H620L650 84H980L1010 56H1400L1430 84H1600" />
+                <path id="lmT2" pathLength="1000"
+                    d="M0 30H180L210 62H500L530 30H900L930 62H1250L1280 30H1600" />
+                <path id="lmT3" pathLength="1000" d="M0 102H400L420 94H1100L1120 102H1600" />
+            </g>
+
+            <!-- Pulsa data yang mengalir di jalur -->
+            <g fill="none" stroke="#7dffb8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+                opacity=".85">
+                <path class="lm-flow" style="--d:6s" pathLength="1000"
+                    d="M0 84H260L290 56H620L650 84H980L1010 56H1400L1430 84H1600" />
+                <path class="lm-flow" style="--d:8s;--dl:-3s" pathLength="1000"
+                    d="M0 30H180L210 62H500L530 30H900L930 62H1250L1280 30H1600" />
+                <path class="lm-flow" style="--d:5s;--dl:-1.5s" pathLength="1000"
+                    d="M0 102H400L420 94H1100L1120 102H1600" />
+            </g>
+
+            <!-- Ikon sparepart & aksesoris -->
+            <g fill="none" stroke="rgba(125,255,184,.55)" stroke-width="1.8" stroke-linecap="round"
+                stroke-linejoin="round">
+
+                <!-- HP + kilau tempered glass -->
+                <g transform="translate(360 14)">
+                    <g class="lm-anim lm-float" style="--d:7s">
+                        <rect width="26" height="44" rx="5" />
+                        <line x1="9" y1="5" x2="17" y2="5" />
+                        <g clip-path="url(#lmPhoneClip)">
+                            <rect class="lm-shine" x="-6" y="-4" width="12" height="56" fill="#9dffcb"
+                                stroke="none" opacity=".35" transform="rotate(20 13 22)" />
+                        </g>
                     </g>
                 </g>
-            </pattern>
-            <radialGradient id="lmGlow" cx="85%" cy="0%" r="70%">
-                <stop offset="0%" stop-color="#2ecd7b" stop-opacity=".35" />
-                <stop offset="100%" stop-color="#2ecd7b" stop-opacity="0" />
-            </radialGradient>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#lmPattern)" />
-        <rect width="100%" height="100%" fill="url(#lmGlow)" />
-    </svg>
+
+                <!-- Kartu SIM -->
+                <g transform="translate(500 30)">
+                    <g class="lm-anim lm-float" style="--d:8s;--dl:-2s">
+                        <path d="M0 0H22L30 8V38H0Z" />
+                        <rect x="7" y="14" width="16" height="14" rx="2" />
+                        <path d="M7 21h16M15 14v14" />
+                    </g>
+                </g>
+
+                <!-- Chip IC -->
+                <g transform="translate(670 22)">
+                    <g class="lm-anim lm-float" style="--d:9s;--dl:-4s">
+                        <rect x="8" y="8" width="26" height="26" rx="4" />
+                        <rect x="15" y="15" width="12" height="12" />
+                        <g class="lm-pulse" style="--dl:0s">
+                            <path d="M14 0v8M21 0v8M28 0v8M14 34v8M21 34v8M28 34v8" />
+                        </g>
+                        <g class="lm-pulse" style="--dl:1.2s">
+                            <path d="M0 14h8M0 21h8M0 28h8M34 14h8M34 21h8M34 28h8" />
+                        </g>
+                    </g>
+                </g>
+
+                <!-- Baterai (mengisi daya) -->
+                <g transform="translate(840 38)">
+                    <g class="lm-anim lm-float" style="--d:7.5s;--dl:-1s">
+                        <rect x="0" y="0" width="46" height="24" rx="4" />
+                        <rect x="46" y="7" width="5" height="10" rx="1.5" />
+                        <rect class="lm-charge" x="4" y="4" width="38" height="16" rx="2" fill="#2ecd7b"
+                            stroke="none" opacity=".6" />
+                        <path d="M25 4l-7 9h8l-6 8" stroke="#06251c" />
+                    </g>
+                </g>
+
+                <!-- Gear servis -->
+                <g transform="translate(1010 20)">
+                    <g class="lm-anim lm-spin" style="--d:16s">
+                        <circle cx="20" cy="20" r="14" stroke-width="7" stroke-dasharray="5.5 5.5" />
+                        <circle cx="20" cy="20" r="10" />
+                        <circle cx="20" cy="20" r="3.5" />
+                    </g>
+                </g>
+
+                <!-- Earphone -->
+                <g transform="translate(1140 18)">
+                    <g class="lm-anim lm-float" style="--d:6.5s;--dl:-3s">
+                        <path d="M5 34V22a15 15 0 0 1 30 0v12" />
+                        <rect x="1" y="28" width="9" height="15" rx="3.5" />
+                        <rect x="30" y="28" width="9" height="15" rx="3.5" />
+                    </g>
+                </g>
+
+                <!-- Baut + obeng -->
+                <g transform="translate(1260 24)">
+                    <g class="lm-anim lm-spin-rev" style="--d:9s">
+                        <circle cx="18" cy="18" r="15" />
+                        <path d="M9 9l18 18M27 9L9 27" />
+                    </g>
+                </g>
+
+                <!-- Kabel + colokan USB -->
+                <g transform="translate(1360 34)">
+                    <g class="lm-anim lm-float" style="--d:8.5s;--dl:-5s">
+                        <path d="M0 22c10-16 20 16 30 0s14-10 22-4" />
+                        <rect x="52" y="12" width="26" height="12" rx="3" />
+                        <path d="M58 18h14" />
+                    </g>
+                </g>
+
+                <!-- Sinyal / Bluetooth -->
+                <g transform="translate(1500 20)">
+                    <g class="lm-pulse" style="--dl:0s"><path d="M6 30a22 22 0 0 1 28 0" /></g>
+                    <g class="lm-pulse" style="--dl:.4s"><path d="M12 36a13 13 0 0 1 16 0" /></g>
+                    <g class="lm-pulse" style="--dl:.8s"><circle cx="20" cy="42" r="2.5" fill="#7dffb8" />
+                    </g>
+                </g>
+            </g>
+
+            <!-- Kilau yang menyapu header -->
+            <rect class="lm-sweep" x="0" y="-10" width="320" height="140" fill="url(#lmSweepGrad)"
+                transform="skewX(-20)" />
+
+            <!-- Pudarkan sisi kiri supaya nama & logo tetap terbaca -->
+            <rect width="520" height="110" fill="url(#lmFadeLeft)" />
+        </svg>
+    </div>
 
     <header class="site-header navbar pcoded-header navbar-expand-lg" id="siteHeader" role="banner"
         aria-label="Site header">
@@ -369,44 +487,6 @@
         @csrf
     </form>
 
-    {{-- Kartu data --}}
-    <section class="lm-hero" aria-label="Ringkasan">
-        <div class="lm-cards">
-            <a href="{{ route('catatan.index') }}" class="lm-card {{ $catatanCount > 0 ? 'is-alert' : '' }}">
-                <span class="lm-card-icon"><i class="feather icon-bell"></i></span>
-                <span style="min-width:0">
-                    <span class="lm-card-label d-block">Catatan belum dibaca</span>
-                    <span class="lm-card-value d-block">{{ $catatanCount }}</span>
-                </span>
-            </a>
-
-            <div class="lm-card">
-                <span class="lm-card-icon"><i class="feather icon-smartphone"></i></span>
-                <span style="min-width:0">
-                    <span class="lm-card-label d-block">Toko aktif</span>
-                    <span class="lm-card-value d-block">
-                        {{ $activeTokoId == 'ALL' ? 'Semua toko' : $tokoSingkatan }}
-                    </span>
-                </span>
-            </div>
-
-            <div class="lm-card">
-                <span class="lm-card-icon"><i class="feather icon-shield"></i></span>
-                <span style="min-width:0">
-                    <span class="lm-card-label d-block">Level akses</span>
-                    <span class="lm-card-value d-block">{{ Auth::user()->leveluser->name }}</span>
-                </span>
-            </div>
-
-            <div class="lm-card">
-                <span class="lm-card-icon"><i class="feather icon-clock"></i></span>
-                <span style="min-width:0">
-                    <span class="lm-card-label d-block" id="lmDate">&nbsp;</span>
-                    <span class="lm-card-value d-block" id="lmClock">--:--</span>
-                </span>
-            </div>
-        </div>
-    </section>
 </div>
 
 <div id="global-loading-overlay"
@@ -446,29 +526,6 @@
                     toggleLumoaDropdown(false);
                 }
             });
-        }
-
-        /* ---- Kartu tanggal & jam ---- */
-        const dateEl = document.getElementById('lmDate');
-        const clockEl = document.getElementById('lmClock');
-
-        function tickClock() {
-            const now = new Date();
-            dateEl.textContent = now.toLocaleDateString('id-ID', {
-                weekday: 'long',
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric'
-            });
-            clockEl.textContent = now.toLocaleTimeString('id-ID', {
-                hour: '2-digit',
-                minute: '2-digit'
-            }).replace('.', ':');
-        }
-
-        if (dateEl && clockEl) {
-            tickClock();
-            setInterval(tickClock, 30000);
         }
     });
 </script>

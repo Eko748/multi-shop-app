@@ -610,6 +610,49 @@
             padding: 10px 14px;
             font-size: 12px;
         }
+
+        .pos-focus-btn {
+            border: 2px solid var(--pos-primary);
+            background: #ffffff;
+            color: var(--pos-primary);
+            font-weight: 700;
+            font-size: 13px;
+            padding: 9px 16px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(22, 101, 52, 0.08);
+            transition: all 0.2s ease;
+        }
+
+        .pos-focus-btn:hover {
+            background: var(--pos-accent-soft);
+        }
+
+        .pos-focus-btn.active {
+            background: var(--pos-primary);
+            color: #ffffff;
+        }
+
+        body.pos-focus-mode .lm-header-wrap,
+        body.pos-focus-mode .pcoded-navbar,
+        body.pos-focus-mode .app-footer,
+        body.pos-focus-mode footer,
+        body.pos-focus-mode #whatsappButton {
+            display: none !important;
+        }
+
+        body.pos-focus-mode .pcoded-main-container {
+            margin-top: 0 !important;
+            padding-top: 10px !important;
+            min-height: 100vh !important;
+        }
+
+        body.pos-focus-mode .hist-sticky-card {
+            top: 16px !important;
+        }
     </style>
 @endsection
 
@@ -636,16 +679,24 @@
                 </div>
             </div>
             <div class="d-flex flex-wrap justify-content-between align-items-center mb-3" style="gap: 10px;">
-                <div class="pos-tab-switcher">
-                    <button type="button" class="pos-tab-btn active" id="tab-btn-pos" onclick="switchPosTab('pos')">
-                        <i class="fa fa-shopping-cart"></i>
-                        <span>Kasir POS</span>
-                        <span class="pos-tab-badge" id="pos-cart-count-badge">0</span>
-                    </button>
-                    <button type="button" class="pos-tab-btn" id="tab-btn-history" onclick="switchPosTab('history')">
-                        <i class="fa fa-history"></i>
-                        <span>Riwayat</span>
-                        <span class="pos-tab-badge" id="pos-history-count-badge">0</span>
+                <div class="d-flex flex-wrap align-items-center" style="gap: 8px;">
+                    <div class="pos-tab-switcher">
+                        <button type="button" class="pos-tab-btn active" id="tab-btn-pos" onclick="switchPosTab('pos')">
+                            <i class="fa fa-shopping-cart"></i>
+                            <span>Kasir POS</span>
+                            <span class="pos-tab-badge" id="pos-cart-count-badge">0</span>
+                        </button>
+                        <button type="button" class="pos-tab-btn" id="tab-btn-history" onclick="switchPosTab('history')">
+                            <i class="fa fa-history"></i>
+                            <span>Riwayat</span>
+                            <span class="pos-tab-badge" id="pos-history-count-badge">0</span>
+                        </button>
+                    </div>
+
+                    <button type="button" class="pos-focus-btn" id="btn-pos-focus" onclick="togglePosFocus()"
+                        title="Sembunyikan Header, Navbar, dan Footer agar fokus transaksi">
+                        <i class="fa fa-expand" id="pos-focus-icon"></i>
+                        <span id="pos-focus-text">Fokus</span>
                     </button>
                 </div>
 
@@ -1141,6 +1192,23 @@
                 qr: qrMatch ? qrMatch[0] : '',
                 plain: plain
             };
+        }
+
+        function togglePosFocus() {
+            const isActive = document.body.classList.toggle('pos-focus-mode');
+            const btn = $('#btn-pos-focus');
+            const icon = $('#pos-focus-icon');
+            const text = $('#pos-focus-text');
+
+            if (isActive) {
+                btn.addClass('active');
+                icon.removeClass('fa-expand').addClass('fa-compress');
+                text.text('Keluar Fokus');
+            } else {
+                btn.removeClass('active');
+                icon.removeClass('fa-compress').addClass('fa-expand');
+                text.text('Fokus');
+            }
         }
 
         function showTokoAllAlert() {

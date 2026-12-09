@@ -493,7 +493,7 @@
         }
 
         .pos-cart-body {
-            max-height: 320px;
+            max-height: 280px;
             overflow-y: auto;
             padding: 12px 16px;
             background: #f8fafc;

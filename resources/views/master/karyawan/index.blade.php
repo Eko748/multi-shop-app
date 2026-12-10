@@ -452,9 +452,9 @@
         async function initPageLoad() {
             await Promise.all([
                 getListData(defaultLimitPage, currentPage, defaultAscending, defaultSearch, customFilter),
-                searchData(),
+                saveData(),
                 deleteData(),
-                saveData()
+                searchList()
             ]);
         }
     </script>

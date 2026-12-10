@@ -192,6 +192,7 @@ class TransaksiKasirController extends Controller
             $validated = $request->validate([
                 'toko_id' => 'required|exists:toko,id',
                 'created_by' => 'required|exists:users,id',
+                'karyawan_id' => 'required|exists:karyawan,id',
                 'member_id' => 'nullable',
                 'metode' => 'required|in:cash,cashless',
                 'tanggal' => 'required|date',

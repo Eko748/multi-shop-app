@@ -238,6 +238,15 @@
                 isModal: '#modal-form',
             },
             {
+                id: '#karyawan_id',
+                isFilter: {
+                    toko_id: {{ auth()->user()->toko_id }},
+                },
+                isUrl: '{{ route('master.karyawan') }}',
+                placeholder: 'Pilih Karyawan (Wajib)',
+                isModal: '#modal-form',
+            },
+            {
                 id: '#select_batch_manual',
                 isFilter: {
                     toko_id: {{ auth()->user()->toko_id }},
@@ -387,8 +396,8 @@
             </div>
         </a>`;
             }
-            let infoText = 'Dibuat oleh:';
-            let infoUser = `${data.created_by || '-'}`;
+            let infoText = 'Kasir:';
+            let infoUser = `${data.kasir || data.created_by || '-'}`;
             let infoTime = `${data.created_at || '-'}`;
 
             const info = `
@@ -409,7 +418,7 @@
                 tanggal: data?.tanggal ?? '-',
                 qty: data?.qty ?? '-',
                 nominal: data?.nominal ?? '-',
-                created_by: data?.created_by ?? '-',
+                created_by: data?.kasir ?? data?.created_by ?? '-',
                 detail_button,
                 delete_button,
                 print_button,
@@ -740,7 +749,7 @@
         function generateKasirLeftColumn(ksr, detail_kasir) {
             const noNota = ksr.nota ?? '-';
             const tanggal = ksr.tanggal;
-            const kasirNama = ksr.users?.nama ?? '-';
+            const kasirNama = ksr.kasir_nama ?? ksr.karyawan?.nama ?? ksr.users?.nama ?? '-';
             const totalItem = ksr.total_qty ?? 0;
             const totalNilai = ksr.total_nominal ?? 0;
             const totalDiskon = ksr.total_diskon ?? 0;
@@ -885,7 +894,7 @@
         function generateKasirRightColumn(ksr, grouped_details) {
             const noNota = ksr.nota ?? '-';
             const tanggal = ksr.tanggal;
-            const kasirNama = ksr.users?.nama ?? '-';
+            const kasirNama = ksr.kasir_nama ?? ksr.karyawan?.nama ?? ksr.users?.nama ?? '-';
             const memberNama = ksr.member ?? '-';
             const memberAlamat = ksr.alamat_member;
             const tokoNama = ksr.toko?.nama ?? '-';
@@ -1533,12 +1542,18 @@
 
                 <div class="form-group">
                     <div class="row">
-                        <div class="col-md-5">
+                        <div class="col-md-4">
                             <div class="form-group">
                                 <label for="member_id"><i class="fa fa-user mr-1"></i>Member <sup class="text-danger">*</sup></label>
                                 <select class="form-control" id="member_id" name="member_id">
                                     <option value="guest">Guest</option>
                                 </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="karyawan_id"><i class="fa fa-user-tie mr-1"></i>Karyawan / Kasir <sup class="text-danger">*</sup></label>
+                                <select class="form-control" id="karyawan_id" name="karyawan_id"></select>
                             </div>
                         </div>
                         <div class="col-md-2">
@@ -1550,7 +1565,7 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="col-md-5">
+                        <div class="col-md-3">
                             <div class="form-group">
                                 <label for="tanggal"><i class="fa fa-calendar-day mr-1"></i>Tanggal <sup class="text-danger">*</sup></label>
                                 <input type="search" class="form-control" id="tanggal" name="tanggal"
@@ -1736,11 +1751,18 @@
                         return;
                     }
 
+                    const karyawanId = $("#karyawan_id").val();
+                    if (!karyawanId) {
+                        notificationAlert("warning", "Peringatan", "Karyawan / Kasir wajib dipilih");
+                        return;
+                    }
+
                     const totalBayar = parseFloat($("#total_bayar").val()) || 0;
 
                     const formData = {
                         toko_id: {{ auth()->user()->toko_id }},
                         created_by: {{ auth()->user()->id }},
+                        karyawan_id: karyawanId,
                         member_id: $("#member_id").val(),
                         metode: $("#metode").val(),
                         tanggal: $("#tanggal").val(),

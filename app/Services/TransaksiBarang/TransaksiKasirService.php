@@ -64,6 +64,7 @@ class TransaksiKasirService
                 'tanggal' => $item->tanggal ? $item->tanggal->format('d-m-Y H:i:s') : null,
                 'created_at' => $item->created_at ?? null,
                 'created_by' => $item->createdBy->nama ?? 'System',
+                'kasir' => $item->karyawan->nama ?? ($item->createdBy->nama ?? 'System'),
             ];
 
             if ($filter->role_id == 1) {
@@ -131,6 +132,7 @@ class TransaksiKasirService
                 'metode' => $data['metode'],
                 'member_id' => $memberId,
                 'created_by' => $data['created_by'],
+                'karyawan_id' => $data['karyawan_id'],
             ]);
 
             $savedDetails = collect($data['details'])->flatMap(function ($detail) use ($header, $data) {

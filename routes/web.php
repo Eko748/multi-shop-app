@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\CatatanController;
+use App\Http\Controllers\DataMaster\Entitas\KaryawanController;
 use App\Http\Controllers\DataMaster\Entitas\MemberController;
 use App\Http\Controllers\DataMaster\Entitas\SupplierController;
 use App\Http\Controllers\DataMaster\Entitas\TokoController;
@@ -64,6 +65,9 @@ Route::middleware(['auth', 'ensure.toko'])->group(function () {
 
     // Member Controller
     Route::get('member', [MemberController::class, 'index'])->name('master.member.index')->middleware('permission:GET /member');
+
+    // Karyawan Controller
+    Route::get('karyawan', [KaryawanController::class, 'index'])->name('master.karyawan.index')->middleware('permission:GET /karyawan');
 
     // Supplier Controller
     Route::get('suplier', [SupplierController::class, 'index'])->name('master.supplier.index')->middleware('permission:GET /suplier');

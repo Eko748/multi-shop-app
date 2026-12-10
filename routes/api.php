@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\OpenAPIController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\CatatanController;
 use App\Http\Controllers\Auth\DashboardController;
+use App\Http\Controllers\DataMaster\Entitas\KaryawanController;
 use App\Http\Controllers\DataMaster\Entitas\MemberController;
 use App\Http\Controllers\DataMaster\Entitas\SupplierController;
 use App\Http\Controllers\DataMaster\Entitas\TokoController;
@@ -108,6 +109,12 @@ Route::prefix('member')->as('member.')->group(function () {
     Route::put('put', [MemberController::class, 'update'])->name('update')->middleware('permission:PUT /member/put');
     Route::delete('delete', [MemberController::class, 'delete'])->name('delete')->middleware('permission:DELETE /member/delete');
     Route::get('get/level-harga', [MemberController::class, 'getLevelHarga'])->name('getLevelHarga');
+});
+
+Route::prefix('karyawan')->as('karyawan.')->group(function () {
+    Route::post('post', [KaryawanController::class, 'post'])->name('post')->middleware('permission:POST /karyawan/post');
+    Route::put('put', [KaryawanController::class, 'update'])->name('update')->middleware('permission:PUT /karyawan/put');
+    Route::delete('delete', [KaryawanController::class, 'delete'])->name('delete')->middleware('permission:DELETE /karyawan/delete');
 });
 
 Route::prefix('suplier')->as('supplier.')->group(function () {
@@ -374,6 +381,7 @@ Route::get('/getpiutang', [PiutangController::class, 'getPiutang'])->name('maste
 Route::get('/getmutasi', [MutasiController::class, 'getmutasi'])->name('master.getmutasi');
 Route::get('/gettoko', [TokoController::class, 'gettoko'])->name('master.gettoko');
 Route::get('/getmember', [MemberController::class, 'getmember'])->name('master.getmember');
+Route::get('/getkaryawan', [KaryawanController::class, 'getkaryawan'])->name('master.getkaryawan');
 Route::get('/getsupplier', [SupplierController::class, 'getsupplier'])->name('master.getsupplier');
 Route::get('/getjenisbarang', [JenisBarangController::class, 'getjenisbarang'])->name('master.getjenisbarang');
 Route::get('/getbrand', [BrandController::class, 'getbrand'])->name('master.getbrand');
@@ -398,6 +406,7 @@ Route::prefix('master')->as('master.')->group(function () {
     Route::get('levelUser', [MasterController::class, 'getLevelUser'])->name('levelUser');
     Route::get('toko', [MasterController::class, 'getToko'])->name('toko');
     Route::get('member', [MasterController::class, 'getMember'])->name('member');
+    Route::get('karyawan', [KaryawanController::class, 'getSelect'])->name('karyawan');
     Route::get('barang', [MasterController::class, 'getBarang'])->name('barang');
     Route::get('jenis', [MasterController::class, 'getJenis'])->name('jenis');
     Route::get('jenismasuk', [MasterController::class, 'getJenismasuk'])->name('jenismasuk');

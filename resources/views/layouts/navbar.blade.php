@@ -22,7 +22,7 @@
                 @endif
 
                 {{-- Data Master --}}
-                @if (hasAnyMenu([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 42]))
+                @if (hasAnyMenu([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 42, 'karyawan']))
                     <li class="nav-item pcoded-hasmenu">
                         <a href="javascript:void(0)"
                             class="nav-link {{ request()->routeIs('master.*') ? $nav_link : '' }}">
@@ -30,7 +30,7 @@
                             <span class="pcoded-mtext">Data Master</span>
                         </a>
                         <ul class="pcoded-submenu">
-                            @if (hasAnyMenu([2, 3, 4, 5]))
+                            @if (hasAnyMenu([2, 3, 4, 5, 'karyawan']))
                                 <li class="font-weight-bold">Entitas</li>
                                 @if (hasMenu(2))
                                     <li><a class="dropdown-item" href="{{ route('master.user.index') }}"><i
@@ -43,6 +43,10 @@
                                 @if (hasMenu(4))
                                     <li><a class="dropdown-item" href="{{ route('master.member.index') }}"><i
                                                 class="fa fa-user"></i> Data Member</a></li>
+                                @endif
+                                @if (hasMenu('karyawan'))
+                                    <li><a class="dropdown-item" href="{{ route('master.karyawan.index') }}"><i
+                                                class="fa fa-id-badge"></i> Data Karyawan</a></li>
                                 @endif
                                 @if (hasMenu(5))
                                     <li><a class="dropdown-item" href="{{ route('master.supplier.index') }}"><i

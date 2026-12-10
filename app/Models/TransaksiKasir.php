@@ -27,6 +27,11 @@ class TransaksiKasir extends Model
         return $this->belongsTo(User::class, 'created_by', 'id');
     }
 
+    public function karyawan()
+    {
+        return $this->belongsTo(Karyawan::class, 'karyawan_id', 'id');
+    }
+
     public function member()
     {
         return $this->belongsTo(Member::class, 'member_id', 'id');

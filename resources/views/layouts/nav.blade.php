@@ -35,6 +35,8 @@
                                 Data Toko</a></li>
                         <li><a class="dropdown-item" href="{{ route('master.member.index') }}"><i
                                     class="fa fa-user"></i> Data Member</a></li>
+                        <li><a class="dropdown-item" href="{{ route('master.karyawan.index') }}"><i
+                                    class="fa fa-id-badge"></i> Data Karyawan</a></li>
                         @if (in_array(Auth::user()->id_level, [1, 2, 6]))
                             <li><a class="dropdown-item" href="{{ route('master.supplier.index') }}"><i
                                         class="fa fa-download"></i> Data Supplier</a></li>

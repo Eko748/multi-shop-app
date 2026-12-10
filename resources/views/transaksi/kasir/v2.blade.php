@@ -716,6 +716,11 @@
                         <i class="fa fa-expand" id="pos-focus-icon"></i>
                         <span id="pos-focus-text">Fokus</span>
                     </button>
+
+                    <div class="d-flex align-items-center bg-white border rounded px-2 py-1" style="min-width: 220px; gap: 6px;">
+                        <i class="fa fa-user-tie text-success" title="Pilih Karyawan / Kasir (Wajib)"></i>
+                        <select id="pos-karyawan" class="form-control form-control-sm" style="width: 100%;"></select>
+                    </div>
                 </div>
 
                 <div class="d-flex align-items-center" style="gap: 8px;">
@@ -933,7 +938,7 @@
                                         0</strong>
                                 </div>
 
-                                <button type="button" id="pos-submit-btn" class="pos-pay-btn"
+                                <button type="button" id="pos-submit-btn" class="pos-pay-btn" disabled
                                     onclick="submitPosTransaction()">
                                     <i class="fa fa-check-circle mr-1"></i> Bayar & Simpan Transaksi
                                 </button>
@@ -1030,7 +1035,9 @@
                                     <thead>
                                         <tr>
                                             <th>Nota &amp; Tanggal</th>
-                                            <th>Toko</th>
+                                            @if ((int) auth()->user()->role_id === 1)
+                                                <th>Toko</th>
+                                            @endif
                                             <th>Member</th>
                                             <th>Kasir</th>
                                             <th class="text-right">Qty</th>
@@ -1040,7 +1047,7 @@
                                     </thead>
                                     <tbody id="history-tbody">
                                         <tr>
-                                            <td colspan="7" class="text-center text-muted py-4">Memuat riwayat...</td>
+                                            <td colspan="{{ (int) auth()->user()->role_id === 1 ? 7 : 6 }}" class="text-center text-muted py-4">Memuat riwayat...</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -1160,6 +1167,7 @@
         const POS_TOKO_ID = IS_TOKO_ALL ? 0 : (parseInt(ACTIVE_TOKO_RAW, 10) || 0);
         const POS_USER_ID = {{ (int) auth()->user()->id }};
         const USER_TOKO_ID = {{ (int) auth()->user()->toko_id }};
+        const IS_SUPER_ADMIN = {{ (int) auth()->user()->role_id === 1 ? 'true' : 'false' }};
         const ALL_TOKOS = @json($tokos ?? []);
 
         function parseRp(str) {
@@ -1327,6 +1335,33 @@
 
             $('#pos-member').on('change', function() {
                 refreshCartPrices();
+            });
+
+            // Select2 Karyawan (Kasir Nota) - tidak di-reset saat transaksi selesai
+            $('#pos-karyawan').select2({
+                placeholder: 'Pilih Karyawan (Wajib)...',
+                allowClear: false,
+                ajax: {
+                    url: '{{ route('master.karyawan') }}',
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term || '',
+                            toko_id: POS_TOKO_ID > 0 ? POS_TOKO_ID : USER_TOKO_ID,
+                            limit: 30,
+                            page: params.page || 1
+                        };
+                    },
+                    processResults: function(res) {
+                        return {
+                            results: res?.data || [],
+                            pagination: {
+                                more: res?.pagination && res.pagination.more
+                            }
+                        };
+                    }
+                }
             });
 
             // Select2 Batch Barang
@@ -1819,6 +1854,8 @@
                 $kembalian.removeClass('text-danger').addClass('text-success')
                     .text(formatRupiah(kembalian));
             }
+
+            $('#pos-submit-btn').prop('disabled', cartItems.length === 0);
         }
 
         async function submitPosTransaction() {
@@ -1828,6 +1865,13 @@
             }
             if (cartItems.length === 0) {
                 notificationAlert('warning', 'Keranjang Kosong', 'Tambahkan minimal 1 barang terlebih dahulu.');
+                return;
+            }
+
+            const karyawanId = $('#pos-karyawan').val();
+            if (!karyawanId) {
+                notificationAlert('warning', 'Karyawan Belum Dipilih', 'Silakan pilih Karyawan / Kasir terlebih dahulu.');
+                $('#pos-karyawan').select2('open');
                 return;
             }
 
@@ -1845,6 +1889,7 @@
             const payload = {
                 toko_id: POS_TOKO_ID,
                 created_by: POS_USER_ID,
+                karyawan_id: karyawanId,
                 member_id: $('#pos-member').val() || 'guest',
                 metode: selectedMetode,
                 tanggal: getTanggalPayload(),
@@ -1893,7 +1938,7 @@
                 const msg = err?.response?.data?.message || 'Terjadi kesalahan saat menyimpan transaksi.';
                 notificationAlert('error', 'Gagal', msg);
             } finally {
-                $btn.prop('disabled', false).html('<i class="fa fa-check-circle mr-1"></i> Bayar & Simpan Transaksi');
+                $btn.prop('disabled', cartItems.length === 0).html('<i class="fa fa-check-circle mr-1"></i> Bayar & Simpan Transaksi');
             }
         }
 
@@ -2064,7 +2109,7 @@
                 renderHistory();
             } catch (e) {
                 $('#history-tbody').html(
-                    '<tr><td colspan="7" class="text-center text-danger py-4">Gagal memuat riwayat.</td></tr>');
+                    `<tr><td colspan="${IS_SUPER_ADMIN ? 7 : 6}" class="text-center text-danger py-4">Gagal memuat riwayat.</td></tr>`);
             }
         }
 
@@ -2122,7 +2167,7 @@
 
             if (rows.length === 0) {
                 $('#history-tbody').html(
-                    '<tr><td colspan="7" class="text-center text-muted py-4">Belum ada data transaksi.</td></tr>');
+                    `<tr><td colspan="${IS_SUPER_ADMIN ? 7 : 6}" class="text-center text-muted py-4">Belum ada data transaksi.</td></tr>`);
                 return;
             }
 
@@ -2133,9 +2178,9 @@
                 <div class="font-weight-bold text-dark">${escapeHtml(row.nota || '-')}</div>
                 <small class="text-muted">${escapeHtml(row.tanggal || '-')}</small>
             </td>
-            <td class="font-weight-bold">${escapeHtml(row.toko || '-')}</td>
+            ${IS_SUPER_ADMIN ? `<td class="font-weight-bold">${escapeHtml(row.toko || '-')}</td>` : ''}
             <td>${escapeHtml(row.member || 'Guest')}</td>
-            <td>${escapeHtml(row.created_by || '-')}</td>
+            <td>${escapeHtml(row.kasir || row.created_by || '-')}</td>
             <td class="text-right">${escapeHtml(row.qty ?? 0)}</td>
             <td class="text-right font-weight-bold">${escapeHtml(row.nominal || 'Rp 0')}</td>
             <td class="text-right text-nowrap">
@@ -2382,7 +2427,7 @@
             <div>
                 <div class="font-weight-bold text-dark"><i class="fa fa-building text-primary mr-1"></i>${escapeHtml(k.toko?.nama || '-')}</div>
                 <div class="text-muted small">${escapeHtml(k.toko?.alamat || '-')}</div>
-                <div class="font-weight-bold small mt-1">Kasir: ${escapeHtml(k.users?.nama || '-')}</div>
+                <div class="font-weight-bold small mt-1">Kasir: ${escapeHtml(k.kasir_nama || k.karyawan?.nama || k.users?.nama || '-')}</div>
             </div>
             <div>
                 <div class="font-weight-bold text-dark"><i class="fa fa-user text-primary mr-1"></i>${escapeHtml(k.member || 'Guest')}</div>

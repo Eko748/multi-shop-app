@@ -50,6 +50,9 @@ class TransaksiKasirRepo
                     ->orWhereHas('createdBy', function ($qUser) use ($search) {
                         $qUser->where('nama', 'like', '%'.$search.'%');
                     })
+                    ->orWhereHas('karyawan', function ($qKaryawan) use ($search) {
+                        $qKaryawan->where('nama', 'like', '%'.$search.'%');
+                    })
                     // Search Nama Barang lewat Relasi Berantai
                     ->orWhereHas('details', function ($qDetail) use ($search) {
                         $qDetail->whereNull('deleted_at')
@@ -113,6 +116,7 @@ class TransaksiKasirRepo
             'details.stockBarangBatch.stockBarang.barang',
             'member',
             'createdBy',
+            'karyawan',
         ]);
 
         // Clone query terfilter untuk kalkulasi total keseluruhan
@@ -162,7 +166,7 @@ class TransaksiKasirRepo
     public function detailByPublicId(string $publicId): array
     {
         $kasir = $this->model
-            ->with(['createdBy:id,nama', 'member:id,nama,alamat', 'toko:id,nama,alamat'])
+            ->with(['createdBy:id,nama', 'karyawan:id,nama', 'member:id,nama,alamat', 'toko:id,nama,alamat'])
             ->where('public_id', $publicId)
             ->firstOrFail();
 
@@ -205,6 +209,8 @@ class TransaksiKasirRepo
                 'total' => RupiahGenerate::build(($kasir->total_nominal - $kasir->total_diskon) ?? 0),
 
                 'users' => $kasir->createdBy ?? null,
+                'karyawan' => $kasir->karyawan ?? null,
+                'kasir_nama' => $kasir->karyawan->nama ?? ($kasir->createdBy->nama ?? '-'),
                 'member' => $kasir->member ? $kasir->member->nama : 'Guest',
                 'alamat_member' => $kasir->member ? $kasir->member->alamat : null,
                 'toko' => $kasir->toko ?? null,
@@ -247,6 +253,7 @@ class TransaksiKasirRepo
         $kasir = $this->model
             ->with([
                 'createdBy:id,nama',
+                'karyawan:id,nama',
                 'member:id,nama,alamat',
                 'toko:id,nama,alamat',
             ])
@@ -309,7 +316,7 @@ class TransaksiKasirRepo
                 'alamat_member' => $kasir->member
                     ? $kasir->member->alamat
                     : null,
-                'kasir' => $kasir->createdBy->nama ?? '-',
+                'kasir' => $kasir->karyawan->nama ?? ($kasir->createdBy->nama ?? '-'),
             ],
 
             'detail' => $groupedDetails,

@@ -1553,7 +1553,11 @@
                         <div class="col-md-3">
                             <div class="form-group">
                                 <label for="karyawan_id"><i class="fa fa-user-tie mr-1"></i>Karyawan / Kasir <sup class="text-danger">*</sup></label>
-                                <select class="form-control" id="karyawan_id" name="karyawan_id"></select>
+                                <select class="form-control" id="karyawan_id" name="karyawan_id">
+                                    @if (!empty($defaultKaryawan))
+                                        <option value="{{ $defaultKaryawan->id }}" selected>{{ $defaultKaryawan->nama }}</option>
+                                    @endif
+                                </select>
                             </div>
                         </div>
                         <div class="col-md-2">
@@ -1645,6 +1649,15 @@
             $('#modal-data').html(formContent);
 
             await selectData(selectOptions);
+
+            @if (!empty($defaultKaryawan))
+                if ($('#karyawan_id option[value="{{ $defaultKaryawan->id }}"]').length === 0) {
+                    const defOpt = new Option(@json($defaultKaryawan->nama), {{ $defaultKaryawan->id }}, true, true);
+                    $('#karyawan_id').append(defOpt).trigger('change');
+                } else {
+                    $('#karyawan_id').val({{ $defaultKaryawan->id }}).trigger('change');
+                }
+            @endif
         }
 
         function showEmptyMessage() {

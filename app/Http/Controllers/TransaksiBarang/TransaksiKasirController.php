@@ -60,18 +60,53 @@ class TransaksiKasirController extends Controller
     public function index(Request $request)
     {
         $menu = [$this->title[0], $this->label[1]];
+        $user = Auth::user();
+        $activeTokoRaw = (string) session('active_toko_id', $user->toko_id ?? '');
+        $tokoId = strtoupper($activeTokoRaw) === 'ALL' || $activeTokoRaw === ''
+            ? (int) ($user->getRawOriginal('toko_id') ?? 0)
+            : (int) $activeTokoRaw;
+        $defaultKaryawan = $this->resolveDefaultKaryawan($tokoId, $user);
 
-        return view('transaksi.kasir.index', compact('menu'));
+        return view('transaksi.kasir.index', compact('menu', 'defaultKaryawan'));
     }
 
     public function indexV2(Request $request)
     {
         $menu = ['Transaksi Kasir v2', $this->label[1]];
-        $tokos = Auth::user()->role_id == 1
+        $user = Auth::user();
+        $tokos = $user->role_id == 1
             ? Toko::select('id', 'singkatan', 'nama')->orderBy('id')->get()
             : collect();
 
-        return view('transaksi.kasir.v2', compact('menu', 'tokos'));
+        $activeTokoRaw = (string) session('active_toko_id', $user->toko_id ?? '');
+        $tokoId = strtoupper($activeTokoRaw) === 'ALL' || $activeTokoRaw === '' ? 0 : (int) $activeTokoRaw;
+        $defaultKaryawan = $this->resolveDefaultKaryawan($tokoId, $user);
+
+        return view('transaksi.kasir.v2', compact('menu', 'tokos', 'defaultKaryawan'));
+    }
+
+    private function resolveDefaultKaryawan(int $tokoId, $user): ?Karyawan
+    {
+        if ($tokoId <= 0) {
+            return null;
+        }
+
+        $roleName = strtolower(trim((string) ($user->role->name ?? $user->leveluser->name ?? '')));
+        $isKasir = $roleName === 'kasir';
+
+        if ($isKasir && ! empty($user->nama)) {
+            $matched = Karyawan::where('toko_id', $tokoId)
+                ->whereRaw('LOWER(nama) = ?', [mb_strtolower(trim($user->nama))])
+                ->first();
+
+            if ($matched) {
+                return $matched;
+            }
+        }
+
+        return Karyawan::where('toko_id', $tokoId)
+            ->orderBy('id', 'asc')
+            ->first();
     }
 
     public function indexCancel(Request $request)
@@ -228,6 +263,16 @@ class TransaksiKasirController extends Controller
                 'details.*.qty' => 'required|integer|min:1',
                 'details.*.nominal' => 'required|numeric|min:0',
             ]);
+
+            $karyawanValid = Karyawan::where('id', $validated['karyawan_id'])
+                ->where('toko_id', $validated['toko_id'])
+                ->exists();
+
+            if (! $karyawanValid) {
+                return $this->error(422, 'Karyawan tidak terdaftar pada toko yang dipilih.', [
+                    'karyawan_id' => ['Karyawan tidak terdaftar pada toko yang dipilih.'],
+                ]);
+            }
 
             $data = $this->service->create($validated);
 

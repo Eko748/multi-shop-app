@@ -719,7 +719,11 @@
 
                     <div class="d-flex align-items-center rounded px-2 pt-1" style="min-width: 320px; gap: 6px;">
                         <i class="fa fa-user-tie text-success" title="Pilih Karyawan / Kasir (Wajib)"></i>
-                        <select id="pos-karyawan" class="form-control form-control-sm" style="width: 100%;"></select>
+                        <select id="pos-karyawan" class="form-control form-control-sm" style="width: 100%;">
+                            @if (!empty($defaultKaryawan))
+                                <option value="{{ $defaultKaryawan->id }}" selected>{{ $defaultKaryawan->nama }}</option>
+                            @endif
+                        </select>
                     </div>
                 </div>
 

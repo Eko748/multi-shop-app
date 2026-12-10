@@ -9,6 +9,7 @@ use App\Models\DetailKasir;
 use App\Models\DetailPembelianBarang;
 use App\Models\DetailStockBarang;
 use App\Models\DetailToko;
+use App\Models\Karyawan;
 use App\Models\Kasbon;
 use App\Models\Kasir;
 use App\Models\LevelHarga;
@@ -137,7 +138,8 @@ class TransaksiKasirController extends Controller
     public function getUsers(Request $request)
     {
         try {
-            $limit = (int) $request->input('limit', 30);
+            $limit = max(1, (int) $request->input('limit', 30));
+            $page = max(1, (int) $request->input('page', 1));
             $search = trim((string) $request->input('search', ''));
             $tokoId = $request->filled('filter_toko_id')
                 ? $request->input('filter_toko_id')
@@ -147,36 +149,58 @@ class TransaksiKasirController extends Controller
                 $tokoId = null;
             }
 
-            $query = User::query()
-                ->select('id', 'nama')
+            // 1. Nama Karyawan (kasir baru, per toko jika difilter)
+            $karyawanQuery = Karyawan::query()->select('nama');
+            if (! empty($tokoId)) {
+                $karyawanQuery->where('toko_id', $tokoId);
+            }
+            if ($search !== '') {
+                $karyawanQuery->where('nama', 'like', '%'.$search.'%');
+            }
+            $karyawanNames = $karyawanQuery->pluck('nama');
+
+            // 2. Nama User pembuat transaksi lama (karyawan_id masih null)
+            $userQuery = User::query()
+                ->select('nama')
                 ->whereIn('id', function ($sub) use ($tokoId) {
                     $sub->select('created_by')
                         ->from('transaksi_kasir')
-                        ->whereNull('deleted_at');
+                        ->whereNull('deleted_at')
+                        ->whereNull('karyawan_id');
 
                     if (! empty($tokoId)) {
                         $sub->where('toko_id', $tokoId);
                     }
-                })
-                ->orderBy('nama');
-
+                });
             if ($search !== '') {
-                $query->where('nama', 'like', '%'.$search.'%');
+                $userQuery->where('nama', 'like', '%'.$search.'%');
             }
+            $userNames = $userQuery->pluck('nama');
 
-            $paginated = $query->paginate($limit);
+            // Gabungkan & hilangkan duplikat jika nama User dan Karyawan sama persis
+            $allNames = $karyawanNames
+                ->merge($userNames)
+                ->map(fn ($nama) => trim((string) $nama))
+                ->filter(fn ($nama) => $nama !== '')
+                ->unique()
+                ->sort(SORT_NATURAL | SORT_FLAG_CASE)
+                ->values();
 
-            $data = collect($paginated->items())->map(function ($user) {
+            $total = $allNames->count();
+            $offset = ($page - 1) * $limit;
+            $pagedNames = $allNames->slice($offset, $limit)->values();
+
+            $data = $pagedNames->map(function ($nama) {
                 return [
-                    'id' => $user->id,
-                    'text' => $user->nama,
+                    'id' => 'kasir:'.$nama,
+                    'text' => $nama,
                 ];
             });
 
             return response()->json([
                 'data' => $data,
                 'pagination' => [
-                    'more' => $paginated->hasMorePages(),
+                    'more' => ($offset + $pagedNames->count()) < $total,
                 ],
             ]);
         } catch (Exception $e) {

@@ -73,9 +73,31 @@ class TransaksiKasirRepo
             $query->where('nota', $filter->nota);
         }
 
-        // Filter Pembuat / Kasir
+        // Filter Pembuat / Kasir (Karyawan baru & created_by lama)
         if (! empty($filter->created_by)) {
-            $query->where('created_by', $filter->created_by);
+            $kasirFilter = (string) $filter->created_by;
+
+            if (str_starts_with($kasirFilter, 'kasir:')) {
+                $kasirNama = substr($kasirFilter, 6);
+                $query->where(function ($q) use ($kasirNama) {
+                    $q->whereHas('karyawan', function ($qk) use ($kasirNama) {
+                        $qk->where('nama', $kasirNama);
+                    })->orWhere(function ($q2) use ($kasirNama) {
+                        $q2->whereNull('karyawan_id')
+                            ->whereHas('createdBy', function ($qu) use ($kasirNama) {
+                                $qu->where('nama', $kasirNama);
+                            });
+                    });
+                });
+            } else {
+                $query->where(function ($q) use ($kasirFilter) {
+                    $q->where('karyawan_id', $kasirFilter)
+                        ->orWhere(function ($q2) use ($kasirFilter) {
+                            $q2->whereNull('karyawan_id')
+                                ->where('created_by', $kasirFilter);
+                        });
+                });
+            }
         }
 
         return $query;

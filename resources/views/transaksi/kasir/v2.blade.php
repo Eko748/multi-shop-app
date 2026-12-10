@@ -717,7 +717,7 @@
                         <span id="pos-focus-text">Fokus</span>
                     </button>
 
-                    <div class="d-flex align-items-center rounded px-2 pt-1" style="min-width: 440px; gap: 6px;">
+                    <div class="d-flex align-items-center rounded px-2 pt-1" style="min-width: 320px; gap: 6px;">
                         <i class="fa fa-user-tie text-success" title="Pilih Karyawan / Kasir (Wajib)"></i>
                         <select id="pos-karyawan" class="form-control form-control-sm" style="width: 100%;"></select>
                     </div>

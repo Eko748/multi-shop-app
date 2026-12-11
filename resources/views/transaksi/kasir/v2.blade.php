@@ -789,17 +789,6 @@
                                     <!-- KANAN: TANGGAL, MEMBER, SCAN -->
                                     <div class="col-md-6">
                                         <div class="mb-2">
-                                            <label class="pos-label" for="pos-tanggal">Tanggal Nota</label>
-                                            <div class="input-group">
-                                                <div class="input-group-prepend">
-                                                    <span class="input-group-text bg-white"><i
-                                                            class="fa fa-calendar text-success"></i></span>
-                                                </div>
-                                                <input type="text" id="pos-tanggal" class="form-control" readonly>
-                                            </div>
-                                        </div>
-
-                                        <div class="mb-2">
                                             <label class="pos-label" for="pos-member">Member (Opsional)</label>
                                             <select id="pos-member" class="form-control" style="width: 100%;">
                                                 <option value="guest" selected>Guest</option>
@@ -1300,14 +1289,6 @@
         }
 
         $(document).ready(function() {
-            flatpickr('#pos-tanggal', {
-                enableTime: true,
-                dateFormat: 'Y-m-d H:i',
-                defaultDate: new Date(),
-                time_24hr: true,
-                locale: 'id'
-            });
-
             // Select2 Member
             $('#pos-member').select2({
                 ajax: {
@@ -1896,7 +1877,6 @@
                 karyawan_id: karyawanId,
                 member_id: $('#pos-member').val() || 'guest',
                 metode: selectedMetode,
-                tanggal: getTanggalPayload(),
                 total_qty: totalQty,
                 total_nominal: totalNominal,
                 total_bayar: totalBayar,
@@ -2602,15 +2582,6 @@
             }
         });
 
-        function getTanggalPayload() {
-            const now = new Date();
-            const jam = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
-            let t = ($('#pos-tanggal').val() || '').trim() || ymd(now);
-
-            if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return `${t} ${jam}`; // hanya tanggal
-            if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(t)) return `${t}:${pad2(now.getSeconds())}`; // tanpa detik
-            return t;
-        }
         // Tutup modal untuk Bootstrap 4 (data-dismiss) maupun Bootstrap 5 (data-bs-dismiss)
         $(document).on('click', '[data-dismiss="modal"], [data-bs-dismiss="modal"]', function(e) {
             e.preventDefault();

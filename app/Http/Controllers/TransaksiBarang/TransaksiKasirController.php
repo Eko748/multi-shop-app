@@ -254,7 +254,7 @@ class TransaksiKasirController extends Controller
                 'karyawan_id' => 'required|exists:karyawan,id',
                 'member_id' => 'nullable',
                 'metode' => 'required|in:cash,cashless',
-                'tanggal' => 'required|date',
+                // 'tanggal' dihapus: tidak boleh dikirim dari client
                 'total_qty' => 'required|integer|min:1',
                 'total_nominal' => 'required|numeric|min:0',
                 'total_bayar' => 'required|numeric|min:0',
@@ -273,6 +273,9 @@ class TransaksiKasirController extends Controller
                     'karyawan_id' => ['Karyawan tidak terdaftar pada toko yang dipilih.'],
                 ]);
             }
+
+            // Waktu transaksi mutlak dari server
+            $validated['tanggal'] = now()->format('Y-m-d H:i:s');
 
             $data = $this->service->create($validated);
 

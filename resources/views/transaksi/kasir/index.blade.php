@@ -1226,7 +1226,6 @@
                 .html('<i class="fa fa-save mr-1"></i>Simpan')
                 .off("click");
 
-            setDatePicker();
             addRowItem();
 
             $('#modal-form').modal('show');
@@ -1550,7 +1549,7 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-4">
                             <div class="form-group">
                                 <label for="karyawan_id"><i class="fa fa-user-tie mr-1"></i>Karyawan / Kasir <sup class="text-danger">*</sup></label>
                                 <select class="form-control" id="karyawan_id" name="karyawan_id">
@@ -1560,20 +1559,13 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="col-md-2">
+                        <div class="col-md-4">
                             <div class="form-group">
                                 <label for="metode"><i class="fa fa-layer-group mr-1"></i>Metode <sup class="text-danger">*</sup></label>
                                 <select class="form-control" id="metode" name="metode">
                                     <option value="cash">Tunai</option>
                                     <option value="cashless">Non Tunai</option>
                                 </select>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="form-group">
-                                <label for="tanggal"><i class="fa fa-calendar-day mr-1"></i>Tanggal <sup class="text-danger">*</sup></label>
-                                <input type="search" class="form-control" id="tanggal" name="tanggal"
-                                    placeholder="Masukkan Tanggal" value="">
                             </div>
                         </div>
                         <div class="col-md-5">
@@ -1778,7 +1770,6 @@
                         karyawan_id: karyawanId,
                         member_id: $("#member_id").val(),
                         metode: $("#metode").val(),
-                        tanggal: $("#tanggal").val(),
                         total_qty: totalQty,
                         total_nominal: totalNominal,
                         total_bayar: totalBayar,

@@ -444,7 +444,7 @@ class UserController extends Controller
         ]);
 
         $user = User::with(['toko:id,nama', 'role:id,name'])->findOrFail($request->user_id);
-        $histories = $this->buildLoginHistoryData((int) $user->id, $request);
+        $historyResult = $this->buildLoginHistoryData((int) $user->id, $request);
 
         return response()->json([
             'status_code' => 200,
@@ -456,7 +456,8 @@ class UserController extends Controller
                 'toko' => optional($user->toko)->nama ?? '-',
                 'role' => optional($user->role)->name ?? '-',
             ],
-            'data' => $histories,
+            'data' => $historyResult['data'],
+            'pagination' => $historyResult['pagination'],
         ], 200);
     }
 
@@ -469,12 +470,13 @@ class UserController extends Controller
             ], 401);
         }
 
-        $histories = $this->buildLoginHistoryData((int) auth()->id(), $request);
+        $historyResult = $this->buildLoginHistoryData((int) auth()->id(), $request);
 
         return response()->json([
             'status_code' => 200,
             'message' => 'Sukses',
-            'data' => $histories,
+            'data' => $historyResult['data'],
+            'pagination' => $historyResult['pagination'],
         ], 200);
     }
 
@@ -554,13 +556,18 @@ class UserController extends Controller
         }
 
         $currentSessionId = $request->hasSession() ? $request->session()->getId() : null;
+        $perPage = (int) $request->input('limit', 10);
+        if ($perPage < 1 || $perPage > 50) {
+            $perPage = 10;
+        }
 
-        return LoginHistory::with(['forcedByUser:id,nama'])
+        $paginator = LoginHistory::with(['forcedByUser:id,nama'])
             ->where('user_id', $targetUserId)
             ->orderByDesc('login_at')
             ->orderByDesc('id')
-            ->limit(50)
-            ->get()
+            ->paginate($perPage);
+
+        $data = collect($paginator->items())
             ->map(function (LoginHistory $item) use ($activeSessions, $currentSessionId) {
                 $sessionRow = $item->session_id ? ($activeSessions[$item->session_id] ?? null) : null;
                 $isSessionAlive = $sessionRow !== null;
@@ -594,5 +601,17 @@ class UserController extends Controller
             })
             ->values()
             ->all();
+
+        return [
+            'data' => $data,
+            'pagination' => [
+                'total' => $paginator->total(),
+                'per_page' => $paginator->perPage(),
+                'current_page' => $paginator->currentPage(),
+                'total_pages' => $paginator->lastPage(),
+                'from' => $paginator->firstItem() ?? 0,
+                'to' => $paginator->lastItem() ?? 0,
+            ],
+        ];
     }
 }

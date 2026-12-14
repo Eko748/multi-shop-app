@@ -164,6 +164,8 @@
                                     </tbody>
                                 </table>
                             </div>
+                            <div class="d-flex flex-wrap justify-content-between align-items-center mt-3"
+                                id="my-login-history-pagination"></div>
                         </div>
                     </div>
                 </div>
@@ -306,20 +308,87 @@
             });
         }
 
-        async function loadMyLoginHistory() {
+        let myHistoryPage = 1;
+
+        function renderMyHistoryPagination($container, pagination, onPageChange) {
+            if (!pagination || !pagination.total) {
+                $container.html('');
+                return;
+            }
+
+            const current = Number(pagination.current_page) || 1;
+            const totalPages = Number(pagination.total_pages) || 1;
+            const from = Number(pagination.from) || 0;
+            const to = Number(pagination.to) || 0;
+            const total = Number(pagination.total) || 0;
+
+            let pagesHtml = '';
+            const prevDisabled = current <= 1 ? 'disabled' : '';
+            const nextDisabled = current >= totalPages ? 'disabled' : '';
+
+            pagesHtml += `<li class="page-item ${prevDisabled}"><a class="page-link" href="#" data-page="${current - 1}">&laquo;</a></li>`;
+
+            const startPage = Math.max(1, current - 2);
+            const endPage = Math.min(totalPages, current + 2);
+
+            if (startPage > 1) {
+                pagesHtml += `<li class="page-item"><a class="page-link" href="#" data-page="1">1</a></li>`;
+                if (startPage > 2) {
+                    pagesHtml += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+                }
+            }
+
+            for (let p = startPage; p <= endPage; p++) {
+                const active = p === current ? 'active' : '';
+                pagesHtml += `<li class="page-item ${active}"><a class="page-link" href="#" data-page="${p}">${p}</a></li>`;
+            }
+
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    pagesHtml += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+                }
+                pagesHtml += `<li class="page-item"><a class="page-link" href="#" data-page="${totalPages}">${totalPages}</a></li>`;
+            }
+
+            pagesHtml += `<li class="page-item ${nextDisabled}"><a class="page-link" href="#" data-page="${current + 1}">&raquo;</a></li>`;
+
+            $container.html(`
+                <div class="small text-muted mb-2 mb-sm-0">Menampilkan ${from} - ${to} dari ${total} data</div>
+                <nav aria-label="Pagination Riwayat Login Saya">
+                    <ul class="pagination pagination-sm mb-0">${pagesHtml}</ul>
+                </nav>
+            `);
+
+            $container.find('a.page-link').off('click').on('click', function(e) {
+                e.preventDefault();
+                const targetPage = Number($(this).data('page'));
+                if (!targetPage || targetPage < 1 || targetPage > totalPages || targetPage === current) return;
+                onPageChange(targetPage);
+            });
+        }
+
+        async function loadMyLoginHistory(page = 1) {
+            myHistoryPage = page;
             const tbody = $('#my-login-history-body');
+            const paginationBox = $('#my-login-history-pagination');
             const colSpan = isSuperAdmin ? 9 : 8;
             tbody.html(`<tr><td colspan="${colSpan}" class="text-center py-3"><i class="fa fa-spinner fa-spin mr-1"></i> Memuat riwayat login...</td></tr>`);
+            paginationBox.html('');
 
             try {
-                const res = await renderAPI('GET', @json(route('user.myLoginHistory')), {});
+                const res = await renderAPI('GET', @json(route('user.myLoginHistory')), {
+                    page: page,
+                    limit: 10
+                });
                 const list = res.data?.data || [];
+                const pagination = res.data?.pagination || null;
 
                 if (!list.length) {
                     tbody.html(`<tr style="background-color: #ffffff;"><td colspan="${colSpan}" class="text-center text-muted py-4">Belum ada riwayat login.</td></tr>`);
                     return;
                 }
 
+                const startNo = Number(pagination?.from) || ((page - 1) * 10 + 1);
                 let rows = '';
                 list.forEach((item, idx) => {
                     let badge = '';
@@ -358,7 +427,7 @@
 
                     rows += `
                         <tr style="background-color: #ffffff;">
-                            <td class="text-center align-middle">${idx + 1}.</td>
+                            <td class="text-center align-middle">${startNo + idx}.</td>
                             <td class="align-middle ua-col">
                                 <div class="font-weight-bold text-dark">${item.device}</div>
                                 <small class="text-muted d-block text-break mt-1">${item.user_agent}</small>
@@ -375,6 +444,9 @@
                 });
 
                 tbody.html(rows);
+                renderMyHistoryPagination(paginationBox, pagination, (targetPage) => {
+                    loadMyLoginHistory(targetPage);
+                });
             } catch (error) {
                 const msg = error?.response?.data?.message || 'Gagal memuat riwayat login.';
                 tbody.html(`<tr><td colspan="${colSpan}" class="text-center text-danger py-3">${msg}</td></tr>`);
@@ -383,7 +455,7 @@
 
         function bindProfileHistoryEvents() {
             $('#btn-refresh-history').off('click').on('click', function() {
-                loadMyLoginHistory();
+                loadMyLoginHistory(1);
             });
 
             if (isSuperAdmin) {
@@ -404,7 +476,7 @@
                         if (isCurrent) {
                             window.location.href = '/';
                         } else {
-                            await loadMyLoginHistory();
+                            await loadMyLoginHistory(myHistoryPage);
                         }
                     } catch (error) {
                         handleError(error);

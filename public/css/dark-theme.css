@@ -182,6 +182,49 @@ html.gss-dark .table tbody tr[style*="background-color:#ffffff"] {
     background-color: #111b27 !important;
 }
 
+/* Glossy Tables & Action Buttons */
+html.gss-dark .glossy-thead {
+    background: #162231 !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .glossy-tr,
+html.gss-dark .table tbody tr.glossy-tr {
+    background: linear-gradient(135deg, rgba(17, 27, 39, 0.92), rgba(22, 34, 49, 0.96)) !important;
+    background-color: #111b27 !important;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25) !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .glossy-tr:hover,
+html.gss-dark .table-hover tbody tr.glossy-tr:hover {
+    background: linear-gradient(135deg, rgba(24, 38, 54, 0.96), rgba(28, 46, 62, 0.98)) !important;
+    background-color: #182636 !important;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4) !important;
+    filter: none !important;
+}
+
+html.gss-dark .action_button {
+    background-color: #162231 !important;
+    border: 1px solid #334155 !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+}
+
+html.gss-dark .action_button span {
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .action_button:hover {
+    background-color: #1e293b !important;
+    border-color: #475569 !important;
+}
+
+html.gss-dark .action_button.success {
+    background-color: #27ae60 !important;
+    border-color: #27ae60 !important;
+}
+
 /* Forms, Inputs, Select2, Choices.js */
 html.gss-dark .form-control,
 html.gss-dark .custom-select,

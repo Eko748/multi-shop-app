@@ -235,10 +235,142 @@ html.gss-dark input[type="number"],
 html.gss-dark input[type="search"],
 html.gss-dark input[type="date"],
 html.gss-dark textarea,
-html.gss-dark select:not(#selectTokoHeader) {
+html.gss-dark select:not(#selectTokoHeader),
+html.gss-dark #daterange[readonly] {
     background-color: #0f172a !important;
     border-color: #334155 !important;
     color: #f8fafc !important;
+}
+
+/* DateRangePicker */
+html.gss-dark .daterangepicker {
+    background-color: #111b27 !important;
+    border-color: #243244 !important;
+    color: #e2e8f0 !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55) !important;
+}
+
+html.gss-dark .daterangepicker:before {
+    border-bottom-color: #243244 !important;
+}
+
+html.gss-dark .daterangepicker:after {
+    border-bottom-color: #111b27 !important;
+}
+
+html.gss-dark .daterangepicker.drop-up:before {
+    border-top-color: #243244 !important;
+}
+
+html.gss-dark .daterangepicker.drop-up:after {
+    border-top-color: #111b27 !important;
+}
+
+html.gss-dark .daterangepicker.show-ranges.ltr .drp-calendar.left,
+html.gss-dark .daterangepicker.show-ranges.single.ltr .drp-calendar.left {
+    border-left-color: #243244 !important;
+}
+
+html.gss-dark .daterangepicker.show-ranges.rtl .drp-calendar.right,
+html.gss-dark .daterangepicker.show-ranges.single.rtl .drp-calendar.left {
+    border-right-color: #243244 !important;
+}
+
+html.gss-dark .daterangepicker .ranges li {
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .daterangepicker .ranges li:hover {
+    background-color: #1e293b !important;
+    color: #2ecd7b !important;
+}
+
+html.gss-dark .daterangepicker .ranges li.active {
+    background-color: #2ecd7b !important;
+    color: #06251c !important;
+}
+
+html.gss-dark .daterangepicker .calendar-table {
+    background-color: #111b27 !important;
+    border-color: #111b27 !important;
+}
+
+html.gss-dark .daterangepicker .calendar-table th,
+html.gss-dark .daterangepicker .calendar-table td {
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .daterangepicker .calendar-table .next span,
+html.gss-dark .daterangepicker .calendar-table .prev span {
+    border-color: #cbd5e1 !important;
+}
+
+html.gss-dark .daterangepicker td.available:hover,
+html.gss-dark .daterangepicker th.available:hover {
+    background-color: #1e293b !important;
+    color: #2ecd7b !important;
+}
+
+html.gss-dark .daterangepicker td.week,
+html.gss-dark .daterangepicker th.week {
+    color: #64748b !important;
+}
+
+html.gss-dark .daterangepicker td.off,
+html.gss-dark .daterangepicker td.off.in-range,
+html.gss-dark .daterangepicker td.off.start-date,
+html.gss-dark .daterangepicker td.off.end-date {
+    background-color: transparent !important;
+    color: #475569 !important;
+}
+
+html.gss-dark .daterangepicker td.in-range {
+    background-color: rgba(46, 205, 123, 0.16) !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .daterangepicker td.active,
+html.gss-dark .daterangepicker td.active:hover {
+    background-color: #2ecd7b !important;
+    color: #06251c !important;
+    font-weight: 600;
+}
+
+html.gss-dark .daterangepicker td.disabled,
+html.gss-dark .daterangepicker option.disabled {
+    color: #475569 !important;
+}
+
+html.gss-dark .daterangepicker select.monthselect,
+html.gss-dark .daterangepicker select.yearselect,
+html.gss-dark .daterangepicker select.hourselect,
+html.gss-dark .daterangepicker select.minuteselect,
+html.gss-dark .daterangepicker select.secondselect,
+html.gss-dark .daterangepicker select.ampmselect {
+    background-color: #0f172a !important;
+    border: 1px solid #334155 !important;
+    color: #f8fafc !important;
+    border-radius: 4px;
+}
+
+html.gss-dark .daterangepicker .drp-buttons {
+    border-top-color: #243244 !important;
+}
+
+html.gss-dark .daterangepicker .drp-selected {
+    color: #94a3b8 !important;
+}
+
+html.gss-dark .daterangepicker .drp-buttons .cancelBtn {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .daterangepicker .drp-buttons .applyBtn {
+    background-color: #2ecd7b !important;
+    border-color: #2ecd7b !important;
+    color: #06251c !important;
 }
 
 html.gss-dark .form-control::placeholder {

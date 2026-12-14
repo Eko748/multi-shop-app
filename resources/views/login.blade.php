@@ -620,7 +620,7 @@
             flex-shrink: 0;
         }
 
-        /* Dashboard Transition Overlay - Seragam dengan Header & Footer PCB SVG */
+        /* Dashboard Transition Overlay - Background Putih + PCB SVG Hijau */
         .login-transition-overlay {
             position: fixed;
             inset: 0;
@@ -628,7 +628,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, var(--lm-bg-1) 0%, var(--lm-bg-2) 65%, var(--lm-bg-3) 100%);
+            background: #ffffff;
             overflow: hidden;
             opacity: 0;
             visibility: hidden;
@@ -656,9 +656,9 @@
             text-align: center;
             padding: 2.25rem 2.5rem;
             border-radius: 22px;
-            background: rgba(6, 37, 28, 0.78);
-            border: 1px solid rgba(46, 205, 123, 0.45);
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(46, 205, 123, 0.18);
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid rgba(46, 205, 123, 0.42);
+            box-shadow: 0 20px 50px rgba(6, 37, 28, 0.14), 0 0 36px rgba(46, 205, 123, 0.15);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             transform: scale(0.92);
@@ -674,13 +674,13 @@
             height: 64px;
             margin: 0 auto 1.1rem;
             border-radius: 50%;
-            background: linear-gradient(135deg, #2ecd7b, #7dffb8);
-            color: #06251c;
+            background: linear-gradient(135deg, #2ecd7b, #10b981);
+            color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 1.65rem;
-            box-shadow: 0 0 0 6px rgba(46, 205, 123, 0.22), 0 0 32px rgba(46, 205, 123, 0.55);
+            box-shadow: 0 0 0 6px rgba(46, 205, 123, 0.18), 0 10px 26px rgba(46, 205, 123, 0.4);
             animation: popIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
@@ -692,21 +692,21 @@
         .transition-title {
             font-size: 1.35rem;
             font-weight: 800;
-            color: #ffffff;
+            color: #06251c;
             letter-spacing: 0.02em;
             margin-bottom: 0.35rem;
         }
 
         .transition-subtitle {
             font-size: 0.9rem;
-            color: #b6e8cf;
+            color: #475569;
         }
 
         .transition-bar-track {
             width: 240px;
             height: 5px;
             border-radius: 9999px;
-            background: rgba(157, 255, 203, 0.16);
+            background: rgba(46, 205, 123, 0.16);
             margin: 1.2rem auto 0;
             overflow: hidden;
         }
@@ -714,9 +714,9 @@
         .transition-bar-fill {
             width: 0%;
             height: 100%;
-            background: linear-gradient(90deg, #2ecd7b, #7dffb8, #9dffcb);
+            background: linear-gradient(90deg, #2ecd7b, #10b981, #7dffb8);
             border-radius: 9999px;
-            transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .login-transition-overlay.active .transition-bar-fill {
@@ -941,16 +941,16 @@
         </div>
     </div>
 
-    <!-- Overlay Animasi Perpindahan ke Dashboard (seragam dengan Header & Footer) -->
+    <!-- Overlay Animasi Perpindahan ke Dashboard (Background Putih + PCB Hijau) -->
     <div id="login-transition-overlay" class="login-transition-overlay" aria-hidden="true">
         <svg class="lm-transition-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" focusable="false"
             xmlns="http://www.w3.org/2000/svg">
-            <g fill="none" stroke="rgba(46,205,123,.32)" stroke-width="2" stroke-linejoin="round">
+            <g fill="none" stroke="rgba(46,205,123,.28)" stroke-width="2" stroke-linejoin="round">
                 <path pathLength="1000" d="M0 160H320L360 120H780L820 160H1220L1260 120H1600" />
                 <path pathLength="1000" d="M0 450H420L460 410H1140L1180 450H1600" />
                 <path pathLength="1000" d="M0 740H300L340 700H860L900 740H1280L1320 700H1600" />
             </g>
-            <g fill="none" stroke="#7dffb8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".95">
+            <g fill="none" stroke="#2ecd7b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".95">
                 <path class="lm-flow-fast" style="--d:2.4s" pathLength="1000"
                     d="M0 160H320L360 120H780L820 160H1220L1260 120H1600" />
                 <path class="lm-flow-fast" style="--d:2.1s;--dl:-0.8s" pathLength="1000"
@@ -958,7 +958,7 @@
                 <path class="lm-flow-fast" style="--d:2.6s;--dl:-1.4s" pathLength="1000"
                     d="M0 740H300L340 700H860L900 740H1280L1320 700H1600" />
             </g>
-            <g fill="none" stroke="rgba(150,255,200,.6)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <g fill="none" stroke="rgba(16,185,129,.48)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <g transform="translate(220 230)">
                     <g class="lm-anim lm-spin" style="--d:10s">
                         <circle cx="22" cy="22" r="16" stroke-width="7" stroke-dasharray="6 6" />
@@ -1182,6 +1182,62 @@
 
         let errorTimeout = null;
         let isSubmitting = false;
+        let loginAudioCtx = null;
+
+        function getLoginAudioContext() {
+            if (!loginAudioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) {
+                    loginAudioCtx = new Ctx();
+                }
+            }
+            if (loginAudioCtx && loginAudioCtx.state === 'suspended') {
+                loginAudioCtx.resume().catch(() => {});
+            }
+            return loginAudioCtx;
+        }
+
+        function playLoginTone(ctx, freq, startOffset, duration, type = 'sine', peakGain = 0.16, slideToFreq = null) {
+            const now = ctx.currentTime + startOffset;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            if (slideToFreq) {
+                osc.frequency.exponentialRampToValueAtTime(slideToFreq, now + duration);
+            }
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+        }
+
+        function playLoginSound(kind) {
+            if (localStorage.getItem('gss_sound_enabled') === 'false') return;
+            const ctx = getLoginAudioContext();
+            if (!ctx) return;
+
+            if (kind === 'success') {
+                // Suara khas berhasil login: cyber-unlock arpeggio naik yang cerah & harmonis
+                playLoginTone(ctx, 523.25, 0.00, 0.14, 'triangle', 0.16); // C5
+                playLoginTone(ctx, 659.25, 0.08, 0.16, 'triangle', 0.17); // E5
+                playLoginTone(ctx, 783.99, 0.16, 0.18, 'triangle', 0.18); // G5
+                playLoginTone(ctx, 1046.50, 0.24, 0.42, 'sine', 0.20);    // C6
+                playLoginTone(ctx, 1567.98, 0.26, 0.34, 'sine', 0.08);    // G6 shimmer
+            } else if (kind === 'error') {
+                // Suara khas gagal login: nada peringatan turun 2-ketukan yang tegas
+                playLoginTone(ctx, 311.13, 0.00, 0.14, 'sawtooth', 0.11, 277.18); // Eb4 -> C#4
+                playLoginTone(ctx, 220.00, 0.16, 0.26, 'sawtooth', 0.13, 174.61); // A3 -> F3
+                playLoginTone(ctx, 196.00, 0.16, 0.26, 'triangle', 0.10, 164.81);
+            }
+        }
 
         function setLoginButtonLoading(loading) {
             const $btn = $('#btn-login');
@@ -1199,6 +1255,8 @@
         }
 
         function showLoginError(msg) {
+            playLoginSound('error');
+
             if (typeof toastr !== 'undefined') {
                 toastr.error(msg, 'Login Gagal');
             }
@@ -1217,6 +1275,8 @@
         }
 
         function navigateToDashboardWithTransition(targetUrl) {
+            playLoginSound('success');
+
             const shell = document.getElementById('login-shell');
             const overlay = document.getElementById('login-transition-overlay');
 
@@ -1233,7 +1293,7 @@
 
             setTimeout(function() {
                 window.location.href = targetUrl || '/dashboard';
-            }, 650);
+            }, 750);
         }
 
         function updateCsrfToken(newToken) {
@@ -1300,6 +1360,7 @@
         // --- 1. FUNCTION SUBMIT LOGIN ---
         window.submitLogin = async function() {
             if (isSubmitting) return;
+            getLoginAudioContext();
 
             const username = ($('#username').val() || '').trim();
             const password = $('#password').val() || '';

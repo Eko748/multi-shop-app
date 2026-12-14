@@ -27,7 +27,7 @@
     @include('layouts.css.style_css')
     @stack('styles')
     @yield('css')
-    @include('layouts.css.dark_theme')
+    <link rel="stylesheet" href="{{ asset('css/dark-theme.css') }}?v={{ filemtime(public_path('css/dark-theme.css')) }}">
     <script>
         (function() {
             if (localStorage.getItem('gss_theme') === 'dark') {

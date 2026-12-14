@@ -27,6 +27,7 @@
     @include('layouts.css.style_css')
     @stack('styles')
     @yield('css')
+    @include('layouts.css.dark_theme')
     <script>
         (function() {
             if (localStorage.getItem('gss_theme') === 'dark') {

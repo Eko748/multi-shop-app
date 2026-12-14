@@ -58,8 +58,8 @@
             padding: 0;
             min-height: 100%;
             font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background: linear-gradient(135deg, var(--lm-bg-1) 0%, var(--lm-bg-2) 60%, var(--lm-bg-3) 100%);
-            color: var(--lm-text);
+            background: #ffffff;
+            color: #0f172a;
             overflow-x: hidden;
         }
 
@@ -182,7 +182,7 @@
         .ambient-orb.orb-1 {
             width: 340px;
             height: 340px;
-            background: rgba(46, 205, 123, 0.35);
+            background: rgba(46, 205, 123, 0.16);
             top: -80px;
             left: -80px;
         }
@@ -190,7 +190,7 @@
         .ambient-orb.orb-2 {
             width: 380px;
             height: 380px;
-            background: rgba(125, 255, 184, 0.22);
+            background: rgba(16, 185, 129, 0.14);
             bottom: -100px;
             right: -80px;
             animation-delay: -5s;
@@ -238,19 +238,19 @@
             }
         }
 
-        /* Glassmorphic login card */
+        /* Glassmorphic login card on white background */
         .login-glass-card {
             position: relative;
-            background: rgba(6, 37, 28, 0.8);
+            background: rgba(255, 255, 255, 0.92);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
             border: 1px solid rgba(46, 205, 123, 0.38);
             border-radius: 24px;
             padding: 2.25rem 2rem;
             box-shadow:
-                0 25px 50px -12px rgba(0, 0, 0, 0.6),
-                0 0 40px rgba(46, 205, 123, 0.14),
-                inset 0 1px 0 rgba(157, 255, 203, 0.16);
+                0 20px 45px -12px rgba(6, 37, 28, 0.14),
+                0 0 32px rgba(46, 205, 123, 0.12),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
             overflow: hidden;
             animation: cardEntrance 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
@@ -289,9 +289,9 @@
             gap: 0.5rem;
             padding: 0.35rem 0.9rem;
             border-radius: 9999px;
-            background: rgba(46, 205, 123, 0.14);
+            background: rgba(46, 205, 123, 0.12);
             border: 1px solid rgba(46, 205, 123, 0.42);
-            color: var(--lm-mint);
+            color: #0b3d2e;
             font-size: 0.72rem;
             font-weight: 700;
             letter-spacing: 0.12em;
@@ -317,7 +317,7 @@
             font-size: 1.65rem;
             font-weight: 800;
             letter-spacing: 0.02em;
-            color: #ffffff;
+            color: #06251c;
             margin: 0;
             line-height: 1.25;
         }
@@ -325,7 +325,7 @@
         .login-subtitle {
             margin-top: 0.45rem;
             font-size: 0.875rem;
-            color: #b6e8cf;
+            color: #475569;
         }
 
         /* Futuristic inputs */
@@ -337,9 +337,9 @@
         .futuristic-label {
             display: block;
             font-size: 0.78rem;
-            font-weight: 600;
+            font-weight: 700;
             letter-spacing: 0.04em;
-            color: #d1fae5;
+            color: #0b3d2e;
             margin-bottom: 0.45rem;
             text-transform: uppercase;
         }
@@ -353,10 +353,11 @@
         .futuristic-input-icon {
             position: absolute;
             left: 1rem;
-            color: #6ee7b7;
-            opacity: 0.7;
-            font-size: 0.95rem;
+            color: #10b981;
+            opacity: 0.85;
             pointer-events: none;
+            display: inline-flex;
+            align-items: center;
             transition: color 0.25s ease, opacity 0.25s ease;
         }
 
@@ -365,27 +366,26 @@
             height: 52px;
             padding: 0.75rem 2.9rem 0.75rem 2.8rem;
             border-radius: 14px;
-            border: 1px solid rgba(46, 205, 123, 0.28);
-            background: rgba(4, 24, 18, 0.78);
-            color: #ffffff;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #0f172a;
             font-size: 0.95rem;
             outline: none;
             transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
         }
 
         .futuristic-input::placeholder {
-            color: #6ee7b7;
-            opacity: 0.45;
+            color: #94a3b8;
         }
 
         .futuristic-input:focus {
             border-color: var(--lm-accent);
-            background: rgba(4, 24, 18, 0.95);
-            box-shadow: 0 0 0 3px rgba(46, 205, 123, 0.22), 0 0 18px rgba(125, 255, 184, 0.16);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(46, 205, 123, 0.2), 0 4px 14px rgba(46, 205, 123, 0.12);
         }
 
         .futuristic-input-wrap:focus-within .futuristic-input-icon {
-            color: var(--lm-mint);
+            color: #059669;
             opacity: 1;
         }
 
@@ -401,12 +401,12 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #a7f3d0;
+            color: #64748b;
             transition: color 0.2s ease;
         }
 
         .toggle-password-btn:hover {
-            color: var(--lm-mint);
+            color: #059669;
         }
 
         /* Custom Futuristic Animated Submit Button */
@@ -578,17 +578,17 @@
         .showcase-title {
             font-size: 1.95rem;
             font-weight: 800;
-            color: #ffffff;
+            color: #06251c;
             line-height: 1.25;
             margin-bottom: 0.75rem;
-            background: linear-gradient(135deg, #ffffff 0%, #9dffcb 60%, #2ecd7b 100%);
+            background: linear-gradient(135deg, #06251c 0%, #0b3d2e 55%, #10b981 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
         .showcase-desc {
             font-size: 0.95rem;
-            color: #b6e8cf;
+            color: #475569;
             max-width: 480px;
             line-height: 1.65;
             margin-bottom: 1.5rem;
@@ -607,16 +607,17 @@
             gap: 0.45rem;
             padding: 0.45rem 0.9rem;
             border-radius: 9999px;
-            background: rgba(6, 37, 28, 0.75);
-            border: 1px solid rgba(46, 205, 123, 0.38);
-            color: #eafaf1;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid rgba(46, 205, 123, 0.42);
+            color: #06251c;
             font-size: 0.78rem;
             font-weight: 600;
-            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 12px rgba(6, 37, 28, 0.06);
         }
 
-        .showcase-pill i {
-            color: var(--lm-accent);
+        .showcase-pill svg {
+            color: #10b981;
+            flex-shrink: 0;
         }
 
         /* Dashboard Transition Overlay - Seragam dengan Header & Footer PCB SVG */
@@ -812,7 +813,7 @@
             </defs>
 
             <!-- Jalur PCB (statis) -->
-            <g fill="none" stroke="rgba(46,205,123,.26)" stroke-width="1.8" stroke-linejoin="round">
+            <g fill="none" stroke="rgba(46,205,123,.28)" stroke-width="1.8" stroke-linejoin="round">
                 <path pathLength="1000" d="M0 120H260L300 80H620L660 120H980L1020 80H1380L1420 120H1600" />
                 <path pathLength="1000" d="M0 280H190L230 320H540L580 280H920L960 320H1260L1300 280H1600" />
                 <path pathLength="1000" d="M0 540H320L360 500H720L760 540H1140L1180 500H1440L1480 540H1600" />
@@ -820,7 +821,7 @@
             </g>
 
             <!-- Pulsa data mengalir di jalur PCB -->
-            <g fill="none" stroke="#7dffb8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".82">
+            <g fill="none" stroke="#2ecd7b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".9">
                 <path class="lm-flow" style="--d:7s" pathLength="1000"
                     d="M0 120H260L300 80H620L660 120H980L1020 80H1380L1420 120H1600" />
                 <path class="lm-flow" style="--d:9s;--dl:-3s" pathLength="1000"
@@ -831,8 +832,8 @@
                     d="M0 780H240L280 740H640L680 780H1040L1080 740H1380L1420 780H1600" />
             </g>
 
-            <!-- Ikon sparepart & aksesoris HP -->
-            <g fill="none" stroke="rgba(150,255,200,.52)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Ikon sparepart & aksesoris -->
+            <g fill="none" stroke="rgba(16,185,129,.48)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <!-- HP + kilau tempered glass -->
                 <g transform="translate(120 165)">
                     <g class="lm-anim lm-float" style="--d:7s">
@@ -986,8 +987,10 @@
             </g>
         </svg>
         <div class="transition-box">
-            <div class="transition-check">
-                <i class="fa fa-check"></i>
+            <div class="transition-check" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
             </div>
             <div class="transition-title">Login Berhasil</div>
             <div class="transition-subtitle">Mengalihkan ke Dashboard...</div>
@@ -1011,12 +1014,12 @@
 
                     <div id="error-message"
                         class="hidden mt-4 p-3 rounded-lg text-sm font-medium text-left"
-                        style="background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45); color: #fecaca;">
+                        style="background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c;">
                     </div>
 
                     @if ($errors->any())
                         <div class="mt-4 p-3 rounded-lg text-sm font-medium text-left"
-                            style="background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45); color: #fecaca;">
+                            style="background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c;">
                             @foreach ($errors->all() as $error)
                                 <p class="mb-0">{{ $error }}</p>
                             @endforeach
@@ -1028,7 +1031,12 @@
                     <div class="futuristic-field">
                         <label for="username" class="futuristic-label">Username</label>
                         <div class="futuristic-input-wrap">
-                            <i class="fa fa-user futuristic-input-icon"></i>
+                            <span class="futuristic-input-icon" aria-hidden="true">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                            </span>
                             <input type="text" id="username" name="username" autocomplete="username"
                                 class="futuristic-input" placeholder="Masukkan username" />
                         </div>
@@ -1037,7 +1045,12 @@
                     <div class="futuristic-field">
                         <label for="password" class="futuristic-label">Kata Sandi</label>
                         <div class="futuristic-input-wrap">
-                            <i class="fa fa-lock futuristic-input-icon"></i>
+                            <span class="futuristic-input-icon" aria-hidden="true">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                </svg>
+                            </span>
                             <input type="password" id="password" name="password" autocomplete="current-password"
                                 class="futuristic-input" placeholder="Masukkan kata sandi" />
                             <button type="button" id="togglePassword" class="toggle-password-btn"
@@ -1061,11 +1074,16 @@
 
                     <button type="submit" id="btn-login" class="btn-futuristic-login">
                         <span class="btn-label">Masuk</span>
-                        <span class="btn-arrow-icon"><i class="fa fa-arrow-right"></i></span>
+                        <span class="btn-arrow-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </span>
                     </button>
                 </form>
 
-                <p class="text-center text-xs mt-6" style="color: #9dffcb; opacity: 0.75;">
+                <p class="text-center text-xs mt-6" style="color: #64748b;">
                     &copy; {{ now()->year }} &bull; All Rights Reserved
                 </p>
             </div>
@@ -1073,7 +1091,7 @@
             <!-- Right: Futuristic Feature Showcase (visible on desktop) -->
             <div class="showcase-panel">
                 <div class="showcase-visual">
-                    <img src="{{ asset('images/shapes/login.svg') }}" alt="Ilustrasi Aplikasi" />
+                    <img src="{{ asset('images/shapes/login.svg') }}?v={{ filemtime(public_path('images/shapes/login.svg')) }}" alt="Ilustrasi Aplikasi" />
                 </div>
                 <h2 class="showcase-title">
                     Transaksi, Pengiriman &amp; Penjualan
@@ -1083,9 +1101,18 @@
                     serta menyajikan laporan pendapatan yang akurat.
                 </p>
                 <div class="showcase-pills">
-                    <span class="showcase-pill"><i class="fa fa-bolt"></i> Cepat &amp; Real-time</span>
-                    <span class="showcase-pill"><i class="fa fa-shield-alt"></i> Akses Aman</span>
-                    <span class="showcase-pill"><i class="fa fa-chart-line"></i> Laporan Terperinci</span>
+                    <span class="showcase-pill">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                        Cepat &amp; Real-time
+                    </span>
+                    <span class="showcase-pill">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                        Akses Aman
+                    </span>
+                    <span class="showcase-pill">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+                        Laporan Terperinci
+                    </span>
                 </div>
             </div>
         </div>
@@ -1167,7 +1194,7 @@
                 $btn.prop('disabled', false)
                     .removeClass('is-loading')
                     .removeAttr('aria-busy')
-                    .html('<span class="btn-label">Masuk</span><span class="btn-arrow-icon"><i class="fa fa-arrow-right"></i></span>');
+                    .html('<span class="btn-label">Masuk</span><span class="btn-arrow-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span>');
             }
         }
 

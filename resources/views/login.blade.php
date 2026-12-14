@@ -767,24 +767,24 @@
         /* ====== DARK THEME (html.gss-dark) UNTUK HALAMAN LOGIN & TRANSISI ====== */
         html.gss-dark,
         html.gss-dark body {
-            background: linear-gradient(135deg, var(--lm-bg-1) 0%, var(--lm-bg-2) 60%, var(--lm-bg-3) 100%) !important;
-            color: var(--lm-text) !important;
+            background: #0b131e !important;
+            color: #e2e8f0 !important;
         }
 
         html.gss-dark .login-theme-toggle {
-            background: rgba(6, 37, 28, 0.85);
-            color: #eafaf1;
-            border-color: rgba(46, 205, 123, 0.5);
+            background: rgba(17, 27, 39, 0.9);
+            color: #f8fafc;
+            border-color: rgba(148, 163, 184, 0.35);
         }
 
         html.gss-dark .login-glass-card {
-            background: rgba(6, 37, 28, 0.84);
-            border-color: rgba(46, 205, 123, 0.42);
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65), 0 0 40px rgba(46, 205, 123, 0.14);
+            background: rgba(17, 27, 39, 0.88);
+            border-color: rgba(46, 205, 123, 0.32);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65), 0 0 36px rgba(46, 205, 123, 0.08);
         }
 
         html.gss-dark .brand-badge {
-            background: rgba(46, 205, 123, 0.14);
+            background: rgba(46, 205, 123, 0.12);
             color: var(--lm-mint);
         }
 
@@ -793,65 +793,65 @@
         }
 
         html.gss-dark .login-subtitle {
-            color: #b6e8cf;
+            color: #94a3b8;
         }
 
         html.gss-dark .futuristic-label {
-            color: #d1fae5;
+            color: #cbd5e1;
         }
 
         html.gss-dark .futuristic-input {
-            background: rgba(4, 24, 18, 0.82);
-            border-color: rgba(46, 205, 123, 0.32);
-            color: #ffffff;
+            background: #0f172a;
+            border-color: #334155;
+            color: #f8fafc;
         }
 
         html.gss-dark .futuristic-input::placeholder {
-            color: #6ee7b7;
-            opacity: 0.45;
+            color: #64748b;
+            opacity: 1;
         }
 
         html.gss-dark .futuristic-input:focus {
-            background: rgba(4, 24, 18, 0.96);
+            background: #0f172a;
             border-color: var(--lm-accent);
         }
 
         html.gss-dark .toggle-password-btn {
-            color: #a7f3d0;
+            color: #94a3b8;
         }
 
         html.gss-dark .showcase-title {
-            background: linear-gradient(135deg, #ffffff 0%, #9dffcb 60%, #2ecd7b 100%);
+            background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 55%, #2ecd7b 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
         html.gss-dark .showcase-desc {
-            color: #b6e8cf;
+            color: #94a3b8;
         }
 
         html.gss-dark .showcase-pill {
-            background: rgba(6, 37, 28, 0.78);
-            border-color: rgba(46, 205, 123, 0.4);
-            color: #eafaf1;
+            background: rgba(17, 27, 39, 0.85);
+            border-color: #334155;
+            color: #e2e8f0;
         }
 
         html.gss-dark .login-transition-overlay {
-            background: linear-gradient(135deg, var(--lm-bg-1) 0%, var(--lm-bg-2) 65%, var(--lm-bg-3) 100%);
+            background: #0b131e;
         }
 
         html.gss-dark .transition-box {
-            background: rgba(6, 37, 28, 0.86);
-            border-color: rgba(46, 205, 123, 0.45);
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(46, 205, 123, 0.18);
+            background: rgba(17, 27, 39, 0.92);
+            border-color: rgba(46, 205, 123, 0.35);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 0 0 36px rgba(46, 205, 123, 0.12);
         }
 
         html.gss-dark .transition-title {
-            color: #ffffff;
+            color: #f8fafc;
         }
 
         html.gss-dark .transition-subtitle {
-            color: #b6e8cf;
+            color: #94a3b8;
         }
 
         html.gss-dark .swal2-popup {

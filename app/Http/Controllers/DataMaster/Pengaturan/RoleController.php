@@ -79,6 +79,7 @@ class RoleController extends Controller
                 'id' => $item['id'],
                 'nama_level' => $item->name,
                 'informasi' => $item->informasi,
+                'bisa_pindah_toko' => (int) $item->id === 1 ? true : (bool) ($item->bisa_pindah_toko ?? false),
             ];
         });
 
@@ -114,6 +115,7 @@ class RoleController extends Controller
             $role = Role::create([
                 'name' => $request->nama_level,
                 'informasi' => $request->informasi,
+                'bisa_pindah_toko' => $request->boolean('bisa_pindah_toko'),
                 'guard_name' => 'web',
             ]);
 
@@ -153,11 +155,16 @@ class RoleController extends Controller
                 'informasi.required' => 'Informasi tidak boleh kosong.',
             ]);
 
+            DB::beginTransaction();
+
             $data = Role::findOrFail($request->id);
+            $originalData = Arr::except($data->toArray(), ['id', 'created_at', 'updated_at']);
+            $isSuperAdmin = (int) $data->id === 1;
 
             $updateData = [
                 'name' => $request->nama_level,
                 'informasi' => $request->informasi,
+                'bisa_pindah_toko' => $isSuperAdmin ? true : $request->boolean('bisa_pindah_toko'),
             ];
 
             $changedData = [];
@@ -202,6 +209,10 @@ class RoleController extends Controller
     {
         $data = Role::findOrFail($request->id);
 
+        if ((int) $data->id === 1) {
+            return $this->error(403, 'Role Super Admin tidak dapat dihapus.');
+        }
+
         try {
             DB::beginTransaction();
 
@@ -243,7 +254,10 @@ class RoleController extends Controller
     public function getHakAksesUser($id)
     {
         $level = \Spatie\Permission\Models\Role::findOrFail($id);
-        $assignedPermissions = $level->permissions->pluck('name')->toArray();
+        $isSuperAdmin = (int) $level->id === 1;
+        $assignedPermissions = $isSuperAdmin
+            ? Permission::pluck('name')->toArray()
+            : $level->permissions->pluck('name')->toArray();
 
         $methodOrder = ['GET' => 1, 'POST' => 2, 'PUT' => 3, 'DELETE' => 4];
 
@@ -292,6 +306,7 @@ class RoleController extends Controller
             'status' => 200,
             'data' => [
                 'level' => $level,
+                'is_super_admin' => $isSuperAdmin,
                 'permissions_grouped' => $permissionsGrouped,
                 'assigned_permissions' => $assignedPermissions,
             ],
@@ -322,6 +337,13 @@ class RoleController extends Controller
 
     public function createHakAksesUser(Request $request, $id)
     {
+        if ((int) $id === 1) {
+            return response()->json([
+                'status' => 403,
+                'message' => 'Hak akses Super Admin tidak dapat diubah.',
+            ], 403);
+        }
+
         $level = \Spatie\Permission\Models\Role::findOrFail($id);
         $permissions = $request->input('permissions', []);
         $level->syncPermissions($permissions);

@@ -9,8 +9,8 @@ class SetActiveTokoContext
 {
     public function handle(Request $request, Closure $next)
     {
-        // Cek apakah user sedang login dan memiliki role_id = 1 (Super Admin)
-        if (auth()->check() && auth()->user()->role_id == 1) {
+        // Cek apakah user sedang login dan memiliki izin pindah toko
+        if (auth()->check() && auth()->user()->canSwitchToko()) {
 
             // Cek apakah ada toko pilihan yang tersimpan di Session
             if (session()->has('active_toko_id')) {

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Spatie\Permission\Middleware\PermissionMiddleware as MiddlewarePermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware as MiddlewareRoleMiddleware;
@@ -27,5 +28,9 @@ class AppServiceProvider extends ServiceProvider
         $router->aliasMiddleware('permission', MiddlewarePermissionMiddleware::class);
         $router->aliasMiddleware('role', MiddlewareRoleMiddleware::class);
         $router->aliasMiddleware('role_or_permission', MiddlewareRoleOrPermissionMiddleware::class);
+
+        Gate::before(function ($user, $ability) {
+            return (int) ($user->role_id ?? 0) === 1 ? true : null;
+        });
     }
 }

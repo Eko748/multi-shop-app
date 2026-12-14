@@ -1,7 +1,7 @@
 @php
     $apk = env('APP_NAME', 'GSS');
 
-    if (auth()->user()->role_id == 1) {
+    if (auth()->user()->canSwitchToko()) {
         $activeTokoId = session('active_toko_id', 'ALL');
 
         if ($activeTokoId !== 'ALL') {

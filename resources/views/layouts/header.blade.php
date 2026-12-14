@@ -1,6 +1,7 @@
 @php
     $catatanCount = auth()->user()->catatanBelumDibaca()->count();
-    $daftarToko = Auth::user()->role_id == 1 ? \App\Models\Toko::all() : collect();
+    $canSwitchToko = Auth::user()->canSwitchToko();
+    $daftarToko = $canSwitchToko ? \App\Models\Toko::all() : collect();
     $activeTokoId = session('active_toko_id', Auth::user()->toko_id ?? 'ALL');
     $tokoSingkatan = session('active_toko_singkatan', Auth::user()->toko->singkatan ?? 'APP');
     $userLocationName = session('user_location_name');
@@ -527,7 +528,7 @@
                             <div class="site-tag d-flex align-items-center">
                                 <span class="text-truncate" style="max-width: 80px;">{{ Auth::user()->nama }}</span>
 
-                                @if (Auth::user()->role_id == 1)
+                                @if ($canSwitchToko)
                                     <select id="selectTokoHeader" onchange="switchTokoHeader(this.value)"
                                         aria-label="Pilih toko" class="custom-select custom-select-sm ml-1"
                                         style="width: 70px; height: 22px; padding: 0 16px 0 6px; font-size: 10px; font-weight: bold; background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #cbd5e1; border-radius: 4px; cursor: pointer;">

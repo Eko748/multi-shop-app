@@ -16,6 +16,7 @@
         ['text' => '<span>Hak Akses</span>', 'class' => 'text-wrap align-top text-nowrap'],
         ['text' => 'Level User', 'class' => 'text-wrap align-top text-nowrap'],
         ['text' => 'Informasi', 'class' => 'text-wrap align-top'],
+        ['text' => 'Pindah Toko', 'class' => 'text-center text-wrap align-top text-nowrap'],
         ['text' => '<span class=\'mr-2\'>Action</span>', 'class' => 'text-wrap align-top text-right'],
     ]">
         <x-slot:header>
@@ -90,11 +91,16 @@
                 </a>`;
 
             let action_buttons = ButtonBuilder.buildActionGroup([edit_button, delete_button]);
+            let bisaPindahToko = Number(data?.id) === 1 || Boolean(data?.bisa_pindah_toko);
+            let bisa_pindah_toko_badge = bisaPindahToko
+                ? '<span class="badge badge-success">Ya</span>'
+                : '<span class="badge badge-secondary">Tidak</span>';
 
             return {
                 id: data?.id ?? '-',
                 nama_level: data?.nama_level ?? '-',
                 informasi: data?.informasi ?? '-',
+                bisa_pindah_toko_badge,
                 access_button,
                 action_buttons
             };
@@ -124,6 +130,10 @@
                     {
                         key: 'informasi',
                         class: 'align-center text-dark text-wrap w-100'
+                    },
+                    {
+                        key: 'bisa_pindah_toko_badge',
+                        class: 'align-center text-dark text-center text-nowrap'
                     },
                     {
                         key: 'action_buttons',
@@ -185,6 +195,17 @@
                                         <textarea id="informasi" name="informasi" placeholder="Contoh : Karyawan Toko" class="form-control"></textarea>
                                     </div>
                                 </div>
+                                <div class="col-md-12">
+                                    <div class="form-group mb-0">
+                                        <div class="custom-control custom-switch">
+                                            <input type="checkbox" class="custom-control-input" id="bisa_pindah_toko" name="bisa_pindah_toko" value="1">
+                                            <label class="custom-control-label" for="bisa_pindah_toko">Izinkan Pindah Toko</label>
+                                        </div>
+                                        <small id="bisa_pindah_toko_note" class="form-text text-muted d-none">
+                                            Role Super Admin selalu memiliki akses pindah toko dan tidak dapat diubah.
+                                        </small>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -193,8 +214,12 @@
             await $('#form-data').html(formContent);
 
             if (mode === 'edit') {
+                const isSuperAdmin = Number(data.id) === 1;
                 $('#nama_level').val(data.nama_level);
                 $('#informasi').val(data.informasi);
+                $('#bisa_pindah_toko').prop('checked', isSuperAdmin ? true : Boolean(data.bisa_pindah_toko));
+                $('#bisa_pindah_toko').prop('disabled', isSuperAdmin);
+                $('#bisa_pindah_toko_note').toggleClass('d-none', !isSuperAdmin);
 
                 if ($('#form-data input[name="id"]').length === 0) {
                     $('<input>').attr({

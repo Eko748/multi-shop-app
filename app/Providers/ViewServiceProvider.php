@@ -15,17 +15,29 @@ class ViewServiceProvider extends ServiceProvider
             $user = Auth::user();
             if (!$user) return;
 
-            $permissions = DB::table('role_has_permissions')
-                ->join('permissions', 'role_has_permissions.permission_id', '=', 'permissions.id')
-                ->join('menus', 'permissions.menu_id', '=', 'menus.id')
-                ->where('role_has_permissions.role_id', $user->role_id)
-                ->select(
-                    'permissions.id as permission_id',
-                    'permissions.name as permission_name',
-                    'menus.id as menu_id',
-                    'menus.slug as menu_slug'
-                )
-                ->get();
+            if ((int) $user->role_id === 1) {
+                $permissions = DB::table('permissions')
+                    ->leftJoin('menus', 'permissions.menu_id', '=', 'menus.id')
+                    ->select(
+                        'permissions.id as permission_id',
+                        'permissions.name as permission_name',
+                        'menus.id as menu_id',
+                        'menus.slug as menu_slug'
+                    )
+                    ->get();
+            } else {
+                $permissions = DB::table('role_has_permissions')
+                    ->join('permissions', 'role_has_permissions.permission_id', '=', 'permissions.id')
+                    ->join('menus', 'permissions.menu_id', '=', 'menus.id')
+                    ->where('role_has_permissions.role_id', $user->role_id)
+                    ->select(
+                        'permissions.id as permission_id',
+                        'permissions.name as permission_name',
+                        'menus.id as menu_id',
+                        'menus.slug as menu_slug'
+                    )
+                    ->get();
+            }
 
             // Gabungkan menu_id dan menu_slug
             $menuIdentifiers = collect();

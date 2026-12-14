@@ -81,8 +81,8 @@ class AuthController extends Controller
                     session()->forget(['user_location_name', 'user_location_full']);
                 }
 
-                // Cek jika Super Admin / Level 1
-                if ($user->id_level == 1 || $user->role_id == 1) {
+                // Cek jika role user memiliki izin pindah toko
+                if ($user->canSwitchToko()) {
                     $daftarToko = Toko::select('id', 'nama', 'singkatan', 'alamat', 'mitra', 'parent_id')->get();
 
                     if ($daftarToko->count() > 1) {
@@ -148,6 +148,15 @@ class AuthController extends Controller
 
     public function selectToko(Request $request)
     {
+        $user = Auth::user();
+        if (! $user || ! $user->canSwitchToko()) {
+            return response()->json([
+                'status_code' => 403,
+                'error' => true,
+                'message' => 'Anda tidak memiliki izin untuk memilih toko.',
+            ], 403);
+        }
+
         $request->validate([
             'toko_id' => 'required'
         ]);
@@ -209,6 +218,14 @@ class AuthController extends Controller
 
     public function switchToko(Request $request)
     {
+        $user = Auth::user();
+        if (! $user || ! $user->canSwitchToko()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda tidak memiliki izin untuk pindah toko.',
+            ], 403);
+        }
+
         $tokoId = $request->input('toko_id');
 
         if ($tokoId === 'ALL') {

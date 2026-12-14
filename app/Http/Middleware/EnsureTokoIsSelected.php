@@ -14,8 +14,8 @@ class EnsureTokoIsSelected
         if (Auth::check()) {
             $user = Auth::user();
 
-            // Jika Super Admin / Level 1 tetapi belum punya active_toko_id di session
-            if (($user->id_level == 1 || $user->role_id == 1) && (!session()->has('active_toko_id') || session('pending_toko_selection'))) {
+            // Jika user memiliki izin pindah toko tetapi belum punya active_toko_id di session
+            if ($user->canSwitchToko() && (! session()->has('active_toko_id') || session('pending_toko_selection'))) {
 
                 // Logout paksa dan hapus session
                 Auth::logout();

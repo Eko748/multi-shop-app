@@ -135,13 +135,25 @@
 
             if (getDataRest.status === 200) {
                 const data = getDataRest.data.data;
+                const isSuperAdmin = Boolean(data.is_super_admin) || Number(data.level?.id) === 1;
+                const disabledAttr = isSuperAdmin ? 'disabled' : '';
+
                 $('#nama_level_user').html(
                     `<span class="font-weight-bold text-primary">${data.level.name || ''}</span>`);
 
                 let html = '';
+                if (isSuperAdmin) {
+                    html += `
+                    <div class="col-12 mb-3">
+                        <div class="alert alert-info mb-0">
+                            <i class="fa fa-lock mr-1"></i> Role <strong>Super Admin</strong> memiliki akses penuh ke seluruh sistem dan hak aksesnya tidak dapat diubah.
+                        </div>
+                    </div>`;
+                }
+
                 data.permissions_grouped.forEach((group, index) => {
                     const collapseId = `collapseMenu${index}`;
-                    const allChecked = group.permissions.every(perm =>
+                    const allChecked = isSuperAdmin || group.permissions.every(perm =>
                         data.assigned_permissions.includes(perm.name)
                     );
 
@@ -151,7 +163,7 @@
                     <div class="col-12 mt-1 mb-2">
                         <div class="permission-group-header d-flex align-items-center justify-content-start">
                             <div class="form-check mr-2 ml-1">
-                                <input type="checkbox" class="form-check-input check-all-group" id="check_all_group_${index}" data-group-index="${index}" ${isGroupChecked}>
+                                <input type="checkbox" class="form-check-input check-all-group" id="check_all_group_${index}" data-group-index="${index}" ${isGroupChecked} ${disabledAttr}>
                             </div>
                             <div class="toggle-collapse flex-grow-1" data-toggle="collapse" data-target="#${collapseId}" aria-expanded="true" aria-controls="${collapseId}">
                                 <div class="permission-group-title d-flex justify-content-between align-items-center">
@@ -164,12 +176,12 @@
                             <div class="row mt-1 ml-1">`;
 
                     group.permissions.forEach(perm => {
-                        const isChecked = data.assigned_permissions.includes(perm.name) ? 'checked' :
+                        const isChecked = (isSuperAdmin || data.assigned_permissions.includes(perm.name)) ? 'checked' :
                             '';
                         html += `
                         <div class="col-lg-4 col-md-6 col-sm-12 mt-1 mb-1">
                             <div class="form-check d-flex align-items-center">
-                                <input class="form-check-input permission-checkbox" type="checkbox" value="${perm.name}" data-group-index="${index}" id="perm_${perm.id}" ${isChecked}>
+                                <input class="form-check-input permission-checkbox" type="checkbox" value="${perm.name}" data-group-index="${index}" id="perm_${perm.id}" ${isChecked} ${disabledAttr}>
                                 <label class="form-check-label mb-0 permission-text-ellipsis" for="perm_${perm.id}" data-toggle="tooltip" data-placement="top" title="${perm.name}">
                                     <sup class="badge badge-method method-${(perm.method ?? '').toLowerCase()}">${perm.method ?? ''}</sup>
                                     ${perm.alias ? `<span class="permission-alias">${perm.alias}</span>` : perm.name}
@@ -185,7 +197,11 @@
                 });
 
                 $('#list-permission').html(html);
-                $('#formHakAkses button[type="submit"]').show();
+                if (isSuperAdmin) {
+                    $('#formHakAkses button[type="submit"]').hide();
+                } else {
+                    $('#formHakAkses button[type="submit"]').show();
+                }
                 $('[data-toggle="tooltip"]').tooltip();
             } else {
                 $('#list-permission').html('<div class="col-12 text-danger">Gagal memuat data.</div>');
@@ -195,6 +211,10 @@
         async function createHakAksesUser() {
             $('#formHakAkses').on('submit', async function(e) {
                 e.preventDefault();
+                if (Number(idLevelUser) === 1) {
+                    notificationAlert('warning', 'Pemberitahuan', 'Hak akses Super Admin tidak dapat diubah.');
+                    return;
+                }
                 const $btn = $(this).find('button[type="submit"]');
                 const originalHTML = $btn.html();
 

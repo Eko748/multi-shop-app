@@ -23,9 +23,20 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+    public function canSwitchToko(): bool
+    {
+        if ((int) $this->role_id === 1) {
+            return true;
+        }
+
+        $role = $this->relationLoaded('leveluser') ? $this->leveluser : $this->leveluser()->first();
+
+        return (bool) ($role->bisa_pindah_toko ?? false);
+    }
+
     public function getTokoIdAttribute($value)
     {
-        if ($this->role_id == 1 && session()->has('active_toko_id')) {
+        if ($this->canSwitchToko() && session()->has('active_toko_id')) {
             return session('active_toko_id');
         }
 
@@ -60,16 +71,28 @@ class User extends Authenticatable
 
     public function getAllPermissionsAttribute()
     {
+        if ((int) $this->role_id === 1) {
+            return Permission::all();
+        }
+
         return $this->role ? $this->role->permissions : collect([]);
     }
 
     public function hasPermission($permissionName)
     {
+        if ((int) $this->role_id === 1) {
+            return true;
+        }
+
         return $this->getAllPermissionsAttribute()->contains('name', $permissionName);
     }
 
     public function hasPermissionTo($permission)
     {
+        if ((int) $this->role_id === 1) {
+            return true;
+        }
+
         return $this->role && $this->role->permissions->contains('name', $permission);
     }
 }

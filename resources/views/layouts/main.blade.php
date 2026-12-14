@@ -28,6 +28,12 @@
     @stack('styles')
     @yield('css')
     <script>
+        (function() {
+            if (localStorage.getItem('gss_theme') === 'dark') {
+                document.documentElement.classList.add('gss-dark');
+            }
+        })();
+
         window.ALL = null;
 
         document.onreadystatechange = function() {

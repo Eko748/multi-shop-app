@@ -579,6 +579,11 @@
                                 <i class="fa fa-volume-up mr-2 text-success" id="soundToggleIconMobile"></i>
                                 <span id="soundToggleTextMobile">Suara: Aktif</span>
                             </a>
+                            <a href="#!" id="themeToggleBtnMobile" onclick="toggleGssTheme()"
+                                class="dropdown-item d-flex align-items-center py-2">
+                                <i class="fa fa-moon mr-2 text-warning" id="themeToggleIconMobile"></i>
+                                <span id="themeToggleTextMobile">Tema: Terang</span>
+                            </a>
                             <a href="#!" id="fullscreenBtnMobile"
                                 class="dropdown-item d-flex align-items-center py-2">
                                 <i class="feather icon-maximize mr-2 text-info"></i> Perluas Layar
@@ -625,6 +630,11 @@
                                 title="Suara Notifikasi: Aktif (Klik untuk matikan)">
                                 <i class="fa fa-volume-up text-success" id="soundToggleIcon"></i>
                             </button>
+                            <button type="button" class="neu-btn" id="themeToggleBtn"
+                                onclick="toggleGssTheme()"
+                                title="Ganti Tema (Terang / Gelap)">
+                                <i class="fa fa-moon" id="themeToggleIcon"></i>
+                            </button>
                             <button class="neu-btn" id="fullscreenBtn" title="Perluas layar">
                                 <i class="feather icon-maximize"></i>
                             </button>
@@ -664,6 +674,72 @@
 </div>
 
 <script>
+    function syncThemeToggleUI() {
+        const isDark = document.documentElement.classList.contains('gss-dark');
+        const desktopBtn = document.getElementById('themeToggleBtn');
+        const desktopIcon = document.getElementById('themeToggleIcon');
+        const mobileIcon = document.getElementById('themeToggleIconMobile');
+        const mobileText = document.getElementById('themeToggleTextMobile');
+
+        if (desktopBtn && desktopIcon) {
+            desktopIcon.className = isDark ? 'fa fa-sun text-warning' : 'fa fa-moon';
+            desktopBtn.title = isDark ? 'Tema: Gelap (Klik untuk Terang)' : 'Tema: Terang (Klik untuk Gelap)';
+            desktopBtn.classList.toggle('active', isDark);
+        }
+
+        if (mobileIcon && mobileText) {
+            mobileIcon.className = isDark ? 'fa fa-sun mr-2 text-warning' : 'fa fa-moon mr-2 text-secondary';
+            mobileText.textContent = isDark ? 'Tema: Gelap' : 'Tema: Terang';
+        }
+    }
+
+    function toggleGssTheme() {
+        const isDark = document.documentElement.classList.toggle('gss-dark');
+        localStorage.setItem('gss_theme', isDark ? 'dark' : 'light');
+        syncThemeToggleUI();
+    }
+
+    function playLogoutSound() {
+        if (localStorage.getItem('gss_sound_enabled') === 'false') return;
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+
+        try {
+            const ctx = new Ctx();
+            if (ctx.state === 'suspended') {
+                ctx.resume().catch(() => {});
+            }
+
+            const notes = [
+                { freq: 783.99, offset: 0.00, dur: 0.12, type: 'triangle', gain: 0.16 }, // G5
+                { freq: 659.25, offset: 0.09, dur: 0.14, type: 'triangle', gain: 0.15 }, // E5
+                { freq: 523.25, offset: 0.18, dur: 0.24, type: 'sine', gain: 0.17 },     // C5
+            ];
+
+            notes.forEach((n) => {
+                const now = ctx.currentTime + n.offset;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = n.type;
+                osc.frequency.setValueAtTime(n.freq, now);
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.exponentialRampToValueAtTime(n.gain, now + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + n.dur);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + n.dur + 0.02);
+            });
+        } catch (e) {}
+    }
+
+    function submitLogoutWithSound(logoutForm) {
+        playLogoutSound();
+        setTimeout(() => {
+            logoutForm.submit();
+        }, 320);
+    }
+
     function confirmLogout(event) {
         if (event) event.preventDefault();
         const logoutForm = document.getElementById('logout-form');
@@ -682,7 +758,7 @@
                 reverseButtons: true,
             }).then((result) => {
                 if (result && result.isConfirmed) {
-                    logoutForm.submit();
+                    submitLogoutWithSound(logoutForm);
                 }
             });
             return;
@@ -701,18 +777,19 @@
                 reverseButtons: true,
             }).then((isConfirmed) => {
                 if (isConfirmed) {
-                    logoutForm.submit();
+                    submitLogoutWithSound(logoutForm);
                 }
             }).catch(function() {});
             return;
         }
 
         if (window.confirm('Apakah Anda yakin ingin keluar dari aplikasi?')) {
-            logoutForm.submit();
+            submitLogoutWithSound(logoutForm);
         }
     }
 
     document.addEventListener('DOMContentLoaded', function() {
+        syncThemeToggleUI();
         /* ---- Dropdown mobile ---- */
         const btn = document.getElementById('lumoaMobileBtn');
         const menu = document.getElementById('lumoaMobileContent');

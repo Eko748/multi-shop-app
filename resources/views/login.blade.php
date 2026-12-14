@@ -21,6 +21,12 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
 
     <script>
+        (function() {
+            if (localStorage.getItem('gss_theme') === 'dark') {
+                document.documentElement.classList.add('gss-dark');
+            }
+        })();
+
         document.onreadystatechange = function() {
             var state = document.readyState;
             if (state == 'complete') {
@@ -731,6 +737,151 @@
             backdrop-filter: blur(8px);
         }
 
+        /* Tombol Ganti Tema di Halaman Login */
+        .login-theme-toggle {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            z-index: 20;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.5rem 0.9rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(46, 205, 123, 0.45);
+            background: rgba(255, 255, 255, 0.92);
+            color: #06251c;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(6, 37, 28, 0.12);
+            backdrop-filter: blur(10px);
+            transition: transform 0.2s ease, background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .login-theme-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(46, 205, 123, 0.25);
+        }
+
+        /* ====== DARK THEME (html.gss-dark) UNTUK HALAMAN LOGIN & TRANSISI ====== */
+        html.gss-dark,
+        html.gss-dark body {
+            background: linear-gradient(135deg, var(--lm-bg-1) 0%, var(--lm-bg-2) 60%, var(--lm-bg-3) 100%) !important;
+            color: var(--lm-text) !important;
+        }
+
+        html.gss-dark .login-theme-toggle {
+            background: rgba(6, 37, 28, 0.85);
+            color: #eafaf1;
+            border-color: rgba(46, 205, 123, 0.5);
+        }
+
+        html.gss-dark .login-glass-card {
+            background: rgba(6, 37, 28, 0.84);
+            border-color: rgba(46, 205, 123, 0.42);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65), 0 0 40px rgba(46, 205, 123, 0.14);
+        }
+
+        html.gss-dark .brand-badge {
+            background: rgba(46, 205, 123, 0.14);
+            color: var(--lm-mint);
+        }
+
+        html.gss-dark .login-title {
+            color: #ffffff;
+        }
+
+        html.gss-dark .login-subtitle {
+            color: #b6e8cf;
+        }
+
+        html.gss-dark .futuristic-label {
+            color: #d1fae5;
+        }
+
+        html.gss-dark .futuristic-input {
+            background: rgba(4, 24, 18, 0.82);
+            border-color: rgba(46, 205, 123, 0.32);
+            color: #ffffff;
+        }
+
+        html.gss-dark .futuristic-input::placeholder {
+            color: #6ee7b7;
+            opacity: 0.45;
+        }
+
+        html.gss-dark .futuristic-input:focus {
+            background: rgba(4, 24, 18, 0.96);
+            border-color: var(--lm-accent);
+        }
+
+        html.gss-dark .toggle-password-btn {
+            color: #a7f3d0;
+        }
+
+        html.gss-dark .showcase-title {
+            background: linear-gradient(135deg, #ffffff 0%, #9dffcb 60%, #2ecd7b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        html.gss-dark .showcase-desc {
+            color: #b6e8cf;
+        }
+
+        html.gss-dark .showcase-pill {
+            background: rgba(6, 37, 28, 0.78);
+            border-color: rgba(46, 205, 123, 0.4);
+            color: #eafaf1;
+        }
+
+        html.gss-dark .login-transition-overlay {
+            background: linear-gradient(135deg, var(--lm-bg-1) 0%, var(--lm-bg-2) 65%, var(--lm-bg-3) 100%);
+        }
+
+        html.gss-dark .transition-box {
+            background: rgba(6, 37, 28, 0.86);
+            border-color: rgba(46, 205, 123, 0.45);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(46, 205, 123, 0.18);
+        }
+
+        html.gss-dark .transition-title {
+            color: #ffffff;
+        }
+
+        html.gss-dark .transition-subtitle {
+            color: #b6e8cf;
+        }
+
+        html.gss-dark .swal2-popup {
+            background: #0b1b26 !important;
+            color: #e2e8f0 !important;
+            border: 1px solid rgba(46, 205, 123, 0.3) !important;
+        }
+
+        html.gss-dark .swal2-title,
+        html.gss-dark .swal2-title span {
+            color: #f8fafc !important;
+        }
+
+        html.gss-dark .swal2-html-container p {
+            color: #94a3b8 !important;
+        }
+
+        html.gss-dark .toko-card {
+            background: #112230 !important;
+            border-color: #1e3a4c !important;
+        }
+
+        html.gss-dark .toko-card div[style*="color: #0f172a"] {
+            color: #f8fafc !important;
+        }
+
+        html.gss-dark .toko-card div[style*="color: #64748b"] {
+            color: #94a3b8 !important;
+        }
+
         /* Styling Tombol Bulat Close di Pojok Kanan Atas Modal */
         .custom-swal-close-btn {
             position: absolute !important;
@@ -796,6 +947,12 @@
 </head>
 
 <body>
+    <button type="button" id="loginThemeToggleBtn" class="login-theme-toggle" onclick="toggleLoginTheme()"
+        aria-label="Ganti Tema Terang atau Gelap">
+        <span id="loginThemeIcon" aria-hidden="true"></span>
+        <span id="loginThemeLabel">Tema: Terang</span>
+    </button>
+
     <div class="ambient-orb orb-1"></div>
     <div class="ambient-orb orb-2"></div>
 
@@ -1145,6 +1302,29 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <script>
+        function syncLoginThemeUI() {
+            const isDark = document.documentElement.classList.contains('gss-dark');
+            const iconEl = document.getElementById('loginThemeIcon');
+            const labelEl = document.getElementById('loginThemeLabel');
+
+            if (iconEl) {
+                iconEl.innerHTML = isDark
+                    ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>'
+                    : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0b3d2e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+            }
+            if (labelEl) {
+                labelEl.textContent = isDark ? 'Tema: Gelap' : 'Tema: Terang';
+            }
+        }
+
+        function toggleLoginTheme() {
+            const isDark = document.documentElement.classList.toggle('gss-dark');
+            localStorage.setItem('gss_theme', isDark ? 'dark' : 'light');
+            syncLoginThemeUI();
+        }
+
+        document.addEventListener('DOMContentLoaded', syncLoginThemeUI);
+
         const passwordInput = document.getElementById('password');
         const togglePasswordButton = document.getElementById('togglePassword');
         const eyeIcon = document.getElementById('eyeIcon');

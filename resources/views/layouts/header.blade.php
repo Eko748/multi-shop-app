@@ -589,7 +589,7 @@
                             </a>
                             <div class="dropdown-divider"></div>
                             <a href="#!"
-                                onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
+                                onclick="confirmLogout(event);"
                                 class="dropdown-item d-flex align-items-center py-2 text-danger">
                                 <i class="feather icon-log-out mr-2"></i> Keluar
                             </a>
@@ -632,7 +632,7 @@
                                 <i class="feather icon-user"></i>
                             </a>
                             <a href="#!"
-                                onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
+                                onclick="confirmLogout(event);"
                                 class="neu-btn text-danger" title="Logout" style="border: 2px solid #c63333dc;">
                                 <i class="feather icon-log-out"></i>
                             </a>
@@ -664,6 +664,54 @@
 </div>
 
 <script>
+    function confirmLogout(event) {
+        if (event) event.preventDefault();
+        const logoutForm = document.getElementById('logout-form');
+        if (!logoutForm) return;
+
+        if (typeof Swal !== 'undefined' && typeof Swal.fire === 'function') {
+            Swal.fire({
+                title: 'Konfirmasi Logout',
+                text: 'Apakah Anda yakin ingin keluar dari aplikasi?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#e5484d',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Ya, Keluar',
+                cancelButtonText: 'Batal',
+                reverseButtons: true,
+            }).then((result) => {
+                if (result && result.isConfirmed) {
+                    logoutForm.submit();
+                }
+            });
+            return;
+        }
+
+        if (typeof swal === 'function') {
+            swal({
+                title: 'Konfirmasi Logout',
+                text: 'Apakah Anda yakin ingin keluar dari aplikasi?',
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#e5484d',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Ya, Keluar',
+                cancelButtonText: 'Batal',
+                reverseButtons: true,
+            }).then((isConfirmed) => {
+                if (isConfirmed) {
+                    logoutForm.submit();
+                }
+            }).catch(function() {});
+            return;
+        }
+
+        if (window.confirm('Apakah Anda yakin ingin keluar dari aplikasi?')) {
+            logoutForm.submit();
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
         /* ---- Dropdown mobile ---- */
         const btn = document.getElementById('lumoaMobileBtn');

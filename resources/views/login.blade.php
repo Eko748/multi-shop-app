@@ -39,13 +39,13 @@
 
     <style>
         :root {
-            --futuristic-bg-1: #04151f;
-            --futuristic-bg-2: #072822;
-            --futuristic-bg-3: #0a1930;
-            --futuristic-accent: #2ecd7b;
-            --futuristic-cyan: #06b6d4;
-            --futuristic-blue: #3b82f6;
-            --futuristic-border: rgba(56, 189, 248, 0.22);
+            --lm-bg-1: #06251c;
+            --lm-bg-2: #0b3d2e;
+            --lm-bg-3: #0f5a40;
+            --lm-accent: #2ecd7b;
+            --lm-mint: #7dffb8;
+            --lm-soft: #9dffcb;
+            --lm-text: #eafaf1;
         }
 
         * {
@@ -58,34 +58,122 @@
             padding: 0;
             min-height: 100%;
             font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background: radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.16) 0%, transparent 45%),
-                radial-gradient(circle at 85% 15%, rgba(59, 130, 246, 0.22) 0%, transparent 48%),
-                radial-gradient(circle at 75% 85%, rgba(6, 182, 212, 0.16) 0%, transparent 45%),
-                linear-gradient(135deg, var(--futuristic-bg-1) 0%, var(--futuristic-bg-2) 50%, var(--futuristic-bg-3) 100%);
-            color: #e2e8f0;
+            background: linear-gradient(135deg, var(--lm-bg-1) 0%, var(--lm-bg-2) 60%, var(--lm-bg-3) 100%);
+            color: var(--lm-text);
             overflow-x: hidden;
         }
 
-        /* Cyber grid background */
-        .cyber-grid {
+        /* ====== Background SVG seragam dengan Header & Footer ====== */
+        .lm-login-bg {
             position: fixed;
             inset: 0;
-            background-image:
-                linear-gradient(to right, rgba(46, 205, 123, 0.06) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
-            background-size: 44px 44px;
-            mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.9) 25%, transparent 80%);
-            -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.9) 25%, transparent 80%);
+            overflow: hidden;
             pointer-events: none;
             z-index: 0;
         }
 
-        /* Ambient glowing orbs */
+        .lm-login-svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .lm-login-svg .lm-anim,
+        .lm-transition-svg .lm-anim {
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        .lm-float {
+            animation: lmFloat var(--d, 7s) ease-in-out var(--dl, 0s) infinite;
+        }
+
+        .lm-spin {
+            animation: lmSpin var(--d, 14s) linear infinite;
+        }
+
+        .lm-spin-rev {
+            animation: lmSpin var(--d, 10s) linear infinite reverse;
+        }
+
+        .lm-pulse {
+            animation: lmPulse 2.4s ease-in-out var(--dl, 0s) infinite;
+        }
+
+        .lm-charge {
+            transform-origin: left center;
+            animation: lmCharge 4s ease-in-out infinite;
+        }
+
+        .lm-flow {
+            stroke-dasharray: 55 945;
+            animation: lmFlow var(--d, 6s) linear var(--dl, 0s) infinite;
+        }
+
+        .lm-flow-fast {
+            stroke-dasharray: 75 925;
+            animation: lmFlow var(--d, 2.8s) linear var(--dl, 0s) infinite;
+        }
+
+        .lm-sweep {
+            animation: lmSweep 11s ease-in-out infinite;
+        }
+
+        .lm-shine {
+            animation: lmShine 5s ease-in-out infinite;
+        }
+
+        @keyframes lmFloat {
+            0%, 100% {
+                transform: translateY(0) rotate(-2deg);
+            }
+            50% {
+                transform: translateY(-7px) rotate(3deg);
+            }
+        }
+
+        @keyframes lmSpin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes lmPulse {
+            0%, 100% {
+                opacity: .25;
+            }
+            50% {
+                opacity: .95;
+            }
+        }
+
+        @keyframes lmCharge {
+            0% { transform: scaleX(.2); opacity: .35; }
+            65% { transform: scaleX(1); opacity: .85; }
+            100% { transform: scaleX(1); opacity: .35; }
+        }
+
+        @keyframes lmFlow {
+            from { stroke-dashoffset: 1000; }
+            to { stroke-dashoffset: 0; }
+        }
+
+        @keyframes lmSweep {
+            0% { transform: translateX(-450px) skewX(-20deg); }
+            55%, 100% { transform: translateX(1950px) skewX(-20deg); }
+        }
+
+        @keyframes lmShine {
+            0%, 60% { transform: translateX(-34px) rotate(20deg); }
+            100% { transform: translateX(64px) rotate(20deg); }
+        }
+
+        /* Ambient emerald glow */
         .ambient-orb {
             position: fixed;
             border-radius: 50%;
-            filter: blur(75px);
-            opacity: 0.45;
+            filter: blur(85px);
+            opacity: 0.35;
             pointer-events: none;
             z-index: 0;
             animation: orbFloat 12s ease-in-out infinite alternate;
@@ -102,61 +190,15 @@
         .ambient-orb.orb-2 {
             width: 380px;
             height: 380px;
-            background: rgba(59, 130, 246, 0.32);
+            background: rgba(125, 255, 184, 0.22);
             bottom: -100px;
             right: -80px;
             animation-delay: -5s;
         }
 
         @keyframes orbFloat {
-            0% {
-                transform: translate(0, 0) scale(1);
-            }
-            100% {
-                transform: translate(30px, -25px) scale(1.1);
-            }
-        }
-
-        /* Floating particles */
-        .bubbles {
-            position: fixed;
-            inset: 0;
-            overflow: hidden;
-            z-index: 0;
-            pointer-events: none;
-        }
-
-        .bubbles span {
-            position: absolute;
-            bottom: -120px;
-            display: block;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(56, 189, 248, 0.35) 0%, rgba(46, 205, 123, 0.08) 70%);
-            box-shadow: 0 0 18px rgba(56, 189, 248, 0.25);
-            animation: rise 20s infinite ease-in;
-        }
-
-        .bubbles span:nth-child(1) { left: 8%; width: 42px; height: 42px; animation-duration: 22s; }
-        .bubbles span:nth-child(2) { left: 18%; width: 26px; height: 26px; animation-duration: 16s; animation-delay: 2s; }
-        .bubbles span:nth-child(3) { left: 32%; width: 16px; height: 16px; animation-duration: 13s; animation-delay: 4s; }
-        .bubbles span:nth-child(4) { left: 48%; width: 54px; height: 54px; animation-duration: 26s; animation-delay: 1s; }
-        .bubbles span:nth-child(5) { left: 64%; width: 32px; height: 32px; animation-duration: 19s; animation-delay: 3s; }
-        .bubbles span:nth-child(6) { left: 76%; width: 20px; height: 20px; animation-duration: 14s; animation-delay: 5s; }
-        .bubbles span:nth-child(7) { left: 88%; width: 38px; height: 38px; animation-duration: 24s; animation-delay: 2s; }
-        .bubbles span:nth-child(8) { left: 93%; width: 24px; height: 24px; animation-duration: 17s; animation-delay: 6s; }
-
-        @keyframes rise {
-            0% {
-                transform: translateY(0) scale(1);
-                opacity: 0.55;
-            }
-            50% {
-                opacity: 0.85;
-            }
-            100% {
-                transform: translateY(-120vh) scale(1.25);
-                opacity: 0;
-            }
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, -25px) scale(1.1); }
         }
 
         /* Main layout container */
@@ -199,16 +241,16 @@
         /* Glassmorphic login card */
         .login-glass-card {
             position: relative;
-            background: rgba(10, 22, 38, 0.72);
-            backdrop-filter: blur(22px);
-            -webkit-backdrop-filter: blur(22px);
-            border: 1px solid rgba(56, 189, 248, 0.24);
+            background: rgba(6, 37, 28, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(46, 205, 123, 0.38);
             border-radius: 24px;
             padding: 2.25rem 2rem;
             box-shadow:
                 0 25px 50px -12px rgba(0, 0, 0, 0.6),
-                0 0 40px rgba(46, 205, 123, 0.08),
-                inset 0 1px 0 rgba(255, 255, 255, 0.12);
+                0 0 40px rgba(46, 205, 123, 0.14),
+                inset 0 1px 0 rgba(157, 255, 203, 0.16);
             overflow: hidden;
             animation: cardEntrance 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
@@ -220,7 +262,7 @@
             left: -100%;
             width: 60%;
             height: 2px;
-            background: linear-gradient(90deg, transparent, var(--futuristic-accent), var(--futuristic-cyan), transparent);
+            background: linear-gradient(90deg, transparent, var(--lm-accent), var(--lm-mint), transparent);
             animation: topBorderScan 4.5s linear infinite;
         }
 
@@ -230,14 +272,8 @@
         }
 
         @keyframes cardEntrance {
-            from {
-                opacity: 0;
-                transform: translateY(22px) scale(0.98);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
+            from { opacity: 0; transform: translateY(22px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
         @media (max-width: 575px) {
@@ -253,9 +289,9 @@
             gap: 0.5rem;
             padding: 0.35rem 0.9rem;
             border-radius: 9999px;
-            background: rgba(46, 205, 123, 0.12);
-            border: 1px solid rgba(46, 205, 123, 0.35);
-            color: #6ee7b7;
+            background: rgba(46, 205, 123, 0.14);
+            border: 1px solid rgba(46, 205, 123, 0.42);
+            color: var(--lm-mint);
             font-size: 0.72rem;
             font-weight: 700;
             letter-spacing: 0.12em;
@@ -267,8 +303,8 @@
             width: 7px;
             height: 7px;
             border-radius: 50%;
-            background: #2ecd7b;
-            box-shadow: 0 0 10px #2ecd7b;
+            background: var(--lm-accent);
+            box-shadow: 0 0 10px var(--lm-accent);
             animation: pulseDot 1.6s ease-in-out infinite;
         }
 
@@ -289,7 +325,7 @@
         .login-subtitle {
             margin-top: 0.45rem;
             font-size: 0.875rem;
-            color: #94a3b8;
+            color: #b6e8cf;
         }
 
         /* Futuristic inputs */
@@ -303,7 +339,7 @@
             font-size: 0.78rem;
             font-weight: 600;
             letter-spacing: 0.04em;
-            color: #cbd5e1;
+            color: #d1fae5;
             margin-bottom: 0.45rem;
             text-transform: uppercase;
         }
@@ -317,10 +353,11 @@
         .futuristic-input-icon {
             position: absolute;
             left: 1rem;
-            color: #64748b;
+            color: #6ee7b7;
+            opacity: 0.7;
             font-size: 0.95rem;
             pointer-events: none;
-            transition: color 0.25s ease;
+            transition: color 0.25s ease, opacity 0.25s ease;
         }
 
         .futuristic-input {
@@ -328,26 +365,28 @@
             height: 52px;
             padding: 0.75rem 2.9rem 0.75rem 2.8rem;
             border-radius: 14px;
-            border: 1px solid rgba(148, 163, 184, 0.25);
-            background: rgba(15, 23, 42, 0.78);
-            color: #f8fafc;
+            border: 1px solid rgba(46, 205, 123, 0.28);
+            background: rgba(4, 24, 18, 0.78);
+            color: #ffffff;
             font-size: 0.95rem;
             outline: none;
             transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
         }
 
         .futuristic-input::placeholder {
-            color: #64748b;
+            color: #6ee7b7;
+            opacity: 0.45;
         }
 
         .futuristic-input:focus {
-            border-color: #2ecd7b;
-            background: rgba(15, 23, 42, 0.95);
-            box-shadow: 0 0 0 3px rgba(46, 205, 123, 0.18), 0 0 18px rgba(6, 182, 212, 0.15);
+            border-color: var(--lm-accent);
+            background: rgba(4, 24, 18, 0.95);
+            box-shadow: 0 0 0 3px rgba(46, 205, 123, 0.22), 0 0 18px rgba(125, 255, 184, 0.16);
         }
 
         .futuristic-input-wrap:focus-within .futuristic-input-icon {
-            color: #2ecd7b;
+            color: var(--lm-mint);
+            opacity: 1;
         }
 
         .toggle-password-btn {
@@ -362,12 +401,12 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #94a3b8;
+            color: #a7f3d0;
             transition: color 0.2s ease;
         }
 
         .toggle-password-btn:hover {
-            color: #2ecd7b;
+            color: var(--lm-mint);
         }
 
         /* Custom Futuristic Animated Submit Button */
@@ -386,17 +425,17 @@
             justify-content: center;
             gap: 0.65rem;
             font-size: 1rem;
-            font-weight: 700;
+            font-weight: 800;
             letter-spacing: 0.05em;
             text-transform: uppercase;
-            color: #ffffff;
-            background: linear-gradient(120deg, #0ea5e9, #2ecd7b, #2563eb, #06b6d4);
+            color: #06251c;
+            background: linear-gradient(120deg, #2ecd7b, #7dffb8, #10b981, #2ecd7b);
             background-size: 300% 300%;
             animation: btnGradientFlow 5s ease infinite;
             box-shadow:
-                0 10px 25px -5px rgba(46, 205, 123, 0.4),
-                0 0 20px rgba(14, 165, 233, 0.25),
-                inset 0 1px 1px rgba(255, 255, 255, 0.35);
+                0 10px 25px -5px rgba(46, 205, 123, 0.45),
+                0 0 20px rgba(125, 255, 184, 0.25),
+                inset 0 1px 1px rgba(255, 255, 255, 0.45);
             transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
                 box-shadow 0.28s ease,
                 opacity 0.25s ease,
@@ -404,7 +443,6 @@
             user-select: none;
         }
 
-        /* Continuous moving light sheen */
         .btn-futuristic-login::before {
             content: '';
             position: absolute;
@@ -412,29 +450,27 @@
             left: -75%;
             width: 50%;
             height: 100%;
-            background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+            background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.5), transparent);
             transform: skewX(-22deg);
             animation: btnSheenSweep 3.2s ease-in-out infinite;
             pointer-events: none;
         }
 
-        /* Glowing outer aura on hover */
         .btn-futuristic-login::after {
             content: '';
             position: absolute;
             inset: 2px;
             border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.35);
             pointer-events: none;
-            transition: border-color 0.25s ease;
         }
 
         .btn-futuristic-login:hover:not(:disabled) {
             transform: translateY(-3px) scale(1.012);
             box-shadow:
-                0 16px 32px -6px rgba(46, 205, 123, 0.55),
-                0 0 28px rgba(6, 182, 212, 0.45),
-                inset 0 1px 1px rgba(255, 255, 255, 0.45);
+                0 16px 32px -6px rgba(46, 205, 123, 0.6),
+                0 0 28px rgba(125, 255, 184, 0.45),
+                inset 0 1px 1px rgba(255, 255, 255, 0.55);
         }
 
         .btn-futuristic-login:hover:not(:disabled) .btn-arrow-icon {
@@ -464,9 +500,9 @@
             width: 20px;
             height: 20px;
             border-radius: 50%;
-            border: 2.5px solid rgba(255, 255, 255, 0.3);
-            border-top-color: #ffffff;
-            border-right-color: #6ee7b7;
+            border: 2.5px solid rgba(6, 37, 28, 0.25);
+            border-top-color: #06251c;
+            border-right-color: #0b3d2e;
             animation: spinCyber 0.75s linear infinite;
             display: inline-block;
             flex-shrink: 0;
@@ -504,14 +540,8 @@
         }
 
         @keyframes showcaseEntrance {
-            from {
-                opacity: 0;
-                transform: translateX(24px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
+            from { opacity: 0; transform: translateX(24px); }
+            to { opacity: 1; transform: translateX(0); }
         }
 
         .showcase-visual {
@@ -526,7 +556,7 @@
             position: absolute;
             inset: 12%;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(46, 205, 123, 0.25), rgba(59, 130, 246, 0.08), transparent 70%);
+            background: radial-gradient(circle, rgba(46, 205, 123, 0.3), rgba(15, 90, 64, 0.12), transparent 70%);
             filter: blur(22px);
             z-index: 0;
         }
@@ -536,7 +566,7 @@
             z-index: 1;
             width: 100%;
             height: auto;
-            filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.4));
+            filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.45));
             animation: floatIllust 5.5s ease-in-out infinite;
         }
 
@@ -551,14 +581,14 @@
             color: #ffffff;
             line-height: 1.25;
             margin-bottom: 0.75rem;
-            background: linear-gradient(135deg, #ffffff 0%, #a7f3d0 60%, #7dd3fc 100%);
+            background: linear-gradient(135deg, #ffffff 0%, #9dffcb 60%, #2ecd7b 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
         .showcase-desc {
             font-size: 0.95rem;
-            color: #94a3b8;
+            color: #b6e8cf;
             max-width: 480px;
             line-height: 1.65;
             margin-bottom: 1.5rem;
@@ -577,19 +607,19 @@
             gap: 0.45rem;
             padding: 0.45rem 0.9rem;
             border-radius: 9999px;
-            background: rgba(15, 23, 42, 0.65);
-            border: 1px solid rgba(56, 189, 248, 0.22);
-            color: #cbd5e1;
+            background: rgba(6, 37, 28, 0.75);
+            border: 1px solid rgba(46, 205, 123, 0.38);
+            color: #eafaf1;
             font-size: 0.78rem;
             font-weight: 600;
             backdrop-filter: blur(10px);
         }
 
         .showcase-pill i {
-            color: #2ecd7b;
+            color: var(--lm-accent);
         }
 
-        /* Dashboard Transition Overlay */
+        /* Dashboard Transition Overlay - Seragam dengan Header & Footer PCB SVG */
         .login-transition-overlay {
             position: fixed;
             inset: 0;
@@ -597,9 +627,8 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: radial-gradient(circle at center, rgba(11, 61, 46, 0.95) 0%, rgba(4, 15, 28, 0.98) 100%);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            background: linear-gradient(135deg, var(--lm-bg-1) 0%, var(--lm-bg-2) 65%, var(--lm-bg-3) 100%);
+            overflow: hidden;
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
@@ -612,9 +641,25 @@
             pointer-events: all;
         }
 
+        .lm-transition-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
         .transition-box {
+            position: relative;
+            z-index: 2;
             text-align: center;
-            padding: 2rem;
+            padding: 2.25rem 2.5rem;
+            border-radius: 22px;
+            background: rgba(6, 37, 28, 0.78);
+            border: 1px solid rgba(46, 205, 123, 0.45);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(46, 205, 123, 0.18);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             transform: scale(0.92);
             transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
         }
@@ -623,33 +668,18 @@
             transform: scale(1);
         }
 
-        .transition-ring {
-            width: 76px;
-            height: 76px;
-            margin: 0 auto 1.25rem;
-            border-radius: 50%;
-            border: 3px solid rgba(46, 205, 123, 0.2);
-            border-top-color: #2ecd7b;
-            border-right-color: #06b6d4;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            animation: spinCyber 0.9s linear infinite;
-            box-shadow: 0 0 30px rgba(46, 205, 123, 0.35);
-        }
-
         .transition-check {
-            width: 58px;
-            height: 58px;
-            margin: 0 auto 1rem;
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 1.1rem;
             border-radius: 50%;
-            background: linear-gradient(135deg, #2ecd7b, #06b6d4);
-            color: #ffffff;
+            background: linear-gradient(135deg, #2ecd7b, #7dffb8);
+            color: #06251c;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.5rem;
-            box-shadow: 0 0 32px rgba(46, 205, 123, 0.55);
+            font-size: 1.65rem;
+            box-shadow: 0 0 0 6px rgba(46, 205, 123, 0.22), 0 0 32px rgba(46, 205, 123, 0.55);
             animation: popIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
@@ -659,7 +689,7 @@
         }
 
         .transition-title {
-            font-size: 1.25rem;
+            font-size: 1.35rem;
             font-weight: 800;
             color: #ffffff;
             letter-spacing: 0.02em;
@@ -667,23 +697,23 @@
         }
 
         .transition-subtitle {
-            font-size: 0.875rem;
-            color: #94a3b8;
+            font-size: 0.9rem;
+            color: #b6e8cf;
         }
 
         .transition-bar-track {
-            width: 220px;
-            height: 4px;
+            width: 240px;
+            height: 5px;
             border-radius: 9999px;
-            background: rgba(255, 255, 255, 0.12);
-            margin: 1.1rem auto 0;
+            background: rgba(157, 255, 203, 0.16);
+            margin: 1.2rem auto 0;
             overflow: hidden;
         }
 
         .transition-bar-fill {
             width: 0%;
             height: 100%;
-            background: linear-gradient(90deg, #2ecd7b, #06b6d4, #3b82f6);
+            background: linear-gradient(90deg, #2ecd7b, #7dffb8, #9dffcb);
             border-radius: 9999px;
             transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
         }
@@ -692,7 +722,7 @@
             width: 100%;
         }
 
-        /* Toastr custom futuristic styling */
+        /* Toastr custom styling */
         #toast-container > div {
             border-radius: 12px !important;
             box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45) !important;
@@ -765,13 +795,137 @@
 </head>
 
 <body>
-    <div class="cyber-grid"></div>
     <div class="ambient-orb orb-1"></div>
     <div class="ambient-orb orb-2"></div>
 
-    <div class="bubbles">
-        <span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span>
+    {{-- Background SVG animasi seragam dengan Header & Footer (jalur PCB + sparepart & aksesoris HP) --}}
+    <div class="lm-login-bg" aria-hidden="true">
+        <svg class="lm-login-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" focusable="false"
+            xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="lmLoginSweep" x1="0" x2="1" y1="0" y2="0">
+                    <stop offset="0" stop-color="#fff" stop-opacity="0" />
+                    <stop offset=".5" stop-color="#9dffcb" stop-opacity=".14" />
+                    <stop offset="1" stop-color="#fff" stop-opacity="0" />
+                </linearGradient>
+                <clipPath id="lmLoginPhoneClip"><rect width="32" height="54" rx="6" /></clipPath>
+            </defs>
+
+            <!-- Jalur PCB (statis) -->
+            <g fill="none" stroke="rgba(46,205,123,.26)" stroke-width="1.8" stroke-linejoin="round">
+                <path pathLength="1000" d="M0 120H260L300 80H620L660 120H980L1020 80H1380L1420 120H1600" />
+                <path pathLength="1000" d="M0 280H190L230 320H540L580 280H920L960 320H1260L1300 280H1600" />
+                <path pathLength="1000" d="M0 540H320L360 500H720L760 540H1140L1180 500H1440L1480 540H1600" />
+                <path pathLength="1000" d="M0 780H240L280 740H640L680 780H1040L1080 740H1380L1420 780H1600" />
+            </g>
+
+            <!-- Pulsa data mengalir di jalur PCB -->
+            <g fill="none" stroke="#7dffb8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".82">
+                <path class="lm-flow" style="--d:7s" pathLength="1000"
+                    d="M0 120H260L300 80H620L660 120H980L1020 80H1380L1420 120H1600" />
+                <path class="lm-flow" style="--d:9s;--dl:-3s" pathLength="1000"
+                    d="M0 280H190L230 320H540L580 280H920L960 320H1260L1300 280H1600" />
+                <path class="lm-flow" style="--d:8s;--dl:-5s" pathLength="1000"
+                    d="M0 540H320L360 500H720L760 540H1140L1180 500H1440L1480 540H1600" />
+                <path class="lm-flow" style="--d:6.5s;--dl:-2s" pathLength="1000"
+                    d="M0 780H240L280 740H640L680 780H1040L1080 740H1380L1420 780H1600" />
+            </g>
+
+            <!-- Ikon sparepart & aksesoris HP -->
+            <g fill="none" stroke="rgba(150,255,200,.52)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <!-- HP + kilau tempered glass -->
+                <g transform="translate(120 165)">
+                    <g class="lm-anim lm-float" style="--d:7s">
+                        <rect width="32" height="54" rx="6" />
+                        <line x1="11" y1="6" x2="21" y2="6" />
+                        <g clip-path="url(#lmLoginPhoneClip)">
+                            <rect class="lm-shine" x="-6" y="-4" width="14" height="66" fill="#9dffcb"
+                                stroke="none" opacity=".35" transform="rotate(20 16 27)" />
+                        </g>
+                    </g>
+                </g>
+
+                <!-- Kartu SIM -->
+                <g transform="translate(760 130)">
+                    <g class="lm-anim lm-float" style="--d:8s;--dl:-2s">
+                        <path d="M0 0H24L34 10V44H0Z" />
+                        <rect x="8" y="16" width="18" height="16" rx="2" />
+                        <path d="M8 24h18M17 16v16" />
+                    </g>
+                </g>
+
+                <!-- Chip IC -->
+                <g transform="translate(1390 155)">
+                    <g class="lm-anim lm-float" style="--d:9s;--dl:-4s">
+                        <rect x="10" y="10" width="32" height="32" rx="5" />
+                        <rect x="18" y="18" width="16" height="16" />
+                        <g class="lm-pulse" style="--dl:0s">
+                            <path d="M18 0v10M26 0v10M34 0v10M18 42v10M26 42v10M34 42v10" />
+                        </g>
+                        <g class="lm-pulse" style="--dl:1.2s">
+                            <path d="M0 18h10M0 26h10M0 34h10M42 18h10M42 26h10M42 34h10" />
+                        </g>
+                    </g>
+                </g>
+
+                <!-- Baterai mengisi daya -->
+                <g transform="translate(80 650)">
+                    <g class="lm-anim lm-float" style="--d:7.5s;--dl:-1s">
+                        <rect x="0" y="0" width="52" height="28" rx="5" />
+                        <rect x="52" y="8" width="6" height="12" rx="2" />
+                        <rect class="lm-charge" x="4" y="4" width="44" height="20" rx="2" fill="#2ecd7b"
+                            stroke="none" opacity=".55" />
+                        <path d="M28 5l-8 10h9l-7 9" stroke="#06251c" />
+                    </g>
+                </g>
+
+                <!-- Gear servis -->
+                <g transform="translate(520 680)">
+                    <g class="lm-anim lm-spin" style="--d:16s">
+                        <circle cx="24" cy="24" r="17" stroke-width="8" stroke-dasharray="6.5 6.5" />
+                        <circle cx="24" cy="24" r="12" />
+                        <circle cx="24" cy="24" r="4" />
+                    </g>
+                </g>
+
+                <!-- Earphone -->
+                <g transform="translate(960 665)">
+                    <g class="lm-anim lm-float" style="--d:6.5s;--dl:-3s">
+                        <path d="M6 40V26a18 18 0 0 1 36 0v14" />
+                        <rect x="1" y="32" width="11" height="18" rx="4" />
+                        <rect x="36" y="32" width="11" height="18" rx="4" />
+                    </g>
+                </g>
+
+                <!-- Baut + obeng -->
+                <g transform="translate(1420 630)">
+                    <g class="lm-anim lm-spin-rev" style="--d:10s">
+                        <circle cx="22" cy="22" r="18" />
+                        <path d="M11 11l22 22M33 11L11 33" />
+                    </g>
+                </g>
+
+                <!-- Kabel + colokan USB -->
+                <g transform="translate(1160 400)">
+                    <g class="lm-anim lm-float" style="--d:8.5s;--dl:-5s">
+                        <path d="M0 24c12-18 24 18 36 0s16-12 26-5" />
+                        <rect x="62" y="12" width="30" height="14" rx="3" />
+                        <path d="M69 19h16" />
+                    </g>
+                </g>
+
+                <!-- Sinyal / Bluetooth -->
+                <g transform="translate(1480 390)">
+                    <g class="lm-pulse" style="--dl:0s"><path d="M6 34a26 26 0 0 1 32 0" /></g>
+                    <g class="lm-pulse" style="--dl:.4s"><path d="M13 41a15 15 0 0 1 18 0" /></g>
+                    <g class="lm-pulse" style="--dl:.8s"><circle cx="22" cy="48" r="3" fill="#7dffb8" /></g>
+                </g>
+            </g>
+
+            <!-- Kilau yang menyapu layar -->
+            <rect class="lm-sweep" x="0" y="-20" width="380" height="940" fill="url(#lmLoginSweep)"
+                transform="skewX(-20)" />
+        </svg>
     </div>
 
     <div id="preloaderLoadingPage">
@@ -786,8 +940,51 @@
         </div>
     </div>
 
-    <!-- Overlay Animasi Perpindahan ke Dashboard -->
+    <!-- Overlay Animasi Perpindahan ke Dashboard (seragam dengan Header & Footer) -->
     <div id="login-transition-overlay" class="login-transition-overlay" aria-hidden="true">
+        <svg class="lm-transition-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" focusable="false"
+            xmlns="http://www.w3.org/2000/svg">
+            <g fill="none" stroke="rgba(46,205,123,.32)" stroke-width="2" stroke-linejoin="round">
+                <path pathLength="1000" d="M0 160H320L360 120H780L820 160H1220L1260 120H1600" />
+                <path pathLength="1000" d="M0 450H420L460 410H1140L1180 450H1600" />
+                <path pathLength="1000" d="M0 740H300L340 700H860L900 740H1280L1320 700H1600" />
+            </g>
+            <g fill="none" stroke="#7dffb8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".95">
+                <path class="lm-flow-fast" style="--d:2.4s" pathLength="1000"
+                    d="M0 160H320L360 120H780L820 160H1220L1260 120H1600" />
+                <path class="lm-flow-fast" style="--d:2.1s;--dl:-0.8s" pathLength="1000"
+                    d="M0 450H420L460 410H1140L1180 450H1600" />
+                <path class="lm-flow-fast" style="--d:2.6s;--dl:-1.4s" pathLength="1000"
+                    d="M0 740H300L340 700H860L900 740H1280L1320 700H1600" />
+            </g>
+            <g fill="none" stroke="rgba(150,255,200,.6)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <g transform="translate(220 230)">
+                    <g class="lm-anim lm-spin" style="--d:10s">
+                        <circle cx="22" cy="22" r="16" stroke-width="7" stroke-dasharray="6 6" />
+                        <circle cx="22" cy="22" r="10" />
+                    </g>
+                </g>
+                <g transform="translate(1320 220)">
+                    <g class="lm-anim lm-float" style="--d:4s">
+                        <rect x="0" y="0" width="46" height="24" rx="4" />
+                        <rect x="46" y="7" width="5" height="10" rx="1.5" />
+                        <rect class="lm-charge" x="4" y="4" width="38" height="16" rx="2" fill="#2ecd7b" stroke="none" opacity=".7" />
+                    </g>
+                </g>
+                <g transform="translate(260 580)">
+                    <g class="lm-anim lm-float" style="--d:4.5s">
+                        <rect width="26" height="44" rx="5" />
+                        <line x1="9" y1="5" x2="17" y2="5" />
+                    </g>
+                </g>
+                <g transform="translate(1280 580)">
+                    <g class="lm-anim lm-spin-rev" style="--d:8s">
+                        <circle cx="18" cy="18" r="15" />
+                        <path d="M9 9l18 18M27 9L9 27" />
+                    </g>
+                </g>
+            </g>
+        </svg>
         <div class="transition-box">
             <div class="transition-check">
                 <i class="fa fa-check"></i>
@@ -868,7 +1065,7 @@
                     </button>
                 </form>
 
-                <p class="text-center text-xs mt-6" style="color: #64748b;">
+                <p class="text-center text-xs mt-6" style="color: #9dffcb; opacity: 0.75;">
                     &copy; {{ now()->year }} &bull; All Rights Reserved
                 </p>
             </div>

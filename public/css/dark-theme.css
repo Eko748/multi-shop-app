@@ -236,7 +236,9 @@ html.gss-dark input[type="search"],
 html.gss-dark input[type="date"],
 html.gss-dark textarea,
 html.gss-dark select:not(#selectTokoHeader),
-html.gss-dark #daterange[readonly] {
+html.gss-dark #daterange[readonly],
+html.gss-dark #bulan_tahun[readonly],
+html.gss-dark #tgl_nota[readonly] {
     background-color: #0f172a !important;
     border-color: #334155 !important;
     color: #f8fafc !important;
@@ -598,4 +600,176 @@ html.gss-dark .permission-group-header:hover {
 
 html.gss-dark .permission-group-title {
     color: #e2e8f0 !important;
+}
+
+/* Flatpickr & MonthSelect */
+html.gss-dark .flatpickr-calendar {
+    background: #111b27 !important;
+    border: 1px solid #243244 !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55) !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .flatpickr-calendar.arrowTop:before {
+    border-bottom-color: #243244 !important;
+}
+
+html.gss-dark .flatpickr-calendar.arrowTop:after {
+    border-bottom-color: #162231 !important;
+}
+
+html.gss-dark .flatpickr-calendar.arrowBottom:before {
+    border-top-color: #243244 !important;
+}
+
+html.gss-dark .flatpickr-calendar.arrowBottom:after {
+    border-top-color: #111b27 !important;
+}
+
+html.gss-dark .flatpickr-months .flatpickr-month {
+    background: #162231 !important;
+    color: #e2e8f0 !important;
+    fill: #e2e8f0 !important;
+}
+
+html.gss-dark .flatpickr-months .flatpickr-prev-month,
+html.gss-dark .flatpickr-months .flatpickr-next-month {
+    color: #cbd5e1 !important;
+    fill: #cbd5e1 !important;
+}
+
+html.gss-dark .flatpickr-months .flatpickr-prev-month:hover svg,
+html.gss-dark .flatpickr-months .flatpickr-next-month:hover svg {
+    fill: #2ecd7b !important;
+}
+
+html.gss-dark .flatpickr-current-month .flatpickr-monthDropdown-months {
+    background: #0f172a !important;
+    color: #f8fafc !important;
+}
+
+html.gss-dark .flatpickr-current-month input.cur-year {
+    color: #f8fafc !important;
+}
+
+html.gss-dark .numInputWrapper span:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+}
+
+html.gss-dark .numInputWrapper span.arrowUp:after {
+    border-bottom-color: #cbd5e1 !important;
+}
+
+html.gss-dark .numInputWrapper span.arrowDown:after {
+    border-top-color: #cbd5e1 !important;
+}
+
+html.gss-dark .flatpickr-monthSelect-month {
+    color: #cbd5e1 !important;
+    background: transparent !important;
+    border-color: transparent !important;
+}
+
+html.gss-dark .flatpickr-monthSelect-month:hover,
+html.gss-dark .flatpickr-monthSelect-month:focus {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #2ecd7b !important;
+}
+
+html.gss-dark .flatpickr-monthSelect-month.today {
+    border-color: #475569 !important;
+}
+
+html.gss-dark .flatpickr-monthSelect-month.today:hover,
+html.gss-dark .flatpickr-monthSelect-month.today:focus {
+    background: #1e293b !important;
+    border-color: #2ecd7b !important;
+    color: #2ecd7b !important;
+}
+
+html.gss-dark .flatpickr-monthSelect-month.selected,
+html.gss-dark .flatpickr-monthSelect-month.startRange,
+html.gss-dark .flatpickr-monthSelect-month.endRange {
+    background-color: #2ecd7b !important;
+    border-color: #2ecd7b !important;
+    color: #06251c !important;
+    font-weight: 600;
+}
+
+html.gss-dark .flatpickr-monthSelect-month.inRange {
+    background-color: rgba(46, 205, 123, 0.16) !important;
+    border-color: transparent !important;
+    box-shadow: -5px 0 0 rgba(46, 205, 123, 0.16), 5px 0 0 rgba(46, 205, 123, 0.16) !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .flatpickr-monthSelect-month.flatpickr-disabled {
+    color: #475569 !important;
+}
+
+html.gss-dark .flatpickr-weekdays,
+html.gss-dark span.flatpickr-weekday {
+    background: #162231 !important;
+    color: #94a3b8 !important;
+}
+
+html.gss-dark .flatpickr-day {
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .flatpickr-day.prevMonthDay,
+html.gss-dark .flatpickr-day.nextMonthDay,
+html.gss-dark .flatpickr-day.flatpickr-disabled {
+    color: #475569 !important;
+}
+
+html.gss-dark .flatpickr-day:hover,
+html.gss-dark .flatpickr-day:focus {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #2ecd7b !important;
+}
+
+html.gss-dark .flatpickr-day.today {
+    border-color: #2ecd7b !important;
+}
+
+html.gss-dark .flatpickr-day.selected,
+html.gss-dark .flatpickr-day.startRange,
+html.gss-dark .flatpickr-day.endRange {
+    background: #2ecd7b !important;
+    border-color: #2ecd7b !important;
+    color: #06251c !important;
+}
+
+html.gss-dark .flatpickr-day.inRange {
+    background: rgba(46, 205, 123, 0.16) !important;
+    border-color: transparent !important;
+    box-shadow: -5px 0 0 rgba(46, 205, 123, 0.16), 5px 0 0 rgba(46, 205, 123, 0.16) !important;
+}
+
+html.gss-dark .flatpickr-time {
+    border-top-color: #243244 !important;
+    background: #111b27 !important;
+}
+
+html.gss-dark .flatpickr-time input,
+html.gss-dark .flatpickr-time .flatpickr-am-pm {
+    color: #e2e8f0 !important;
+    background: transparent !important;
+}
+
+html.gss-dark .flatpickr-time input:hover,
+html.gss-dark .flatpickr-time .flatpickr-am-pm:hover,
+html.gss-dark .flatpickr-time input:focus,
+html.gss-dark .flatpickr-time .flatpickr-am-pm:focus {
+    background: #1e293b !important;
+}
+
+/* Neraca toggle button */
+html.gss-dark .toggle-child {
+    background: transparent !important;
+    color: #cbd5e1 !important;
+    border: 0 !important;
 }

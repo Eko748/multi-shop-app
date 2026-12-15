@@ -22,6 +22,7 @@
 
         #listData {
             width: 100%;
+            min-width: 860px;
             table-layout: fixed;
             border-collapse: collapse;
         }
@@ -35,21 +36,34 @@
 
         #listData .kategori-data td:nth-child(1),
         #listData .kategori-data td:nth-child(5) {
-            width: 4%;
+            width: 5%;
+            white-space: nowrap;
         }
 
         #listData .kategori-data td:nth-child(2),
         #listData .kategori-data td:nth-child(6) {
-            width: 34%;
+            width: 29%;
+            word-break: break-word;
+            white-space: normal;
         }
 
         #listData .kategori-data td:nth-child(3),
         #listData .kategori-data td:nth-child(7) {
-            width: 10%;
+            width: 14%;
+            white-space: nowrap;
+            text-align: right;
         }
 
         #listData .kategori-data td:nth-child(4) {
-            width: 5%;
+            width: 4%;
+        }
+
+        @media (max-width: 991.98px) {
+            #listData td,
+            #listData th {
+                padding: 6px;
+                font-size: 0.875rem;
+            }
         }
 
         /* ===== Neraca table helpers ===== */
@@ -107,7 +121,7 @@
                                 <div class="col-12 col-xl-6 col-lg-8 mb-2">
                                     <form id="custom-filter" class="d-flex justify-content-end align-items-center flex-wrap"
                                         style="gap:0.5rem">
-                                        <input type="text" id="bulan_tahun" class="form-control" style="width:220px"
+                                        <input type="text" id="bulan_tahun" class="form-control flex-grow-1 flex-lg-grow-0" style="min-width:180px;max-width:240px"
                                             placeholder="Pilih Bulan & Tahun" readonly>
 
                                         <button class="btn btn-info" id="tb-filter" type="submit">
@@ -268,7 +282,7 @@
                 let note = getDataRest.data.note;
                 await setListData(handleDataArray);
                 $('#note').html(`
-                    <div class="card w-75">
+                    <div class="card w-100" style="max-width: 960px;">
                         <div class="card-body p-2">
                             <div id="note">
                                 <p class="font-weight-bold">Catatan:</p>

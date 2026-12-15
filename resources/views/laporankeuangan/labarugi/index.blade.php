@@ -15,6 +15,44 @@
             cursor: pointer !important;
             color: inherit !important;
         }
+
+        .labarugi-card {
+            width: 100%;
+            max-width: 780px;
+        }
+
+        .labarugi-table {
+            width: 100%;
+            table-layout: auto;
+        }
+
+        .labarugi-table .space-blank {
+            width: 24px;
+        }
+
+        .labarugi-table td:nth-child(2) {
+            word-break: break-word;
+            white-space: normal;
+        }
+
+        .labarugi-table td:nth-child(3) {
+            white-space: nowrap;
+            min-width: 110px;
+        }
+
+        @media (max-width: 575.98px) {
+            .labarugi-table td,
+            .labarugi-table th {
+                padding: 0.45rem 0.5rem;
+                font-size: 0.875rem;
+            }
+
+            .labarugi-table .space-blank {
+                width: 12px;
+                padding-left: 4px;
+                padding-right: 4px;
+            }
+        }
     </style>
 @endsection
 
@@ -53,11 +91,11 @@
                         </div>
                         <div class="content">
                             <div class="d-flex justify-content-center">
-                                <div class="card w-50">
+                                <div class="card labarugi-card">
                                     <div class="card-body p-2">
                                         <div class="table-responsive">
-                                            <table class="table table-bordered table-striped m-0">
-                                                <tbody id="listData" class="container-fluid">
+                                            <table class="table table-bordered table-striped m-0 labarugi-table">
+                                                <tbody id="listData">
                                                 </tbody>
                                             </table>
                                         </div>

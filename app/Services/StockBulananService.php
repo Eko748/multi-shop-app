@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\StockBarangBulanan;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 
 class StockBulananService
 {
@@ -102,22 +101,21 @@ class StockBulananService
         ])->lockForUpdate()->first();
 
         if (! $stokBulanan) {
-            $realBatch = DB::table('stock_barang_batch as sbb')
-                ->join('stock_barang as sb', 'sbb.stock_barang_id', '=', 'sb.id')
-                ->join('barang as b', 'sb.barang_id', '=', 'b.id')
-                ->where('sbb.toko_id', $tokoId)
-                ->where('b.jenis_barang_id', $jenisBarangId)
-                ->where('sbb.qty_sisa', '>', 0)
-                ->whereNull('sb.deleted_at')
-                ->whereNull('b.deleted_at')
-                ->select(
-                    DB::raw('COALESCE(SUM(sbb.qty_sisa), 0) as total_qty'),
-                    DB::raw('COALESCE(SUM(sbb.qty_sisa * sbb.harga_beli), 0) as total_aset')
-                )
+            $prevStokBulanan = StockBarangBulanan::where('toko_id', $tokoId)
+                ->where('jenis_barang_id', $jenisBarangId)
+                ->where(function ($q) use ($tahun, $bulan) {
+                    $q->where('tahun', '<', $tahun)
+                        ->orWhere(function ($sub) use ($tahun, $bulan) {
+                            $sub->where('tahun', $tahun)
+                                ->where('bulan', '<', $bulan);
+                        });
+                })
+                ->orderByDesc('tahun')
+                ->orderByDesc('bulan')
                 ->first();
 
-            $qtyAwal = (int) ($realBatch->total_qty ?? 0);
-            $nilaiAwal = (float) ($realBatch->total_aset ?? 0);
+            $qtyAwal = (int) ($prevStokBulanan->qty_sisa ?? 0);
+            $nilaiAwal = (float) ($prevStokBulanan->nilai_aset ?? 0);
 
             $stokBulanan = StockBarangBulanan::create([
                 'toko_id' => $tokoId,

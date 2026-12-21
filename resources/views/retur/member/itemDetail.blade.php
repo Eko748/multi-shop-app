@@ -270,10 +270,10 @@
                 `<span class="badge badge-secondary" title="${lockedTitle}">Terkunci</span>`;
 
             const returKeduaButton = element.can_retur_kedua ?
-                `<button type="button" class="btn btn-sm btn-outline-danger ml-1"
+                `<button type="button" class="btn btn-sm btn-outline-danger"
                         onclick="startReturLanjutan(${element.id})"
                         data-toggle="tooltip" data-placement="top" title="Ajukan Retur Ke-2 (Refund)">
-                        <i class="fa fa-rotate-left mr-1"></i>Retur Ke-2
+                        <i class="fa fa-rotate-left"></i>
                     </button>` :
                 '';
 

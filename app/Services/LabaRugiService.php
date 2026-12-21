@@ -247,14 +247,17 @@ class LabaRugiService
             ->selectRaw('SUM(saldo - harga_beli) as total')
             ->value('total') ?? 0;
 
-        // 1.2 Pendapatan Retur/Lainnya (Selisih Untung/Rugi Retur Supplier + Pendapatan Lainnya)
-        $pendapatanLainnya = $lainnya + $pendapatanNonTransaksi + $selisihReturSuplier;
+        // 1.3 Pendapatan Lainnya (Pemasukan non-modal, mis. Penjualan Lainnya)
+        $pendapatanLainnya = $lainnya;
+
+        // 1.4 Retur/Lainnya (Selisih Untung/Rugi Retur Supplier + Pendapatan Non-Transaksi)
+        $pendapatanReturLainnya = $pendapatanNonTransaksi + $selisihReturSuplier;
 
         // Pendapatan Umum Bersih (dikurangi retur member, pembatalan bulan ini, DAN pengeluaran tipe ID 15)
         $penjualanUmum = $penjualanUmumRaw - $nilaiReturMember - $pembatalanTrx - $pengeluaranTipe15;
 
         // Total pendapatan akhir termasuk pengurangan Pembatalan Transaksi Bulan Lalu
-        $totalPendapatan = $penjualanUmum + $pendapatanLainnya - $pembatalanTrxBulanLalu;
+        $totalPendapatan = $penjualanUmum + $pendapatanLainnya + $pendapatanReturLainnya - $pembatalanTrxBulanLalu;
 
         // ============================
         // HPP
@@ -411,6 +414,7 @@ class LabaRugiService
         return $this->getDetailLaporan(
             (int) $penjualanUmum,
             (int) $pendapatanLainnya,
+            (int) $pendapatanReturLainnya,
             (int) $pembatalanTrxBulanLalu,
             (int) $hppReturSuplier,
             (int) $totalPendapatan,
@@ -433,6 +437,7 @@ class LabaRugiService
     protected function getDetailLaporan(
         $penjualanUmum,
         $pendapatanLainnya,
+        $pendapatanReturLainnya,
         $pembatalanTrxBulanLalu,
         $hppReturSuplier,
         $totalPendapatan,
@@ -456,7 +461,8 @@ class LabaRugiService
                 [
                     ['1.1 Pendapatan Umum', RupiahGenerate::build($penjualanUmum)],
                     ['1.2 Pembatalan Transaksi Bulan Lalu', RupiahGenerate::build(-abs($pembatalanTrxBulanLalu))],
-                    ['1.3 Retur/Lainnya', RupiahGenerate::build($pendapatanLainnya)],
+                    ['1.3 Pendapatan Lainnya', RupiahGenerate::build($pendapatanLainnya)],
+                    ['1.4 Retur/Lainnya', RupiahGenerate::build($pendapatanReturLainnya)],
                     ['Total Pendapatan', RupiahGenerate::build($totalPendapatan)],
                 ],
             ],

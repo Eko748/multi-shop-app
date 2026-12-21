@@ -28,6 +28,10 @@
                 max-width: 300px;
             }
         }
+
+        .tooltip {
+            z-index: 1080 !important;
+        }
     </style>
 @endsection
 

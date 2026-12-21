@@ -264,7 +264,7 @@
             const editButton = element.can_edit ?
                 `<button type="button" class="btn btn-sm btn-outline-warning"
                         onclick="openEditDetailRetur('${editPayload}')"
-                        data-toggle="tooltip" data-placement="top" title="Koreksi detail retur">
+                        data-toggle="tooltip" data-container="#modal-form" data-placement="top" title="Koreksi detail retur">
                         <i class="fa fa-edit"></i>
                     </button>` :
                 `<span class="badge badge-secondary" title="${lockedTitle}">Terkunci</span>`;
@@ -272,7 +272,7 @@
             const returKeduaButton = element.can_retur_kedua ?
                 `<button type="button" class="btn btn-sm btn-outline-danger"
                         onclick="startReturLanjutan(${element.id})"
-                        data-toggle="tooltip" data-placement="top" title="Ajukan Retur Ke-2 (Refund)">
+                        data-toggle="tooltip" data-container="#modal-form" data-placement="left" title="Ajukan Retur Ke-2 (Refund)">
                         <i class="fa fa-rotate-left"></i>
                     </button>` :
                 '';

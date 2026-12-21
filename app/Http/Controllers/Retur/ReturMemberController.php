@@ -65,6 +65,27 @@ class ReturMemberController extends Controller
         }
     }
 
+    public function print(Request $request)
+    {
+        try {
+            $validated = $request->validate([
+                'id' => 'required|integer|exists:retur_member,id',
+            ]);
+
+            $data = $this->service->print((int) $validated['id']);
+
+            return $this->success($data, 200, "{$this->title[0]} berhasil diambil.");
+        } catch (ValidationException $e) {
+            return $this->error(422, 'Validation Error', $e->errors());
+        } catch (ModelNotFoundException $e) {
+            return $this->error(404, 'Data retur tidak ditemukan');
+        } catch (Exception $e) {
+            return $this->error(500, 'Terjadi kesalahan saat mengambil nota retur.', [
+                'exception' => $e->getMessage(),
+            ]);
+        }
+    }
+
     public function getQRCode(Request $request)
     {
         try {

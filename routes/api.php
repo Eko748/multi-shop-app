@@ -205,6 +205,7 @@ Route::prefix('retur')->as('retur.')->middleware('validate.neraca')->group(funct
     Route::prefix('member')->as('member.')->group(function () {
         Route::get('get', [ReturMemberController::class, 'get'])->name('get');
         Route::get('detail', [ReturMemberController::class, 'getDetail'])->name('getDetail');
+        Route::get('print', [ReturMemberController::class, 'print'])->name('print');
         Route::get('get-qrcode', [ReturMemberController::class, 'getQRCode'])->name('getQRCode');
         Route::get('get-harga', [ReturMemberController::class, 'getHargaBarang'])->name('getHargaBarang');
         Route::post('post', [ReturMemberController::class, 'post'])->name('post')->middleware('permission:POST /retur/member/post');

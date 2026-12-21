@@ -156,6 +156,58 @@
             </div>
         </div>
     </div>
+
+    <div class="modal fade" id="modal-edit-retur-detail" tabindex="-1" role="dialog"
+        aria-labelledby="modalEditReturLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-warning">
+                    <h5 class="modal-title" id="modalEditReturLabel">
+                        <i class="fa fa-edit mr-1"></i>Koreksi Detail Retur: <span id="editRetur-barang"></span>
+                    </h5>
+                    <button type="button" class="btn-close close" data-bs-dismiss="modal" aria-label="Close"
+                        onclick="closeEditDetailRetur()"><i class="fa fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="editRetur-id">
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            <label for="editRetur-kompensasi">Kompensasi <sup class="text-danger">*</sup></label>
+                            <select id="editRetur-kompensasi" class="form-control">
+                                <option value="refund">Refund</option>
+                                <option value="barang">Barang Sejenis</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label for="editRetur-qty">Qty Retur <sup class="text-danger">*</sup></label>
+                            <input type="number" id="editRetur-qty" class="form-control" min="1">
+                            <div id="editRetur-info" class="mt-1"></div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label for="editRetur-pin">PIN Toko <sup class="text-danger">*</sup></label>
+                            <input type="password" id="editRetur-pin" class="form-control"
+                                placeholder="Masukkan PIN Toko" autocomplete="new-password">
+                        </div>
+                    </div>
+                    <div class="form-group mb-0">
+                        <label for="editRetur-message">Alasan <sup class="text-danger">*</sup></label>
+                        <textarea id="editRetur-message" class="form-control" rows="2"
+                            placeholder="Contoh: salah input qty"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"
+                        onclick="closeEditDetailRetur()">
+                        <i class="fa fa-times mr-1"></i>Batal
+                    </button>
+                    <button type="button" class="btn btn-warning" id="editRetur-submit"
+                        onclick="submitEditDetailRetur()">
+                        <i class="fa fa-save mr-1"></i>Simpan Koreksi
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection
 
 @section('asset_js')

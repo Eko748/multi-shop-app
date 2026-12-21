@@ -84,6 +84,18 @@
             </button>
         `;
 
+        const print_button = `
+            <button onClick="cetakNotaRetur('${data?.id}')"
+                class="action_button btn btn-outline-secondary btn-md"
+                title="Cetak Nota Retur ${data.nota || ''}"
+                data-id="${data?.id}" data-container="body" data-toggle="tooltip" data-placement="top">
+                <span class="text-dark">Cetak</span>
+                <div class="icon text-primary">
+                    <i class="mb-1 fa fa-print"></i>
+                </div>
+            </button>
+        `;
+
         const delete_button = `
             <button onClick="deleteData('${encodeURIComponent(JSON.stringify(data))}')"
                 class="action_button btn btn-outline-secondary btn-md"
@@ -131,6 +143,7 @@
             keterangan: data?.keterangan ?? '-',
             tanggal: infoTime ?? '-',
             detail_button,
+            print_button,
             delete_button,
             info: `
             <div>
@@ -196,6 +209,7 @@
                     <td class="${tdClass}">
                         <div class="d-flex justify-content-center flex-column flex-sm-row align-items-center align-items-sm-start mx-3" style="gap: 0.5rem;">
                             ${element.detail_button || ''}
+                            ${element.print_button || ''}
                             ${element.delete_button || ''}
                         </div>
                     </td>
@@ -831,6 +845,123 @@
             $('#member').prop('disabled', true).trigger('change.select2');
         } else {
             $('#member').prop('disabled', false).trigger('change.select2');
+        }
+    }
+
+    async function cetakNotaRetur(returId) {
+        try {
+            const res = await renderAPI('GET', `{{ route('retur.member.print') }}`, {
+                id: returId
+            });
+
+            const data = res?.data?.data;
+            if (!data || !data.detail) {
+                notificationAlert('warning', 'Info', 'Data nota retur tidak ditemukan untuk dicetak.');
+                return;
+            }
+
+            const detailRows = data.detail.map(d => {
+                const labelKompensasi = d.tipe_kompensasi === 'refund'
+                    ? (d.is_retur_kedua ? 'Refund (Retur Ke-2)' : 'Refund')
+                    : 'Tukar Barang';
+                const infoParent = d.parent_nota ? `<div><small>Ref: ${d.parent_nota}</small></div>` : '';
+                const rincian = d.tipe_kompensasi === 'refund'
+                    ? `${d.qty_refund} x ${d.harga_jual}`
+                    : `${d.qty_barang} barang${d.qty_refund > 0 ? `, ${d.qty_refund} refund` : ''}`;
+                const nilaiKanan = d.qty_refund > 0 ? d.total_refund : labelKompensasi;
+
+                return `
+                    <tr>
+                        <td colspan="4" class="align-top text-left">
+                            <div><strong>${d.nama_barang}</strong></div>
+                            <div><small>QR: ${d.qrcode} | ${labelKompensasi}</small></div>
+                            ${infoParent}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" class="align-top text-left">${rincian}</td>
+                        <td colspan="2" class="align-top text-right">${nilaiKanan}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const hr = `<hr style="border:none;border-top:1px dashed #000;margin:6px 0;">`;
+            const alamatMember = data.nota.alamat_member;
+            const showAlamat = alamatMember && alamatMember !== '-' && alamatMember !== null;
+
+            const printContent = `
+                <div style="font-family: monospace; width:300px;">
+                    <div style="text-align:center;">
+                        <div style="font-size:16px;font-weight:bold;">${data.toko.nama}</div>
+                        <div style="font-size:12px;">${data.toko.alamat}</div>
+                        <div style="font-size:12px;font-weight:bold;margin-top:4px;">NOTA RETUR MEMBER</div>
+                    </div>
+
+                    ${hr}
+
+                    <table style="width:100%;font-size:12px;">
+                        <tr><td>No Nota</td><td>:</td><td class="text-right">${data.nota.no_nota}</td></tr>
+                        <tr><td>Tanggal</td><td>:</td><td class="text-right">${data.nota.tanggal}</td></tr>
+                        <tr><td>Member</td><td>:</td><td class="text-right">${data.nota.member}</td></tr>
+                        ${showAlamat ? `<tr><td>Alamat</td><td>:</td><td class="text-right">${alamatMember}</td></tr>` : ''}
+                        <tr><td>Kasir</td><td>:</td><td class="text-right">${data.nota.kasir}</td></tr>
+                    </table>
+
+                    ${hr}
+
+                    <table style="width:100%;font-size:12px;">
+                        ${detailRows}
+                    </table>
+
+                    ${hr}
+
+                    <table style="width:100%;font-size:12px;">
+                        <tr><td>Total Qty Retur</td><td>:</td><td class="text-right">${data.total.total_qty_request}</td></tr>
+                        <tr><td>Total Tukar Barang</td><td>:</td><td class="text-right">${data.total.total_qty_barang}</td></tr>
+                        <tr><td>Total Qty Refund</td><td>:</td><td class="text-right">${data.total.total_qty_refund}</td></tr>
+                        <tr style="font-weight:bold;">
+                            <td>Total Refund</td><td>:</td>
+                            <td class="text-right">${data.total.total_refund}</td>
+                        </tr>
+                    </table>
+
+                    ${hr}
+                    <p style="text-align:center;font-size:11px;">${data.footer}</p>
+                </div>
+            `;
+
+            const w = window.open("", "_blank", "width=400,height=600");
+            if (!w) {
+                notificationAlert('warning', 'Info', 'Pop-up diblokir oleh browser. Harap izinkan pop-up.');
+                return;
+            }
+
+            w.document.write(`
+                <html>
+                <head>
+                    <title>Nota Retur ${data.nota.no_nota}</title>
+                    <style>
+                        body { font-family: monospace; padding:10px; }
+                        table { width:100%; border-collapse:collapse; }
+                        td { padding:3px 0; }
+                        .text-right { text-align:right; }
+                    </style>
+                </head>
+                <body>
+                    ${printContent}
+                </body>
+                </html>
+            `);
+
+            w.document.close();
+            setTimeout(() => {
+                w.focus();
+                w.print();
+                w.close();
+            }, 500);
+        } catch (err) {
+            console.error(err);
+            notificationAlert('error', 'Error', 'Gagal mencetak nota retur.');
         }
     }
 </script>

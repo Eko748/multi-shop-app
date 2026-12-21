@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Helpers\AssetGenerate;
 use App\Helpers\LogAktivitasGenerate;
 use App\Helpers\NotaGenerate;
+use App\Helpers\RupiahGenerate;
 use App\Models\Barang;
 use App\Models\StockBarang;
 use App\Models\StockBarangBatch;
@@ -223,6 +224,73 @@ class ReturMemberService
                 'detail' => $data,
             ],
             'pagination' => $this->setPaginate($query),
+        ];
+    }
+
+    public function print(int $id): array
+    {
+        $retur = $this->repository->getModel()
+            ->with([
+                'toko:id,nama,alamat',
+                'member:id,nama,alamat',
+                'createdBy:id,nama',
+                'detail.barang:id,nama',
+                'detail.transaksiKasirDetail:id,qrcode',
+                'detail.batch.stokDetail:id,qrcode',
+                'detail.parentDetail.retur:id,nota',
+            ])
+            ->findOrFail($id);
+
+        $details = $retur->detail->map(function ($d) {
+            $tipe = $this->resolveTipeKompensasi($d->toArray());
+            $qrcode = $d->batch->first()?->stokDetail?->qrcode
+                ?? $d->transaksiKasirDetail?->qrcode
+                ?? '-';
+
+            $qtyBarang = (int) ($d->qty_barang ?? 0);
+            $qtyRefund = (int) ($d->qty_refund ?? 0);
+            $totalRefund = (float) ($d->total_refund ?? 0);
+
+            return [
+                'nama_barang' => $d->barang->nama ?? '-',
+                'qrcode' => $qrcode,
+                'tipe_kompensasi' => $tipe,
+                'is_retur_kedua' => ! empty($d->parent_detail_id),
+                'parent_nota' => $d->parentDetail?->retur?->nota,
+                'qty_request' => (int) ($d->qty_request ?? 0),
+                'qty_barang' => $qtyBarang,
+                'qty_refund' => $qtyRefund,
+                'harga_jual' => RupiahGenerate::build((float) ($d->harga_jual ?? 0)),
+                'total_refund' => RupiahGenerate::build($totalRefund),
+            ];
+        })->values();
+
+        $totalQtyRequest = (int) $retur->detail->sum('qty_request');
+        $totalQtyBarang = (int) $retur->detail->sum('qty_barang');
+        $totalQtyRefund = (int) $retur->detail->sum('qty_refund');
+        $totalRefundNominal = (float) $retur->detail->sum('total_refund');
+
+        return [
+            'toko' => [
+                'nama' => $retur->toko->nama ?? '-',
+                'alamat' => $retur->toko->alamat ?? '-',
+            ],
+            'nota' => [
+                'no_nota' => $retur->nota ?? '-',
+                'tanggal' => $retur->tanggal?->format('d-m-Y H:i:s') ?? '-',
+                'member' => $retur->member->nama ?? 'Guest',
+                'alamat_member' => $retur->member->alamat ?? null,
+                'kasir' => $retur->createdBy->nama ?? '-',
+                'status' => $retur->status ?? '-',
+            ],
+            'detail' => $details,
+            'total' => [
+                'total_qty_request' => $totalQtyRequest,
+                'total_qty_barang' => $totalQtyBarang,
+                'total_qty_refund' => $totalQtyRefund,
+                'total_refund' => RupiahGenerate::build($totalRefundNominal),
+            ],
+            'footer' => 'Simpan nota ini sebagai bukti retur. Maksimal 1x tukar barang.',
         ];
     }
 

@@ -105,6 +105,12 @@
                     <div><strong>${data.created_by}</strong></div>
                     <div>${data.tanggal}</div>
 
+                    <div class="mt-2 d-flex justify-content-end" style="gap: 0.5rem;">
+                        <button type="button" class="btn btn-sm btn-primary" onclick="cetakNotaRetur('${data.id}')">
+                            <i class="fa fa-print mr-1"></i>Cetak Nota
+                        </button>
+                    </div>
+
                     <div class="mt-2">
                         <input
                             type="text"
@@ -304,59 +310,12 @@
         renderPagination('getListData2', '#pagination-js2', totalPage2);
     }
 
-    function editPanelHtml() {
-        return `
-        <div id="panelEditRetur" class="card border-warning mb-3 d-none">
-            <div class="card-header bg-warning d-flex justify-content-between align-items-center py-2">
-                <strong><i class="fa fa-edit mr-1"></i>Koreksi Detail Retur: <span id="editRetur-barang"></span></strong>
-                <button type="button" class="btn btn-sm btn-light" onclick="closeEditDetailRetur()" title="Tutup">
-                    <i class="fa fa-times"></i>
-                </button>
-            </div>
-            <div class="card-body">
-                <input type="hidden" id="editRetur-id">
-                <div class="row">
-                    <div class="col-md-4 form-group">
-                        <label for="editRetur-kompensasi">Kompensasi <sup class="text-danger">*</sup></label>
-                        <select id="editRetur-kompensasi" class="form-control">
-                            <option value="refund">Refund</option>
-                            <option value="barang">Barang Sejenis</option>
-                        </select>
-                    </div>
-                    <div class="col-md-4 form-group">
-                        <label for="editRetur-qty">Qty Retur <sup class="text-danger">*</sup></label>
-                        <input type="number" id="editRetur-qty" class="form-control" min="1">
-                        <div id="editRetur-info" class="mt-1"></div>
-                    </div>
-                    <div class="col-md-4 form-group">
-                        <label for="editRetur-pin">PIN Toko <sup class="text-danger">*</sup></label>
-                        <input type="password" id="editRetur-pin" class="form-control"
-                            placeholder="Masukkan PIN Toko" autocomplete="new-password">
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label for="editRetur-message">Alasan <sup class="text-danger">*</sup></label>
-                    <textarea id="editRetur-message" class="form-control" rows="2"
-                        placeholder="Contoh: salah input qty"></textarea>
-                </div>
-                <div class="text-right">
-                    <button type="button" class="btn btn-secondary" onclick="closeEditDetailRetur()">
-                        <i class="fa fa-times mr-1"></i>Batal
-                    </button>
-                    <button type="button" class="btn btn-warning" id="editRetur-submit" onclick="submitEditDetailRetur()">
-                        <i class="fa fa-save mr-1"></i>Simpan Koreksi
-                    </button>
-                </div>
-            </div>
-        </div>`;
-    }
-
     function openEditDetailRetur(encodedData) {
         const d = JSON.parse(decodeURIComponent(encodedData));
-        const panel = document.getElementById('panelEditRetur');
+        const modalEl = document.getElementById('modal-edit-retur-detail');
 
-        if (!panel) {
-            notificationAlert('error', 'Gagal', 'Panel edit belum dipasang. Tambahkan ${editPanelHtml()} di renderModalDetail().');
+        if (!modalEl) {
+            notificationAlert('error', 'Gagal', 'Modal edit detail retur tidak ditemukan.');
             return;
         }
 
@@ -370,16 +329,12 @@
         );
         $('#editRetur-pin, #editRetur-message').val('');
 
-        $(panel).removeClass('d-none');
-        panel.scrollIntoView({
-            behavior: 'smooth',
-            block: 'start'
-        });
-        setTimeout(() => $('#editRetur-qty').trigger('focus').select(), 300);
+        $('#modal-edit-retur-detail').modal('show');
+        setTimeout(() => $('#editRetur-qty').trigger('focus').select(), 350);
     }
 
     function closeEditDetailRetur() {
-        $('#panelEditRetur').addClass('d-none');
+        $('#modal-edit-retur-detail').modal('hide');
         $('#editRetur-pin, #editRetur-message').val('');
     }
 
@@ -447,7 +402,6 @@
         $('#modalLabel').html(modalTitle);
 
         const htmlContent = `
-            ${editPanelHtml()}
             <div class="row">
                 <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 mb-2">
                     <div class="row">

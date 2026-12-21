@@ -13,6 +13,11 @@ class ReturMemberRepository
         $this->model = $model;
     }
 
+    public function getModel()
+    {
+        return $this->model;
+    }
+
     public function getAll($filter)
     {
         $query = $this->model->with(['detail', 'toko', 'member', 'createdBy'])->where('toko_id', $filter->toko_id);

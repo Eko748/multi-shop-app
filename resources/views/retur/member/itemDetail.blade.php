@@ -1,5 +1,6 @@
 <script>
     let expectedQRCodes = [];
+    let currentReturHeader = null;
 
     async function getListData2(limit = 10, page = 1, ascending = 0, search = '', customFilter = {}) {
         const loadingCard = `
@@ -74,6 +75,7 @@
     }
 
     async function setDetailData2(data) {
+        currentReturHeader = data;
 
         let itemContent = `
         <div class="col-12">
@@ -199,6 +201,8 @@
             stok_tersedia: data?.stok_tersedia ?? 0,
             is_retur_kedua: Boolean(data?.is_retur_kedua),
             has_retur_lanjutan: Boolean(data?.has_retur_lanjutan),
+            sisa_retur_kedua: data?.sisa_retur_kedua ?? 0,
+            can_retur_kedua: Boolean(data?.can_retur_kedua),
             can_edit: data?.can_edit ?? false,
             stock: data?.stock
         };
@@ -265,6 +269,14 @@
                     </button>` :
                 `<span class="badge badge-secondary" title="${lockedTitle}">Terkunci</span>`;
 
+            const returKeduaButton = element.can_retur_kedua ?
+                `<button type="button" class="btn btn-sm btn-outline-danger ml-1"
+                        onclick="startReturLanjutan(${element.id})"
+                        data-toggle="tooltip" data-placement="top" title="Ajukan Retur Ke-2 (Refund)">
+                        <i class="fa fa-rotate-left mr-1"></i>Retur Ke-2
+                    </button>` :
+                '';
+
             getDataTable += `
                 <tr class="glossy-tr">
                     <td class="${tdClass} text-center">${number}</td>
@@ -290,7 +302,12 @@
                     <td class="${tdClass} text-right">${element.format_hpp}</td>
                     <td class="${tdClass} text-right">${element.format_jumlah_refund}</td>
                     <td class="${tdClass} text-right">${element.qty_ke_supplier}</td>
-                    <td class="${tdClass} text-center">${editButton}</td>
+                    <td class="${tdClass} text-center">
+                        <div class="d-flex justify-content-center align-items-center" style="gap: 0.25rem;">
+                            ${editButton}
+                            ${returKeduaButton}
+                        </div>
+                    </td>
                 </tr>
             `;
         });
@@ -336,6 +353,12 @@
     function closeEditDetailRetur() {
         $('#modal-edit-retur-detail').modal('hide');
         $('#editRetur-pin, #editRetur-message').val('');
+    }
+
+    function startReturLanjutan(detailId) {
+        const memberId = currentReturHeader?.member_id ?? 'Guest';
+        const memberNama = currentReturHeader?.member ?? 'Guest';
+        openAddModalWithReturKedua(memberId, memberNama, detailId);
     }
 
     async function submitEditDetailRetur() {

@@ -438,6 +438,41 @@
         $('#modal-form').modal('show');
     }
 
+    async function openAddModalWithReturKedua(memberId, memberNama, detailId) {
+        await renderModalForm('add');
+        $('#save-btn')
+            .removeClass('btn-primary d-none')
+            .addClass('btn-success')
+            .prop('disabled', false)
+            .html('<i class="fa fa-save mr-1"></i>Simpan');
+
+        $('#modal-form').modal('show');
+
+        const selectedMemberId = memberId || 'Guest';
+        const selectedMemberText = memberNama || 'Guest';
+        const option = new Option(selectedMemberText, selectedMemberId, true, true);
+        $('#member').append(option).trigger('change');
+
+        try {
+            const response = await renderAPI(
+                'GET',
+                '{{ route('retur.member.getHargaBarang') }}', {
+                    id: `retur_${detailId}`,
+                }
+            );
+
+            if (response?.data?.data?.length) {
+                if (typeof window.appendReturItemsToTable === 'function') {
+                    window.appendReturItemsToTable(response.data.data);
+                }
+            } else {
+                notificationAlert('warning', 'Perhatian', 'Item retur lanjutan tidak ditemukan atau sudah habis.');
+            }
+        } catch (err) {
+            notificationAlert('error', 'Error', 'Gagal memuat item retur lanjutan.');
+        }
+    }
+
     async function openDetailModal(encodedData) {
         let data = JSON.parse(decodeURIComponent(encodedData));
         await renderModalDetail();
@@ -790,6 +825,10 @@
             }
             toggleMemberSelect();
         }
+
+        window.appendReturItemsToTable = function(items) {
+            renderTable(items, true);
+        };
 
         function numberFormat(num) {
             return (Number(num) || 0).toLocaleString('id-ID');

@@ -133,6 +133,7 @@ class ReturMemberService
             'id' => $item->id,
             'nota' => $item->nota ?? '-',
             'status' => $item->status,
+            'member_id' => $item->member_id,
             'member' => $item->member->nama ?? 'Guest',
             'tanggal' => $item->tanggal?->format('d-m-Y H:i:s'),
             'created_by' => $item->createdBy->nama ?? null,
@@ -142,7 +143,11 @@ class ReturMemberService
         $query = $this->detailRepo->getAll($filter);
         $data = collect($query->items())->map(function ($detail) {
             $isReturKedua = ! empty($detail->parent_detail_id);
-            $hasReturLanjutan = $this->detailRepo->getQtyReturLanjutan((int) $detail->id) > 0;
+            $qtyReturLanjutan = $this->detailRepo->getQtyReturLanjutan((int) $detail->id);
+            $hasReturLanjutan = $qtyReturLanjutan > 0;
+            $sisaReturKedua = (! $isReturKedua && $detail->tipe_kompensasi === 'barang')
+                ? max(0, (int) $detail->qty_barang - $qtyReturLanjutan)
+                : 0;
 
             if ($isReturKedua) {
                 $parent = $this->detailRepo->find($detail->parent_detail_id);
@@ -214,6 +219,8 @@ class ReturMemberService
                 'parent_detail_id' => $detail->parent_detail_id,
                 'is_retur_kedua' => $isReturKedua,
                 'has_retur_lanjutan' => $hasReturLanjutan,
+                'sisa_retur_kedua' => $sisaReturKedua,
+                'can_retur_kedua' => $sisaReturKedua > 0,
                 'can_edit' => (int) ($detail->qty_ke_supplier ?? 0) === 0 && ! $hasReturLanjutan,
             ];
         });

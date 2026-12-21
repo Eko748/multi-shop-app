@@ -114,6 +114,7 @@ class ReturMemberController extends Controller
                 'items.*.supplier_id' => 'nullable|exists:barang,id',
                 'items.*.barang_id' => 'required|exists:barang,id',
                 'items.*.transaksi_kasir_detail_id' => 'required|integer',
+                'items.*.parent_detail_id' => 'nullable|integer|exists:retur_member_detail,id',
                 'items.*.tipe_kompensasi' => 'nullable|in:refund,barang',
                 'items.*.qty_request' => 'required|integer|min:1',
                 'items.*.qty_barang' => 'required|integer',

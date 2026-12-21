@@ -122,6 +122,7 @@
 
         return {
             id: data?.id ?? '-',
+            nota: data?.nota ?? '-',
             status: statusBadge,
             toko: data?.toko ?? '-',
             member: data?.member ?? '-',
@@ -157,19 +158,20 @@
                                 <tr>
                                     <th scope="col" class="${tdClass} text-center" style="width:5%">No</th>
                                     <th scope="col" class="${tdClass}" style="width:10%">Tanggal</th>
+                                    <th scope="col" class="${tdClass}" style="width:12%">No. Nota</th>
                                     <th scope="col" class="${tdClass}" style="width:10%">Informasi</th>
-                                    <th scope="col" class="${tdClass}" style="width:10%">Status</th>
+                                    <th scope="col" class="${tdClass}" style="width:8%">Status</th>
                                     <th scope="col" class="${tdClass}" style="width:5%">Toko</th>
                                     <th scope="col" class="${tdClass}" style="width:10%">Member</th>
                                     <th scope="col" class="${tdClass}" style="width:10%">Keterangan Qty</th>
-                                    <th scope="col" class="${tdClass} text-right" style="width:15%">Total Hpp</th>
-                                    <th scope="col" class="${tdClass} text-right" style="width:15%">Total Refund</th>
+                                    <th scope="col" class="${tdClass} text-right" style="width:10%">Total Hpp</th>
+                                    <th scope="col" class="${tdClass} text-right" style="width:10%">Total Refund</th>
                                     <th scope="col" class="${tdClass} text-center" style="width:10%">Aksi</th>
                                 </tr>
                             </thead>
                             <thead>
                                 <tr>
-                                    <th colspan="7"></th>
+                                    <th colspan="8"></th>
                                     <th colspan="1" class="${tdClass} text-right"><span class="badge badge-primary">${total.hpp.format || 0}</span></th>
                                     <th colspan="1" class="${tdClass} text-right"><span class="badge badge-primary">${total.refund.format || 0}</span></th>
                                     <th colspan="1"></th>
@@ -183,6 +185,7 @@
                 <tr class="glossy-tr">
                     <td class="${tdClass} text-center">${number}</td>
                     <td class="${tdClass}">${element.tanggal}</td>
+                    <td class="${tdClass}"><span class="font-weight-bold">${element.nota}</span></td>
                     <td class="${tdClass}">${element.info}</td>
                     <td class="${tdClass}">${element.status}</td>
                     <td class="${tdClass}">${element.toko}</td>
@@ -237,6 +240,7 @@
                 const supplier_id = parseInt($tr.data('supplier_id')) || 0;
                 const barang_id = parseInt($tr.data('barang_id')) || 0;
                 const kasir = parseInt($tr.data('id')) || 0;
+                const parent_detail_id = parseInt($tr.data('parent_detail_id')) || null;
 
                 const jumlah_refund = parseFloat($tr.find('.jumlah_refund').text().replace(
                     /[^\d]/g, '')) || 0;
@@ -263,6 +267,7 @@
                     supplier_id: supplier_id,
                     barang_id: barang_id,
                     transaksi_kasir_detail_id: kasir,
+                    parent_detail_id: parent_detail_id,
                     tipe_kompensasi: kompensasi,
                     qty_request: qty,
                     qty_barang: qty_barang,
@@ -583,7 +588,8 @@
                 if (response?.data) {
                     const item = response.data.data[0]; // asumsi 1 item per QR Code
                     const tbody = $('#tableReturItems tbody');
-                    const existingRow = tbody.find(`tr[data-id="${item.id}"]`);
+                    const rowKey = item.row_key || item.id;
+                    const existingRow = tbody.find(`tr[data-row_key="${rowKey}"]`);
 
                     if (existingRow.length) {
                         // Barang sudah ada → tambah qty
@@ -643,10 +649,27 @@
             // Tambahkan row data
             itemList.forEach((item) => {
                 let maxQty = item.qty ?? 0;
+                const isReturKedua = Boolean(item.is_retur_kedua);
+                const rowKey = item.row_key || item.id;
+                const badgeReturKedua = isReturKedua
+                    ? `<div><span class="badge badge-info mt-1">Retur Ke-2 (Wajib Refund)</span></div>`
+                    : '';
+                const kompensasiSelect = isReturKedua
+                    ? `<select class="form-control kompensasi" disabled>
+                            <option value="refund" selected>Refund (Wajib)</option>
+                       </select>`
+                    : `<select class="form-control kompensasi">
+                            <option value="">- Pilih -</option>
+                            <option value="refund">Refund</option>
+                            <option value="barang">Barang Sejenis</option>
+                       </select>`;
 
                 const rowCount = tbody.find('tr').length; // hitung row yang sudah ada
                 const row = `
             <tr data-id="${item.id}"
+                data-row_key="${rowKey}"
+                data-parent_detail_id="${item.parent_detail_id ?? ''}"
+                data-is_retur_kedua="${isReturKedua ? 1 : 0}"
                 data-supplier_id="${item.supplier_id}"
                 data-barang_id="${item.barang_id}"
                 data-harga="${item.harga}"
@@ -657,13 +680,10 @@
                 <td class="align-top">
                     <div><b>${item.qrcode}</b></div>
                     <div>${item.barang}</div>
+                    ${badgeReturKedua}
                 </td>
                 <td class="align-top">
-                    <select class="form-control kompensasi">
-                        <option value="">- Pilih -</option>
-                        <option value="refund">Refund</option>
-                        <option value="barang">Barang Sejenis</option>
-                    </select>
+                    ${kompensasiSelect}
                 </td>
                 <td class="align-top">
                     <input type="number" class="form-control qty" value="1" min="1" max="${maxQty}">
@@ -721,6 +741,11 @@
 
                     hitungGrandTotal();
                 });
+
+            // Trigger hitung otomatis untuk baris Retur Ke-2 yang langsung terkunci ke Refund
+            $('#tableReturItems tbody tr[data-is_retur_kedua="1"]').each(function() {
+                $(this).find('.kompensasi').trigger('change');
+            });
 
             // Event handler hapus row
             $('#tableReturItems .btn-delete-row').off('click').on('click', function() {
@@ -785,7 +810,7 @@
                         member_id: memberId === 'Guest' ? '0' : memberId,
                     },
                     isUrl: '{{ route('retur.member.getQRCode') }}',
-                    placeholder: 'Isi dengan QR Code di menu detail Transaksi Kasir',
+                    placeholder: 'Cari QR Code Transaksi Kasir atau No. Nota Retur',
                     isModal: '#modal-form',
                     isMinimum: 3,
                 }]);

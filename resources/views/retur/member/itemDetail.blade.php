@@ -82,6 +82,10 @@
                     <table class="table table-borderless table-sm mb-2">
                         <tbody>
                             <tr>
+                                <td><strong>No. Nota</strong></td>
+                                <td>: ${data.nota ?? '-'}</td>
+                            </tr>
+                            <tr>
                                 <td><strong>Member</strong></td>
                                 <td>: ${data.member}</td>
                             </tr>
@@ -187,6 +191,8 @@
             qty_ke_supplier: data?.qty_ke_supplier ?? '-',
             qty_max_edit: data?.qty_max_edit ?? data?.qty_request ?? 1,
             stok_tersedia: data?.stok_tersedia ?? 0,
+            is_retur_kedua: Boolean(data?.is_retur_kedua),
+            has_retur_lanjutan: Boolean(data?.has_retur_lanjutan),
             can_edit: data?.can_edit ?? false,
             stock: data?.stock
         };
@@ -238,7 +244,12 @@
                 qty_request: element.qty_request,
                 qty_max_edit: element.qty_max_edit,
                 stok_tersedia: element.stok_tersedia,
+                is_retur_kedua: element.is_retur_kedua,
             }));
+
+            const lockedTitle = element.has_retur_lanjutan
+                ? 'Sudah memiliki retur lanjutan (retur ke-2)'
+                : 'Sudah dikirim ke supplier';
 
             const editButton = element.can_edit ?
                 `<button type="button" class="btn btn-sm btn-outline-warning"
@@ -246,7 +257,7 @@
                         data-toggle="tooltip" data-placement="top" title="Koreksi detail retur">
                         <i class="fa fa-edit"></i>
                     </button>` :
-                `<span class="badge badge-secondary" title="Sudah dikirim ke supplier">Terkunci</span>`;
+                `<span class="badge badge-secondary" title="${lockedTitle}">Terkunci</span>`;
 
             getDataTable += `
                 <tr class="glossy-tr">
@@ -351,7 +362,7 @@
 
         $('#editRetur-id').val(d.id);
         $('#editRetur-barang').text(d.barang);
-        $('#editRetur-kompensasi').val(d.tipe_kompensasi);
+        $('#editRetur-kompensasi').val(d.tipe_kompensasi).prop('disabled', Boolean(d.is_retur_kedua));
         $('#editRetur-qty').val(d.qty_request).attr('max', d.qty_max_edit).data('max', Number(d.qty_max_edit));
         $('#editRetur-info').html(
             `<small class="text-danger">Maks: ${d.qty_max_edit}</small>

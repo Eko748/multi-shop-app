@@ -3,6 +3,7 @@
 namespace App\Helpers;
 
 use App\Models\PenjualanNonFisik;
+use App\Models\ReturMember;
 use App\Models\TransaksiKasir;
 use App\Models\Toko;
 use Carbon\Carbon;
@@ -86,6 +87,52 @@ class NotaGenerate
 
             return sprintf(
                 'INVNF-%s-%s-%06d',
+                $kodeToko,
+                $dateKey,
+                $number
+            );
+        });
+    }
+
+    public static function resolveKodeToko(int $tokoId): string
+    {
+        $toko = Toko::findOrFail($tokoId);
+
+        if (! empty($toko->singkatan)) {
+            return strtoupper($toko->singkatan);
+        }
+
+        $kodeToko = collect(explode(' ', $toko->nama))
+            ->map(fn ($word) => Str::substr($word, 0, 1))
+            ->implode('');
+
+        return strtoupper($kodeToko);
+    }
+
+    public static function returMember(int $tokoId, ?string $tanggal = null): string
+    {
+        $date = $tanggal
+            ? Carbon::parse($tanggal)
+            : Carbon::now();
+
+        $dateKey = $date->format('Ymd');
+        $kodeToko = $tokoId > 0 ? self::resolveKodeToko($tokoId) : 'TOKO';
+
+        return DB::transaction(function () use ($tokoId, $date, $dateKey, $kodeToko) {
+            $lastNota = ReturMember::withTrashed()
+                ->when($tokoId > 0, fn ($q) => $q->where('toko_id', $tokoId), fn ($q) => $q->whereNull('toko_id'))
+                ->whereDate('tanggal', $date->toDateString())
+                ->whereNotNull('nota')
+                ->lockForUpdate()
+                ->orderByDesc('id')
+                ->value('nota');
+
+            $number = $lastNota
+                ? ((int) Str::afterLast($lastNota, '-')) + 1
+                : 1;
+
+            return sprintf(
+                'INVRM-%s-%s-%06d',
                 $kodeToko,
                 $dateKey,
                 $number

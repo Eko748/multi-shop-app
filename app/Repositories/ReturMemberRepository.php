@@ -22,7 +22,12 @@ class ReturMemberRepository
         }
 
         if (! empty($filter->search)) {
-            $query->where('status', 'like', "%{$filter->search}%");
+            $search = $filter->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('nota', 'like', "%{$search}%")
+                    ->orWhere('status', 'like', "%{$search}%")
+                    ->orWhereHas('member', fn ($qm) => $qm->where('nama', 'like', "%{$search}%"));
+            });
         }
 
         return $query->orderByDesc('created_at')->paginate($filter->limit ?? 30);

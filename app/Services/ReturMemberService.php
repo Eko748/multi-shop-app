@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Helpers\AssetGenerate;
 use App\Helpers\LogAktivitasGenerate;
+use App\Helpers\NotaGenerate;
 use App\Models\Barang;
 use App\Models\StockBarang;
 use App\Models\StockBarangBatch;
@@ -103,6 +104,7 @@ class ReturMemberService
 
             return [
                 'id' => $item->id,
+                'nota' => $item->nota ?? '-',
                 'status' => $item->status,
                 'toko' => $item->toko->nama ?? null,
                 'member' => $item->member->nama ?? 'Guest',
@@ -128,6 +130,7 @@ class ReturMemberService
         $item = $this->repository->getDetailById($filter->id);
         $itemFormatted = [
             'id' => $item->id,
+            'nota' => $item->nota ?? '-',
             'status' => $item->status,
             'member' => $item->member->nama ?? 'Guest',
             'tanggal' => $item->tanggal?->format('d-m-Y H:i:s'),
@@ -137,12 +140,25 @@ class ReturMemberService
 
         $query = $this->detailRepo->getAll($filter);
         $data = collect($query->items())->map(function ($detail) {
-            $kasir = $detail->transaksi_kasir_detail_id
-                ? $this->kasirRepo->findById($detail->transaksi_kasir_detail_id)
-                : null;
-            $qtyMaxEdit = $kasir
-                ? max(0, (int) $kasir->qty - (int) ($kasir->retur_qty ?? 0) + (int) $detail->qty_request)
-                : (int) $detail->qty_request;
+            $isReturKedua = ! empty($detail->parent_detail_id);
+            $hasReturLanjutan = $this->detailRepo->getQtyReturLanjutan((int) $detail->id) > 0;
+
+            if ($isReturKedua) {
+                $parent = $this->detailRepo->find($detail->parent_detail_id);
+                $sudahReturLain = $parent
+                    ? $this->detailRepo->getQtyReturLanjutan((int) $parent->id, (int) $detail->id)
+                    : 0;
+                $qtyMaxEdit = $parent
+                    ? max(0, (int) $parent->qty_barang - $sudahReturLain)
+                    : (int) $detail->qty_request;
+            } else {
+                $kasir = $detail->transaksi_kasir_detail_id
+                    ? $this->kasirRepo->findById($detail->transaksi_kasir_detail_id)
+                    : null;
+                $qtyMaxEdit = $kasir
+                    ? max(0, (int) $kasir->qty - (int) ($kasir->retur_qty ?? 0) + (int) $detail->qty_request)
+                    : (int) $detail->qty_request;
+            }
             $stokGlobal = $this->stokRepo->findByBarangId($detail->barang_id);
             $stokTersedia = (int) ($stokGlobal->stok ?? 0) + (int) ($detail->qty_barang ?? 0);
 
@@ -194,7 +210,10 @@ class ReturMemberService
                 'stock' => $stock,
                 'qty_max_edit' => $qtyMaxEdit,
                 'stok_tersedia' => $stokTersedia,
-                'can_edit' => (int) ($detail->qty_ke_supplier ?? 0) === 0,
+                'parent_detail_id' => $detail->parent_detail_id,
+                'is_retur_kedua' => $isReturKedua,
+                'has_retur_lanjutan' => $hasReturLanjutan,
+                'can_edit' => (int) ($detail->qty_ke_supplier ?? 0) === 0 && ! $hasReturLanjutan,
             ];
         });
 
@@ -260,6 +279,12 @@ class ReturMemberService
                 ]);
             }
 
+            if ($this->detailRepo->getQtyReturLanjutan((int) $detail->id) > 0) {
+                throw ValidationException::withMessages([
+                    'id' => 'Item ini sudah memiliki retur lanjutan (retur ke-2), tidak dapat dikoreksi.',
+                ]);
+            }
+
             // ------------------------------------------------------------------
             // NILAI LAMA & BARU
             // ------------------------------------------------------------------
@@ -275,6 +300,12 @@ class ReturMemberService
 
             $newTipe = (string) $data['tipe_kompensasi'];
             $newQty = (int) $data['qty_request'];
+
+            if (! empty($detail->parent_detail_id) && $newTipe !== 'refund') {
+                throw ValidationException::withMessages([
+                    'tipe_kompensasi' => 'Retur lanjutan (retur ke-2) hanya diperbolehkan kompensasi Refund.',
+                ]);
+            }
 
             if ($newTipe === $oldTipe && $newQty === $oldQtyRequest) {
                 return [
@@ -309,10 +340,21 @@ class ReturMemberService
             }
 
             // ------------------------------------------------------------------
-            // VALIDASI TRANSAKSI KASIR ASAL (retur_qty tidak boleh melebihi qty jual)
+            // VALIDASI TRANSAKSI KASIR ASAL / PARENT RETUR
             // ------------------------------------------------------------------
             $kasirUpdates = [];
-            if (! empty($detail->transaksi_kasir_detail_id)) {
+            if (! empty($detail->parent_detail_id)) {
+                $parentDetail = $this->detailRepo->getModel()->lockForUpdate()->find($detail->parent_detail_id);
+                if ($parentDetail) {
+                    $sudahReturLain = $this->detailRepo->getQtyReturLanjutan((int) $parentDetail->id, (int) $detail->id);
+                    $maks = max(0, (int) $parentDetail->qty_barang - $sudahReturLain);
+                    if ($newQty > $maks) {
+                        throw ValidationException::withMessages([
+                            'qty_request' => "Qty melebihi sisa barang pengganti yang bisa diretur (maksimal {$maks}).",
+                        ]);
+                    }
+                }
+            } elseif (! empty($detail->transaksi_kasir_detail_id)) {
                 $kasirList = $this->kasirRepo->findByDetailId($detail->transaksi_kasir_detail_id);
                 $kasirItems = is_iterable($kasirList) ? $kasirList : array_filter([$kasirList]);
 
@@ -611,6 +653,7 @@ class ReturMemberService
             $tanggalStr = $this->normalizeTanggal($data['tanggal'] ?? now());
 
             $retur = $this->repository->create([
+                'nota' => NotaGenerate::returMember($tokoId, $tanggalStr),
                 'toko_id' => $tokoId ?: null,
                 'member_id' => ($data['member_id'] ?? null) === 'guest' ? null : ($data['member_id'] ?? null),
                 'status' => $data['status'] ?? 'draft',
@@ -621,20 +664,73 @@ class ReturMemberService
             $kasGrouped = [];
 
             foreach ($data['items'] as $detail) {
-                $tipeKompensasi = $this->resolveTipeKompensasi($detail);
-                $qtyRequest = (int) ($detail['qty_request'] ?? 0);
-                $qtyBarang = (int) ($detail['qty_barang'] ?? 0);
-                $qtyRefund = (int) ($detail['qty_refund'] ?? 0);
-                $totalRefund = (float) ($detail['total_refund'] ?? 0);
-                $hargaJual = (float) ($detail['harga_jual'] ?? 0);
-                $hpp = (float) ($detail['hpp'] ?? 0);
-                $nilaiRetur = (float) ($detail['total_hpp'] ?? ($qtyRequest * $hpp));
+                $isReturKedua = ! empty($detail['parent_detail_id']);
+
+                if ($isReturKedua) {
+                    $parentDetail = $this->detailRepo->getModel()
+                        ->with(['retur', 'batch.stokDetail'])
+                        ->lockForUpdate()
+                        ->findOrFail((int) $detail['parent_detail_id']);
+
+                    if (! empty($parentDetail->parent_detail_id)) {
+                        throw ValidationException::withMessages([
+                            'parent_detail_id' => 'Retur barang hanya dapat dilakukan ulang maksimal 1 kali (wajib refund).',
+                        ]);
+                    }
+
+                    if ($this->resolveTipeKompensasi($parentDetail->toArray()) !== 'barang' || (int) $parentDetail->qty_barang <= 0) {
+                        throw ValidationException::withMessages([
+                            'parent_detail_id' => 'Item asal bukan retur penggantian barang.',
+                        ]);
+                    }
+
+                    $sudahReturLanjutan = $this->detailRepo->getQtyReturLanjutan((int) $parentDetail->id);
+                    $sisaBisaRetur = max(0, (int) $parentDetail->qty_barang - $sudahReturLanjutan);
+                    $qtyRequest = (int) ($detail['qty_request'] ?? 0);
+
+                    if ($qtyRequest <= 0 || $qtyRequest > $sisaBisaRetur) {
+                        throw ValidationException::withMessages([
+                            'qty_request' => "Qty retur lanjutan melebihi sisa barang pengganti (maksimal {$sisaBisaRetur}).",
+                        ]);
+                    }
+
+                    // Paksa retur kedua menjadi refund agar tidak terjadi retur barang berantai
+                    $tipeKompensasi = 'refund';
+                    $qtyBarang = 0;
+                    $qtyRefund = $qtyRequest;
+                    $hargaJual = (float) ($parentDetail->harga_jual ?? $detail['harga_jual'] ?? 0);
+                    $hpp = (float) ($parentDetail->hpp ?? $detail['hpp'] ?? 0);
+                    $totalRefund = round($qtyRefund * $hargaJual, 2);
+                    $nilaiRetur = round($qtyRequest * $hpp, 2);
+
+                    $detail['parent_detail_id'] = $parentDetail->id;
+                    $detail['transaksi_kasir_detail_id'] = $parentDetail->transaksi_kasir_detail_id;
+                    $detail['barang_id'] = $parentDetail->barang_id;
+                    $detail['supplier_id'] = $parentDetail->batch->first()?->stokDetail?->supplier_id ?? $parentDetail->supplier_id;
+                    $detail['tipe_kompensasi'] = $tipeKompensasi;
+                    $detail['qty_barang'] = 0;
+                    $detail['qty_refund'] = $qtyRefund;
+                    $detail['jumlah_refund'] = $hargaJual;
+                    $detail['total_refund'] = $totalRefund;
+                    $detail['harga_jual'] = $hargaJual;
+                    $detail['hpp'] = $hpp;
+                    $detail['total_hpp_barang'] = 0;
+                } else {
+                    $tipeKompensasi = $this->resolveTipeKompensasi($detail);
+                    $qtyRequest = (int) ($detail['qty_request'] ?? 0);
+                    $qtyBarang = (int) ($detail['qty_barang'] ?? 0);
+                    $qtyRefund = (int) ($detail['qty_refund'] ?? 0);
+                    $totalRefund = (float) ($detail['total_refund'] ?? 0);
+                    $hargaJual = (float) ($detail['harga_jual'] ?? 0);
+                    $hpp = (float) ($detail['hpp'] ?? 0);
+                    $nilaiRetur = (float) ($detail['total_hpp'] ?? ($qtyRequest * $hpp));
+                }
 
                 $detail['tipe_kompensasi'] = $tipeKompensasi;
                 $detail['retur_id'] = $retur->id;
                 $detail['total_hpp'] = $nilaiRetur;
 
-                if (! empty($detail['transaksi_kasir_detail_id'])) {
+                if (! $isReturKedua && ! empty($detail['transaksi_kasir_detail_id'])) {
                     $kasirList = $this->kasirRepo->findByDetailId($detail['transaksi_kasir_detail_id']);
                     $kasirItems = is_iterable($kasirList) ? $kasirList : array_filter([$kasirList]);
 
@@ -824,14 +920,74 @@ class ReturMemberService
             ];
         });
 
+        $returKeduaItems = $this->detailRepo->getReturKeduaQRCode($filter)->map(function ($detail) {
+            $sisa = max(0, (int) $detail->qty_barang - (int) ($detail->qty_retur_lanjutan ?? 0));
+            $qrcode = $detail->batch->first()?->stokDetail?->qrcode
+                ?? $detail->transaksiKasirDetail?->qrcode
+                ?? "RETUR-#{$detail->id}";
+            $nota = $detail->retur?->nota;
+            $notaPrefix = $nota ? "{$nota} | " : '';
+            $namaBarang = $detail->barang->nama ?? '-';
+
+            return [
+                'id' => "retur_{$detail->id}",
+                'text' => "[RETUR KE-2 / REFUND] {$notaPrefix}{$qrcode} => {$namaBarang} ~ (Sisa: {$sisa})",
+            ];
+        });
+
+        $merged = $data->concat($returKeduaItems)->values();
+
         return [
-            'data' => $data,
+            'data' => $merged,
             'pagination' => $this->setPaginate($query),
         ];
     }
 
     public function getHargaBarang($filter)
     {
+        $rawId = (string) ($filter->id ?? '');
+
+        if (str_starts_with($rawId, 'retur_')) {
+            $detailId = (int) substr($rawId, 6);
+            $detail = $this->detailRepo->findReturKeduaById($detailId);
+
+            if (! $detail) {
+                return [
+                    'data' => [],
+                    'pagination' => null,
+                ];
+            }
+
+            $sisa = max(0, (int) $detail->qty_barang - (int) ($detail->qty_retur_lanjutan ?? 0));
+            $firstBatch = $detail->batch->first();
+            $stokDetail = $firstBatch?->stokDetail;
+            $qrcode = $stokDetail?->qrcode
+                ?? $detail->transaksiKasirDetail?->qrcode
+                ?? "RETUR-#{$detail->id}";
+
+            return [
+                'data' => [[
+                    'id' => $detail->transaksi_kasir_detail_id,
+                    'row_key' => "retur_{$detail->id}",
+                    'parent_detail_id' => $detail->id,
+                    'is_retur_kedua' => true,
+                    'qrcode' => $qrcode,
+                    'supplier_id' => $stokDetail?->supplier_id ?? $detail->supplier_id,
+                    'barang' => $detail->barang->nama ?? '-',
+                    'barang_id' => $detail->barang_id,
+                    'qty' => $sisa,
+                    'qty_detail' => 0,
+                    'qty_now' => 0,
+                    'qty_retur' => $sisa,
+                    'kompensasi' => 0,
+                    'harga' => (float) ($detail->harga_jual ?? 0),
+                    'hpp' => (float) ($detail->hpp ?? 0),
+                    'stok_detail_id' => $firstBatch?->stock_barang_batch_id,
+                ]],
+                'pagination' => null,
+            ];
+        }
+
         $query = $this->kasirRepo->getHargaBarang($filter);
 
         $data = collect($query->items())->map(function ($item) {
@@ -849,6 +1005,9 @@ class ReturMemberService
 
             return [
                 'id' => $item->id,
+                'row_key' => (string) $item->id,
+                'parent_detail_id' => null,
+                'is_retur_kedua' => false,
                 'qrcode' => $item->qrcode,
                 'supplier_id' => $item->stockBarangBatch->supplier_id,
                 'barang' => $item->stockBarangBatch->stockBarang->barang->nama,
@@ -922,8 +1081,8 @@ class ReturMemberService
                 $barang = $detail->barang ?? Barang::with('jenis')->find($detail->barang_id);
                 $tipeKompensasi = $this->resolveTipeKompensasi((array) $detail->toArray());
 
-                // A. Rollback retur_qty dan retur_by pada transaksi kasir asal
-                if ($detail->transaksi_kasir_detail_id) {
+                // A. Rollback retur_qty dan retur_by pada transaksi kasir asal (hanya untuk retur pertama)
+                if (empty($detail->parent_detail_id) && $detail->transaksi_kasir_detail_id) {
                     $kasirList = $this->kasirRepo->findByDetailId($detail->transaksi_kasir_detail_id);
                     $kasirItems = is_iterable($kasirList) ? $kasirList : array_filter([$kasirList]);
 

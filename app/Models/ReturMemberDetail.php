@@ -34,6 +34,22 @@ class ReturMemberDetail extends Model
         return $this->belongsTo(TransaksiKasirDetail::class, 'transaksi_kasir_detail_id');
     }
 
+    /**
+     * Relasi ke detail retur asal (untuk retur lanjutan / kedua).
+     */
+    public function parentDetail()
+    {
+        return $this->belongsTo(self::class, 'parent_detail_id');
+    }
+
+    /**
+     * Relasi ke daftar retur lanjutan yang mereferensikan detail ini.
+     */
+    public function returLanjutan()
+    {
+        return $this->hasMany(self::class, 'parent_detail_id');
+    }
+
     public function batch()
     {
         return $this->hasMany(ReturMemberDetailBatch::class, 'retur_member_detail_id');

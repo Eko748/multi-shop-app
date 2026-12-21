@@ -199,7 +199,6 @@ class ReturMemberDetailRepository
             'retur:id,nota,member_id,toko_id',
             'barang:id,nama',
             'transaksiKasirDetail:id,qrcode',
-            'batch.stokDetail:id,qrcode',
         ])
             ->whereNull('parent_detail_id')
             ->where('tipe_kompensasi', 'barang')
@@ -224,7 +223,6 @@ class ReturMemberDetailRepository
             $query->where(function ($q) use ($search) {
                 $q->whereHas('retur', fn ($qr) => $qr->where('nota', 'like', "%{$search}%"))
                     ->orWhereHas('transaksiKasirDetail', fn ($qk) => $qk->where('qrcode', 'like', "%{$search}%"))
-                    ->orWhereHas('batch.stokDetail', fn ($qb) => $qb->where('qrcode', 'like', "%{$search}%"))
                     ->orWhereHas('barang', fn ($qbr) => $qbr->where('nama', 'like', "%{$search}%"));
             });
         }
@@ -244,7 +242,7 @@ class ReturMemberDetailRepository
             'retur:id,nota,member_id,toko_id',
             'barang:id,nama',
             'transaksiKasirDetail:id,qrcode,stock_barang_batch_id',
-            'batch.stokDetail:id,qrcode,supplier_id,harga_beli',
+            'batch.stokDetail:id,supplier_id,harga_beli',
         ])
             ->withSum(['returLanjutan as qty_retur_lanjutan' => function ($q) {
                 $q->whereHas('retur', fn ($qr) => $qr->whereNull('deleted_at'));

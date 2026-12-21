@@ -236,16 +236,13 @@ class ReturMemberService
                 'createdBy:id,nama',
                 'detail.barang:id,nama',
                 'detail.transaksiKasirDetail:id,qrcode',
-                'detail.batch.stokDetail:id,qrcode',
                 'detail.parentDetail.retur:id,nota',
             ])
             ->findOrFail($id);
 
         $details = $retur->detail->map(function ($d) {
             $tipe = $this->resolveTipeKompensasi($d->toArray());
-            $qrcode = $d->batch->first()?->stokDetail?->qrcode
-                ?? $d->transaksiKasirDetail?->qrcode
-                ?? '-';
+            $qrcode = $d->transaksiKasirDetail?->qrcode ?? '-';
 
             $qtyBarang = (int) ($d->qty_barang ?? 0);
             $qtyRefund = (int) ($d->qty_refund ?? 0);
@@ -990,8 +987,7 @@ class ReturMemberService
 
         $returKeduaItems = $this->detailRepo->getReturKeduaQRCode($filter)->map(function ($detail) {
             $sisa = max(0, (int) $detail->qty_barang - (int) ($detail->qty_retur_lanjutan ?? 0));
-            $qrcode = $detail->batch->first()?->stokDetail?->qrcode
-                ?? $detail->transaksiKasirDetail?->qrcode
+            $qrcode = $detail->transaksiKasirDetail?->qrcode
                 ?? "RETUR-#{$detail->id}";
             $nota = $detail->retur?->nota;
             $notaPrefix = $nota ? "{$nota} | " : '';
@@ -1029,8 +1025,7 @@ class ReturMemberService
             $sisa = max(0, (int) $detail->qty_barang - (int) ($detail->qty_retur_lanjutan ?? 0));
             $firstBatch = $detail->batch->first();
             $stokDetail = $firstBatch?->stokDetail;
-            $qrcode = $stokDetail?->qrcode
-                ?? $detail->transaksiKasirDetail?->qrcode
+            $qrcode = $detail->transaksiKasirDetail?->qrcode
                 ?? "RETUR-#{$detail->id}";
 
             return [

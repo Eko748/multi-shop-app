@@ -349,7 +349,7 @@ class LabaRugiService
         $stockMatiQuery = StockBarangBermasalah::query()
             ->join('stock_barang_batch as batch', 'batch.id', '=', 'stock_barang_bermasalah.stock_barang_batch_id')
             ->where('stock_barang_bermasalah.status', 'mati');
-        $applyTokoDirect($stockMatiQuery, 'batch.toko_id');
+        $applyTokoDirect($stockMatiQuery, 'stock_barang_bermasalah.toko_id');
         $applyDateFilter($stockMatiQuery, 'stock_barang_bermasalah.created_at');
         $stockMati = $stockMatiQuery->selectRaw('SUM(stock_barang_bermasalah.qty * batch.harga_beli) as total')->value('total') ?? 0;
 

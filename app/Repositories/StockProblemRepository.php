@@ -15,8 +15,7 @@ class StockProblemRepository
             ->whereMonth('stock_barang_bermasalah.created_at', $month)
             ->whereIn('stock_barang_bermasalah.status', ['hilang', 'mati'])
             ->when(!empty($toko_id), function ($query) use ($toko_id) {
-                // Sesuaikan kolom toko_id ini, apakah di tabel batch atau stock_barang_bermasalah
-                $query->where('batch.toko_id', $toko_id);
+                $query->where('stock_barang_bermasalah.toko_id', $toko_id);
             })
             ->get()
             ->groupBy('status')

@@ -122,12 +122,12 @@
             border-right: 1px solid #cbd5e1;
         }
 
-        #listData tr:hover td:nth-child(1),
-        #listData tr:hover td:nth-child(2),
-        #listData tr:hover td:nth-child(3),
-        #listData tr:hover td:nth-child(5),
-        #listData tr:hover td:nth-child(6),
-        #listData tr:hover td:nth-child(7) {
+        #listData tr.kategori-data:not(.bg-dark):not(.text-white):hover td:not(.bg-dark):not(.text-white):nth-child(1),
+        #listData tr.kategori-data:not(.bg-dark):not(.text-white):hover td:not(.bg-dark):not(.text-white):nth-child(2),
+        #listData tr.kategori-data:not(.bg-dark):not(.text-white):hover td:not(.bg-dark):not(.text-white):nth-child(3),
+        #listData tr.kategori-data:not(.bg-dark):not(.text-white):hover td:not(.bg-dark):not(.text-white):nth-child(5),
+        #listData tr.kategori-data:not(.bg-dark):not(.text-white):hover td:not(.bg-dark):not(.text-white):nth-child(6),
+        #listData tr.kategori-data:not(.bg-dark):not(.text-white):hover td:not(.bg-dark):not(.text-white):nth-child(7) {
             background-color: #f0fdf4;
         }
 

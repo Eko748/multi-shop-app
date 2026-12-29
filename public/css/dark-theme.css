@@ -1858,12 +1858,12 @@ html.gss-dark #listData .kategori-data td:nth-child(4) {
     border-color: #2c3e52 !important;
 }
 
-html.gss-dark #listData tr:hover td:nth-child(1),
-html.gss-dark #listData tr:hover td:nth-child(2),
-html.gss-dark #listData tr:hover td:nth-child(3),
-html.gss-dark #listData tr:hover td:nth-child(5),
-html.gss-dark #listData tr:hover td:nth-child(6),
-html.gss-dark #listData tr:hover td:nth-child(7),
+html.gss-dark #listData tr.kategori-data:not(.bg-dark):not(.text-white):hover td:not(.bg-dark):not(.text-white):nth-child(1),
+html.gss-dark #listData tr.kategori-data:not(.bg-dark):not(.text-white):hover td:not(.bg-dark):not(.text-white):nth-child(2),
+html.gss-dark #listData tr.kategori-data:not(.bg-dark):not(.text-white):hover td:not(.bg-dark):not(.text-white):nth-child(3),
+html.gss-dark #listData tr.kategori-data:not(.bg-dark):not(.text-white):hover td:not(.bg-dark):not(.text-white):nth-child(5),
+html.gss-dark #listData tr.kategori-data:not(.bg-dark):not(.text-white):hover td:not(.bg-dark):not(.text-white):nth-child(6),
+html.gss-dark #listData tr.kategori-data:not(.bg-dark):not(.text-white):hover td:not(.bg-dark):not(.text-white):nth-child(7),
 html.gss-dark .ak-table tbody tr:hover td,
 html.gss-dark .labarugi-table tbody tr:hover td {
     background-color: #172738 !important;

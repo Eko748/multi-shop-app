@@ -50,10 +50,11 @@
 </head>
 
 <body>
-    <a href="https://chat.whatsapp.com/EG7v7NMd5BpF3QZyYX4TZ6" target="_blank" class="floating-button"
+    {{-- Sementara di-hide agar tidak menutupi tombol pagination/aksi --}}
+    {{-- <a href="https://chat.whatsapp.com/EG7v7NMd5BpF3QZyYX4TZ6" target="_blank" class="floating-button"
         id="whatsappButton">
         <img src="{{ asset('images/logo/WhatsApp.svg') }}" alt="WhatsApp">
-    </a>
+    </a> --}}
     <div>
         @include('layouts.navbar')
         @include('layouts.header')

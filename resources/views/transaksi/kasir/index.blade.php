@@ -104,10 +104,41 @@
             font-variant-numeric: tabular-nums;
         }
 
+        .kasir-stat-pill.stat-data {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+            color: #334155;
+        }
+
         .kasir-stat-pill.stat-qty {
             background: #ecfdf5;
             border-color: #a7f3d0;
             color: #065f46;
+        }
+
+        .kasir-top-pagination {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            flex-wrap: nowrap;
+            margin: 0 !important;
+        }
+
+        .kasir-top-pagination .btn {
+            height: 30px;
+            min-width: 28px;
+            padding: 0 0.45rem !important;
+            font-size: 0.74rem !important;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 5px;
+            margin: 0 1px !important;
+        }
+
+        .kasir-top-pagination .btn i {
+            font-size: 0.78rem;
         }
 
         .kasir-stat-pill.stat-nominal {
@@ -634,14 +665,19 @@
             <div class="row kasir-shell-row">
                 <div class="col-12 kasir-shell-col">
                     <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light kasir-main-card">
-                        {{-- Single Compact Toolbar: Total QTY & Nominal + Controls --}}
+                        {{-- Single Compact Toolbar: Pagination + Total Data + QTY + Nominal | Controls --}}
                         <div class="kasir-toolbar">
-                            <div class="kasir-summary-hero" title="Ringkasan Total QTY & Nominal sesuai filter aktif">
-                                <span class="kasir-stat-pill stat-qty">
+                            <div class="kasir-summary-hero" title="Navigasi halaman & ringkasan sesuai filter aktif">
+                                <ul class="pagination kasir-top-pagination" id="pagination-js-top"></ul>
+                                <span class="kasir-stat-pill stat-data" title="Total Data Transaksi">
+                                    <span class="kasir-stat-label">Data</span>
+                                    <span class="kasir-stat-value" id="summary-total-data">0</span>
+                                </span>
+                                <span class="kasir-stat-pill stat-qty" title="Total QTY">
                                     <span class="kasir-stat-label">Qty</span>
                                     <span class="kasir-stat-value" id="summary-total-qty">0</span>
                                 </span>
-                                <span class="kasir-stat-pill stat-nominal">
+                                <span class="kasir-stat-pill stat-nominal" title="Total Nominal">
                                     <span class="kasir-stat-label">Nominal</span>
                                     <span class="kasir-stat-value" id="summary-total-nominal">Rp 0</span>
                                 </span>
@@ -1134,8 +1170,10 @@
                 );
                 await setListData(handleDataArray, getDataRest.data.pagination, getDataRest.data.data.total);
                 if (getDataRest.data.data.item.length == 0) {
+                    $('#summary-total-data').text('0');
                     $('#summary-total-qty').text('0');
                     $('#summary-total-nominal').text('Rp 0');
+                    $('#pagination-js-top').empty();
                     $('#listData').html(`
                         <div class="text-center py-5 text-muted" role="alert">
                             <i class="fa fa-inbox fa-2x mb-2 d-block opacity-50"></i>
@@ -1144,8 +1182,10 @@
                     `);
                 }
             } else {
+                $('#summary-total-data').text('0');
                 $('#summary-total-qty').text('0');
                 $('#summary-total-nominal').text('Rp 0');
+                $('#pagination-js-top').empty();
                 $('#listData').html(`
                     <div class="text-center py-5 text-muted" role="alert">
                         <i class="fa fa-inbox fa-2x mb-2 d-block opacity-50"></i>
@@ -1223,7 +1263,8 @@
             let display_from = ((defaultLimitPage * (currentPage - 1)) + 1);
             let display_to = Math.min(display_from + dataList.length - 1, pagination.total);
 
-            // Update prominent Total QTY & Nominal di toolbar (menggantikan "Data Transaksi")
+            // Update prominent Total Data, QTY & Nominal di toolbar atas
+            $('#summary-total-data').text(pagination.total ?? 0);
             $('#summary-total-qty').text(total?.qty ?? 0);
             $('#summary-total-nominal').text(total?.nominal ?? 'Rp 0');
 
@@ -1302,6 +1343,19 @@
             $('#countPage').text(`${display_from} - ${display_to}`);
             $('[data-toggle="tooltip"]').tooltip();
             renderPagination();
+            syncTopPagination();
+        }
+
+        function syncTopPagination() {
+            const topEl = $('#pagination-js-top');
+            topEl.html($('#pagination-js').html());
+            topEl.off('click', '.paginate-btn').on('click', '.paginate-btn', async function() {
+                const newPage = parseInt($(this).data('page'), 10);
+                if (!isNaN(newPage)) {
+                    currentPage = newPage;
+                    await getListData(defaultLimitPage, currentPage, defaultAscending, defaultSearch, customFilter);
+                }
+            });
         }
 
         async function deleteData(encodedData) {
@@ -2311,35 +2365,202 @@
 
             $('#modalLabel').html(modalTitle);
 
-            const tdClass = 'text-wrap align-top';
+            const tdClass = 'text-wrap align-middle';
             const formContent = `
             <form id="form-data">
                 <style>
-                    #form-data .select2-container{width:100% !important; max-width:100%;}
-                    #form-data .select2-selection{min-height:35px;}
-                    #form-data .select2-selection__rendered{line-height:33px;}
-                    #form-data .select2-selection__arrow{height:33px;}
-                    #btnAddItem{white-space:nowrap; height:35px; line-height:1;}
-                    .table-responsive{overflow-x:auto;}
-                    #tableItems{min-width: 900px;}
-                    @media (max-width: 576px){
-                        #tableItems{min-width: 800px;}
+                    #form-data .kf-panel {
+                        background: #f8fafc;
+                        border: 1px solid #e2e8f0;
+                        border-radius: 10px;
+                        padding: 0.9rem 1rem 0.25rem;
+                        margin-bottom: 0.9rem;
+                    }
+                    #form-data label {
+                        font-size: 0.76rem;
+                        font-weight: 700;
+                        color: #334155;
+                        margin-bottom: 0.3rem;
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 0.3rem;
+                    }
+                    #form-data label i {
+                        color: #059669;
+                        font-size: 0.76rem;
+                    }
+                    #form-data .form-control {
+                        height: 38px !important;
+                        border: 1px solid #cbd5e1 !important;
+                        border-radius: 7px !important;
+                        font-size: 0.85rem !important;
+                        color: #0f172a;
+                        background-color: #ffffff;
+                        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+                    }
+                    #form-data .form-control:focus {
+                        border-color: #059669 !important;
+                        box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12) !important;
+                    }
+                    /* Polish Select2 inside modal so height, border, arrow & clear button align perfectly */
+                    #form-data .select2-container {
+                        width: 100% !important;
+                        max-width: 100%;
+                    }
+                    #form-data .select2-container--default .select2-selection--single {
+                        height: 38px !important;
+                        border: 1px solid #cbd5e1 !important;
+                        border-radius: 7px !important;
+                        background-color: #ffffff !important;
+                        display: flex !important;
+                        align-items: center !important;
+                        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+                    }
+                    #form-data .select2-container--default.select2-container--open .select2-selection--single,
+                    #form-data .select2-container--default.select2-container--focus .select2-selection--single {
+                        border-color: #059669 !important;
+                        box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12) !important;
+                    }
+                    #form-data .select2-container--default .select2-selection--single .select2-selection__rendered {
+                        line-height: 36px !important;
+                        padding-left: 0.7rem !important;
+                        padding-right: 2.6rem !important;
+                        font-size: 0.85rem !important;
+                        color: #0f172a !important;
+                        width: 100%;
+                    }
+                    #form-data .select2-container--default .select2-selection--single .select2-selection__placeholder {
+                        color: #64748b !important;
+                    }
+                    #form-data .select2-container--default .select2-selection--single .select2-selection__arrow {
+                        height: 36px !important;
+                        top: 1px !important;
+                        right: 6px !important;
+                    }
+                    #form-data .select2-container--default .select2-selection--single .select2-selection__clear {
+                        position: absolute;
+                        right: 26px;
+                        top: 50%;
+                        transform: translateY(-50%);
+                        height: 18px;
+                        width: 18px;
+                        border-radius: 50%;
+                        background: #e2e8f0;
+                        color: #475569;
+                        font-size: 13px;
+                        line-height: 16px;
+                        text-align: center;
+                        margin: 0 !important;
+                        float: none !important;
+                    }
+                    #form-data .select2-container--default .select2-selection--single .select2-selection__clear:hover {
+                        background: #cbd5e1;
+                        color: #0f172a;
+                    }
+                    #form-data .kf-or-pill {
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        padding: 0.22rem 0.65rem;
+                        border-radius: 999px;
+                        background: #e2e8f0;
+                        color: #475569;
+                        font-size: 0.7rem;
+                        font-weight: 700;
+                        text-transform: uppercase;
+                        letter-spacing: 0.04em;
+                        margin-top: 1.5rem;
+                    }
+                    #form-data .kf-table-card {
+                        border: 1px solid #cbd5e1;
+                        border-radius: 10px;
+                        overflow: hidden;
+                        background: #ffffff;
+                    }
+                    #tableItems {
+                        min-width: 820px;
+                        margin: 0 !important;
+                        font-size: 0.84rem;
+                        border-collapse: separate;
+                        border-spacing: 0;
+                    }
+                    #tableItems thead th {
+                        background: #f1f5f9 !important;
+                        color: #334155;
+                        font-size: 0.73rem;
+                        font-weight: 700;
+                        text-transform: uppercase;
+                        letter-spacing: 0.03em;
+                        padding: 0.55rem 0.65rem !important;
+                        border-bottom: 1px solid #cbd5e1 !important;
+                        border-right: 1px solid #e2e8f0;
+                        white-space: nowrap;
+                    }
+                    #tableItems thead th:last-child,
+                    #tableItems tbody td:last-child {
+                        border-right: none;
+                    }
+                    #tableItems tbody td {
+                        padding: 0.5rem 0.65rem !important;
+                        border-bottom: 1px solid #e2e8f0;
+                        border-right: 1px solid #f1f5f9;
+                        vertical-align: middle !important;
+                        font-variant-numeric: tabular-nums;
+                    }
+                    #tableItems tfoot td {
+                        padding: 0.5rem 0.75rem !important;
+                        background: #f8fafc;
+                        border-top: 1px solid #e2e8f0;
+                        vertical-align: middle !important;
+                        font-variant-numeric: tabular-nums;
+                    }
+                    #tableItems #total_harga {
+                        font-size: 1.05rem;
+                        color: #059669;
+                    }
+                    #tableItems #kembalian {
+                        font-size: 0.98rem;
+                        color: #0f172a;
+                    }
+                    #tableItems .kf-bayar-group .input-group-text {
+                        height: 36px;
+                        background: #ecfdf5;
+                        border: 1px solid #cbd5e1;
+                        border-right: none;
+                        color: #047857;
+                        font-weight: 700;
+                        font-size: 0.82rem;
+                        border-top-left-radius: 7px;
+                        border-bottom-left-radius: 7px;
+                    }
+                    #tableItems #total_bayar {
+                        height: 36px !important;
+                        text-align: right;
+                        font-weight: 700;
+                        font-size: 0.95rem !important;
+                        border-top-left-radius: 0 !important;
+                        border-bottom-left-radius: 0 !important;
+                    }
+                    #btnAddItem { white-space: nowrap; height: 38px; line-height: 1; }
+                    @media (max-width: 576px) {
+                        #tableItems { min-width: 720px; }
+                        #form-data .kf-or-pill { margin-top: 0; margin-bottom: 0.5rem; }
                     }
                 </style>
 
-                <div class="form-group">
+                <div class="kf-panel">
                     <div class="row">
                         <div class="col-md-4">
-                            <div class="form-group">
-                                <label for="member_id"><i class="fa fa-user mr-1"></i>Member <sup class="text-danger">*</sup></label>
+                            <div class="form-group mb-2">
+                                <label for="member_id"><i class="fa fa-user"></i>Member <sup class="text-danger">*</sup></label>
                                 <select class="form-control" id="member_id" name="member_id">
                                     <option value="guest">Guest</option>
                                 </select>
                             </div>
                         </div>
                         <div class="col-md-4">
-                            <div class="form-group">
-                                <label for="karyawan_id"><i class="fa fa-user-tie mr-1"></i>Karyawan / Kasir <sup class="text-danger">*</sup></label>
+                            <div class="form-group mb-2">
+                                <label for="karyawan_id"><i class="fa fa-user-tie"></i>Karyawan / Kasir <sup class="text-danger">*</sup></label>
                                 <select class="form-control" id="karyawan_id" name="karyawan_id">
                                     @if (!empty($defaultKaryawan))
                                         <option value="{{ $defaultKaryawan->id }}" selected>{{ $defaultKaryawan->nama }}</option>
@@ -2348,80 +2569,80 @@
                             </div>
                         </div>
                         <div class="col-md-4">
-                            <div class="form-group">
-                                <label for="metode"><i class="fa fa-layer-group mr-1"></i>Metode <sup class="text-danger">*</sup></label>
+                            <div class="form-group mb-2">
+                                <label for="metode"><i class="fa fa-layer-group"></i>Metode <sup class="text-danger">*</sup></label>
                                 <select class="form-control" id="metode" name="metode">
                                     <option value="cash">Tunai</option>
                                     <option value="cashless">Non Tunai</option>
                                 </select>
                             </div>
                         </div>
-                        <div class="col-md-5">
-                            <div class="form-group">
-                                <label for="scan_batch_input"><i class="fa fa-qrcode mr-1"></i>QR Code Barang <sup class="text-danger">*</sup></label>
+                        <div class="col-md-5 mt-1">
+                            <div class="form-group mb-2">
+                                <label for="scan_batch_input"><i class="fa fa-qrcode"></i>QR Code Barang <sup class="text-danger">*</sup></label>
                                 <input type="search" class="form-control" id="scan_batch_input" name="scan_batch_input"
-                                    placeholder="Scan QR / input QR lalu Enter" value="">
+                                    placeholder="Scan QR / ketik kode lalu Enter" value="">
                             </div>
                         </div>
-                        <div class="col-md-2 d-flex flex-column align-items-center justify-content-center text-center">
-                            <span class="font-weight-bold">Atau</span>
-                            <small id="scan-info" class="text-muted mt-1 invisible">
-                                placeholder
-                            </small>
+                        <div class="col-md-2 d-flex flex-column align-items-center justify-content-start text-center mt-1">
+                            <span class="kf-or-pill">Atau</span>
+                            <small id="scan-info" class="text-muted mt-1 invisible">placeholder</small>
                         </div>
-                        <div class="col-md-5">
-                            <div class="form-group">
-                                <label for="select_batch_manual"><i class="fa fa-box mr-1"></i>Nama Barang</label>
+                        <div class="col-md-5 mt-1">
+                            <div class="form-group mb-2">
+                                <label for="select_batch_manual"><i class="fa fa-box"></i>Nama Barang</label>
                                 <select class="form-control select2 flex-grow-1" id="select_batch_manual" name="select_batch_manual"></select>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light">
-                    <div class="card-body p-0">
-                        <div class="table-responsive">
-                            <table class="table table-hover m-0" id="tableItems">
-                                <thead class="glossy-thead">
-                                    <tr>
-                                        <th class="${tdClass} text-center" style="width:5%">No</th>
-                                        <th class="${tdClass}" style="width:40%">Item</th>
-                                        <th class="${tdClass} text-center" style="width:5%">Aksi</th>
-                                        <th class="${tdClass}" style="width:10%">Qty</th>
-                                        <th class="${tdClass}" style="width:15%">Harga</th>
-                                        <th class="${tdClass} text-right" style="width:15%">Total Harga</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr class="empty-row">
-                                        <td class="${tdClass} text-center" colspan="6">
-                                            <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                                                <div class="text-center my-3" role="alert">
-                                                    <i class="fa fa-circle-info mr-1"></i>Silahkan Tambahkan Item Terlebih Dahulu.
-                                                </div>
+                <div class="kf-table-card">
+                    <div class="table-responsive">
+                        <table class="table table-hover m-0" id="tableItems">
+                            <thead>
+                                <tr>
+                                    <th class="${tdClass} text-center" style="width:5%">No</th>
+                                    <th class="${tdClass}" style="width:39%">Item</th>
+                                    <th class="${tdClass} text-center" style="width:8%">Aksi</th>
+                                    <th class="${tdClass} text-center" style="width:12%">Qty</th>
+                                    <th class="${tdClass} text-right" style="width:16%">Harga</th>
+                                    <th class="${tdClass} text-right" style="width:20%">Total Harga</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="empty-row">
+                                    <td class="${tdClass} text-center py-4 text-muted" colspan="6">
+                                        <i class="fa fa-basket-shopping fa-lg d-block mb-1 text-secondary"></i>
+                                        Silahkan tambahkan item melalui scan QR atau pilih nama barang.
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="5" class="text-right font-weight-bold text-secondary">SubTotal</td>
+                                    <td id="total_harga" class="text-right font-weight-bold">Rp 0</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="4" class="text-left text-muted" style="font-size: 0.78rem;">
+                                        <sup class="text-danger mr-1">**</sup>Pastikan kembali data yang akan disimpan dengan benar.
+                                    </td>
+                                    <td class="text-right font-weight-bold text-secondary">Total Bayar</td>
+                                    <td>
+                                        <div class="input-group input-group-sm kf-bayar-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text">Rp</span>
                                             </div>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                                <tfoot>
-                                    <tr>
-                                        <td colspan="5" class="text-right font-weight-bold">SubTotal:</td>
-                                        <td id="total_harga" class="text-right font-weight-bold">Rp 0</td>
-                                    </tr>
-                                    <tr>
-                                        <td colspan="5" class="text-right font-weight-bold">Total Bayar:</td>
-                                        <td colspan="1">
-                                            <input type="number" id="total_bayar" class="form-control" inputmode="numeric" value="0" placeholder="Masukkan nominal">
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td colspan="4" class="text-loeft text-muted"><sup class="text-danger mr-1">**</sup>Pastikan kembali data yang akan disimpan dengan benar.</td>
-                                        <td colspan="1" class="text-right font-weight-bold">Kembalian:</td>
-                                        <td colspan="1" id="kembalian" class="text-right font-weight-bold">Rp 0</td>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
+                                            <input type="number" id="total_bayar" class="form-control" inputmode="numeric" value="0" placeholder="0">
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="5" class="text-right font-weight-bold text-secondary">Kembalian</td>
+                                    <td id="kembalian" class="text-right font-weight-bold">Rp 0</td>
+                                </tr>
+                            </tfoot>
+                        </table>
                     </div>
                 </div>
             </form>`;
@@ -2443,13 +2664,9 @@
         function showEmptyMessage() {
             $("#tableItems tbody").html(`
             <tr class="empty-row">
-                <td colspan="6" class="text-wrap align-top text-center">
-                    <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                        <div class="text-center my-3" role="alert">
-                            <i class="fa fa-circle-info mr-1"></i>
-                            Silahkan Tambahkan Item Terlebih Dahulu.
-                        </div>
-                    </div>
+                <td colspan="6" class="text-center py-4 text-muted">
+                    <i class="fa fa-basket-shopping fa-lg d-block mb-1 text-secondary"></i>
+                    Silahkan tambahkan item melalui scan QR atau pilih nama barang.
                 </td>
             </tr>
             `);

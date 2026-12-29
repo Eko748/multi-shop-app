@@ -1,0 +1,140 @@
+/* ==========================================================================
+ * Global Rekapitulasi Pages Theme (.rekap-page)
+ * Covers: Laporan Penjualan, Laporan Kasir, Rating Barang,
+ *         Aset Barang Jualan, Aset Barang Retur (Light & Dark Mode)
+ * ========================================================================== */
+
+.rekap-page > .pcoded-content {
+    padding-top: 10px !important;
+}
+
+.rekap-page .page-header {
+    margin-top: 6px !important;
+    margin-bottom: 10px !important;
+    padding: 4px 0 !important;
+}
+
+.rekap-page .card {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
+
+.rekap-page .card > .card-header {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0.75rem 1rem;
+}
+
+.rekap-page .card > .card-header .btn-dynamic {
+    height: 38px;
+    border-radius: 7px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+}
+
+.rekap-page .table {
+    font-size: 0.83rem;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 0;
+}
+
+.rekap-page .table thead th,
+.rekap-page .table tr.tb-head th {
+    background-color: #f1f5f9 !important;
+    color: #334155 !important;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 0.55rem 0.65rem !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+    vertical-align: middle !important;
+}
+
+.rekap-page .table tbody td {
+    padding: 0.48rem 0.65rem !important;
+    vertical-align: middle !important;
+    border-color: #e2e8f0;
+}
+
+.rekap-page .table tbody tr:hover td {
+    background-color: #f0fdf4 !important;
+}
+
+/* Detail cards in Laporan Penjualan & Laporan Kasir */
+.rekap-page .glass {
+    background-color: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    padding: 0.9rem 1rem !important;
+}
+
+/* Period badge */
+.rekap-page #time-report {
+    font-size: 0.82rem;
+    color: #334155;
+}
+
+/* Rating Barang Plan Order card header */
+.rekap-page .card-header.bg-primary,
+.rekap-page .card-header.bg-success {
+    border-bottom: none;
+    padding: 0.65rem 1rem;
+}
+
+.rekap-page .btn-outline-primary,
+.rekap-page .btn-outline-success {
+    border-radius: 7px;
+    font-weight: 600;
+}
+
+/* Compact pagination footer */
+.rekap-page .pagination {
+    font-size: 0.8rem;
+    margin-bottom: 0;
+}
+
+/* ---------- Dark Mode Support ---------- */
+html.gss-dark .rekap-page .card {
+    background-color: #111c2b !important;
+    border-color: #1f2e40 !important;
+}
+
+html.gss-dark .rekap-page .card > .card-header {
+    background-color: #111c2b !important;
+    border-bottom-color: #1f2e40 !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .rekap-page .table thead th,
+html.gss-dark .rekap-page .table tr.tb-head th {
+    background-color: #162231 !important;
+    color: #cbd5e1 !important;
+    border-color: #243447 !important;
+}
+
+html.gss-dark .rekap-page .table tbody td {
+    background-color: transparent !important;
+    color: #e2e8f0 !important;
+    border-color: #1c2938 !important;
+}
+
+html.gss-dark .rekap-page .table tbody tr:hover td {
+    background-color: #172738 !important;
+}
+
+html.gss-dark .rekap-page .glass {
+    background-color: #0f1b29 !important;
+    border-color: #243447 !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .rekap-page #time-report {
+    color: #cbd5e1 !important;
+}

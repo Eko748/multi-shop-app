@@ -1882,6 +1882,101 @@ html.gss-dark .table-neraca .toggle-child:hover {
 }
 
 /* ==========================================================================
+   STOK BARANG (.sb-*) — Dark Mode
+   ========================================================================== */
+html.gss-dark .sb-card {
+    background-color: #111c2b !important;
+    border-color: #1f2e40 !important;
+}
+
+html.gss-dark .sb-toolbar,
+html.gss-dark .sb-footer {
+    background-color: #111c2b !important;
+    border-color: #1f2e40 !important;
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .sb-summary-widget {
+    background-color: #0f1b29 !important;
+    border-color: #243447 !important;
+}
+
+html.gss-dark .sb-summary-item + .sb-summary-item {
+    border-left-color: #2c3e52 !important;
+}
+
+html.gss-dark .sb-summary-val {
+    color: #f1f5f9 !important;
+}
+
+html.gss-dark .sb-summary-val.is-hpp {
+    color: #34d399 !important;
+}
+
+html.gss-dark .sb-table thead th {
+    background-color: #162231 !important;
+    color: #cbd5e1 !important;
+    border-color: #243447 !important;
+}
+
+html.gss-dark .sb-table tbody td {
+    background-color: transparent !important;
+    color: #e2e8f0 !important;
+    border-color: #1c2938 !important;
+}
+
+html.gss-dark .sb-table tbody tr:hover td {
+    background-color: #172738 !important;
+}
+
+html.gss-dark .sb-level-chip {
+    background-color: #162231 !important;
+    border-color: #2c3e52 !important;
+    color: #94a3b8 !important;
+}
+
+html.gss-dark .sb-level-chip strong {
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .sb-act-hpp {
+    background: rgba(16, 185, 129, 0.14) !important;
+    border-color: rgba(46, 205, 123, 0.35) !important;
+    color: #6ee7b7 !important;
+}
+
+html.gss-dark .sb-act-detail {
+    background: rgba(14, 165, 233, 0.14) !important;
+    border-color: rgba(56, 189, 248, 0.35) !important;
+    color: #7dd3fc !important;
+}
+
+html.gss-dark .sb-act-edit {
+    background: rgba(245, 158, 11, 0.14) !important;
+    border-color: rgba(251, 191, 36, 0.35) !important;
+    color: #fcd34d !important;
+}
+
+html.gss-dark .sb-act-del {
+    background: rgba(239, 68, 68, 0.14) !important;
+    border-color: rgba(248, 113, 113, 0.35) !important;
+    color: #fca5a5 !important;
+}
+
+html.gss-dark .scroll-section {
+    background-color: #0f1b29 !important;
+    border-color: #243447 !important;
+}
+
+html.gss-dark .section-title {
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .divider-col {
+    border-color: #243447 !important;
+}
+
+/* ==========================================================================
    SHARED SHIMMER SKELETON (Dark Mode)
    ========================================================================== */
 html.gss-dark .kasir-skel,
@@ -1890,7 +1985,8 @@ html.gss-dark .pb-skel,
 html.gss-dark .pbd-skel,
 html.gss-dark .pg-skel,
 html.gss-dark .rm-skel,
-html.gss-dark .lk-skel {
+html.gss-dark .lk-skel,
+html.gss-dark .sb-skel {
     background: linear-gradient(90deg, #1b2a3c 25%, #263950 50%, #1b2a3c 75%) !important;
     background-size: 200% 100% !important;
 }

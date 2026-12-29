@@ -10,154 +10,330 @@
     <link rel="stylesheet" href="{{ asset('css/sweetalert2.css') }}">
     <link rel="stylesheet" href="{{ asset('css/notyf.min.css') }}">
     <style>
-        @media (max-width: 768px) {
-            .modal-dialog {
-                max-width: 100%;
-                margin: 0;
-            }
+        .sb-page > .pcoded-content { padding-top: 10px !important; }
+        .sb-page .page-header { margin-top: 6px !important; margin-bottom: 10px !important; padding: 4px 0 !important; }
+
+        .sb-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
         }
 
-        @media (min-width: 769px) {
-            .modal-dialog {
-                max-width: 90%;
-            }
+        .sb-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.65rem 1rem;
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            flex-wrap: wrap;
         }
 
+        .sb-toolbar-left,
+        .sb-toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .sb-summary-widget {
+            display: inline-flex;
+            align-items: center;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            padding: 0.28rem 0.45rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .sb-summary-item {
+            padding: 0.1rem 0.65rem;
+        }
+
+        .sb-summary-item + .sb-summary-item {
+            border-left: 1px solid #cbd5e1;
+        }
+
+        .sb-summary-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748b;
+            display: block;
+            line-height: 1.1;
+        }
+
+        .sb-summary-val {
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .sb-summary-val.is-hpp {
+            color: #059669;
+        }
+
+        .sb-limit-select {
+            width: 72px !important;
+            min-width: 72px;
+            font-weight: 600;
+            padding: 0 0.45rem !important;
+        }
+
+        .sb-search-wrap {
+            position: relative;
+            width: 230px;
+        }
+
+        .sb-search-wrap i {
+            position: absolute;
+            left: 0.7rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 0.78rem;
+            pointer-events: none;
+        }
+
+        .sb-search-wrap .form-control { padding-left: 2rem !important; width: 100%; }
+
+        .sb-table {
+            margin: 0 !important;
+            font-size: 0.82rem;
+        }
+
+        .sb-table thead th {
+            background: #f1f5f9 !important;
+            color: #334155;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            padding: 0.55rem 0.6rem !important;
+            border-bottom: 1px solid #cbd5e1 !important;
+            white-space: nowrap;
+            vertical-align: middle !important;
+        }
+
+        .sb-table tbody td {
+            padding: 0.48rem 0.6rem !important;
+            vertical-align: middle !important;
+            border-bottom: 1px solid #e2e8f0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .sb-table tbody tr:hover td {
+            background-color: #f0fdf4 !important;
+        }
+
+        /* Level Harga Micro-Chips */
+        .sb-level-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.28rem;
+        }
+
+        .sb-level-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.14rem 0.42rem;
+            border-radius: 5px;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            font-size: 0.72rem;
+            color: #334155;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        .sb-level-chip strong {
+            color: #0f172a;
+            font-weight: 700;
+        }
+
+        /* Modern Action Buttons */
+        .sb-act-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+            height: 28px;
+            padding: 0 0.55rem;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            font-size: 0.72rem;
+            font-weight: 600;
+            line-height: 1;
+            text-decoration: none !important;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .sb-act-btn i { font-size: 0.74rem; line-height: 1; }
+
+        .sb-act-hpp { background: #ecfdf5; border-color: #a7f3d0; color: #047857 !important; }
+        .sb-act-hpp:hover { background: #059669; border-color: #059669; color: #ffffff !important; }
+
+        .sb-act-detail { background: #f0f9ff; border-color: #bae6fd; color: #0369a1 !important; }
+        .sb-act-detail:hover { background: #0284c7; border-color: #0284c7; color: #ffffff !important; }
+
+        .sb-act-edit { background: #fffbeb; border-color: #fde68a; color: #b45309 !important; }
+        .sb-act-edit:hover { background: #d97706; border-color: #d97706; color: #ffffff !important; }
+
+        .sb-act-del { background: #fef2f2; border-color: #fecaca; color: #b91c1c !important; }
+        .sb-act-del:hover { background: #dc2626; border-color: #dc2626; color: #ffffff !important; }
+
+        /* Shimmer Skeleton */
+        .sb-skel {
+            display: inline-block;
+            height: 14px;
+            border-radius: 5px;
+            background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+            background-size: 200% 100%;
+            animation: sb-shimmer 1.2s ease-in-out infinite;
+            vertical-align: middle;
+        }
+
+        .sb-skel-btn { height: 26px; width: 54px; border-radius: 6px; }
+
+        @keyframes sb-shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Modal Detail & Scroll Sections */
         .scroll-section {
             max-height: 300px;
             overflow-y: auto;
-            border: 1px solid #dee2e6;
-            border-radius: 4px;
-            padding: 0.5rem;
-            background-color: #f8f9fa;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 0.6rem;
+            background-color: #f8fafc;
         }
 
-        .scroll-section table {
-            margin-bottom: 0;
+        .scroll-section table { margin-bottom: 0; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+        .section-title { font-weight: 700; font-size: 0.82rem; color: #334155; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 0.45rem; }
+        .divider-col { border-right: 1px solid #e2e8f0; }
+
+        .sb-footer {
+            padding: 0.55rem 1rem;
+            border-top: 1px solid #e2e8f0;
+            background: #ffffff;
+            font-size: 0.8rem;
+            color: #475569;
         }
 
-        .section-title {
-            font-weight: 600;
-            margin-bottom: 0.5rem;
+        @media (max-width: 768px) {
+            .modal-dialog { max-width: 100%; margin: 0; }
+            .divider-col { border-right: none; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.75rem; margin-bottom: 0.75rem; }
+            .sb-search-wrap { width: 100%; }
         }
 
-        .divider-col {
-            border-right: 1px solid #dee2e6;
+        @media (min-width: 769px) {
+            .modal-dialog { max-width: 90%; }
         }
     </style>
 @endsection
 
 @section('content')
-    <div class="pcoded-main-container">
+    <div class="pcoded-main-container sb-page">
         <div class="pcoded-content pt-1 mt-1">
             @include('components.breadcrumbs')
             <div class="row">
                 <div class="col-xl-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <div class="row align-items-center">
-                                <!-- Bagian Kiri: Info Total Qty & Total HPP + Tombol Tambah -->
-                                <div class="col-sm-12 col-md-6 col-lg-6 mb-2">
-                                    <div class="d-flex align-items-center">
-                                        <div id="summaryWidget"
-                                            class="d-flex align-items-center mr-3 p-2 bg-light border rounded shadow-sm">
-                                            <!-- TOTAL STOK + DROPDOWN PER JENIS -->
-                                            <div class="px-2 border-right text-center dropdown">
-                                                <small class="text-muted d-block font-weight-bold" style="font-size: 11px;">
-                                                    TOTAL STOK
-                                                    <i class="fa fa-caret-down text-primary ml-1 cursor-pointer"
-                                                        id="dropdownJenisBtn" data-toggle="dropdown" aria-haspopup="true"
-                                                        aria-expanded="false" title="Lihat pecahan per jenis barang"
-                                                        style="cursor: pointer;"></i>
-                                                </small>
-
-                                                <span id="totalQtyVal" class="font-weight-bold text-dark">
-                                                    <i class="fa fa-spinner fa-spin"></i>
-                                                </span>
-
-                                                <!-- Menu Dropdown -->
-                                                <div class="dropdown-menu dropdown-menu-left shadow-lg p-3 border-0 mt-2"
-                                                    aria-labelledby="dropdownJenisBtn"
-                                                    style="min-width: 280px; max-height: 300px; overflow-y: auto;">
-                                                    <h6
-                                                        class="dropdown-header px-0 text-dark font-weight-bold border-bottom pb-2 mb-2">
-                                                        <i class="fa fa-boxes mr-1 text-primary"></i> Pecahan Per Jenis
-                                                        Barang
-                                                    </h6>
-                                                    <div id="listPecahanJenis">
-                                                        <div class="text-center text-muted p-2">
-                                                            <i class="fa fa-spinner fa-spin"></i> Memuat...
-                                                        </div>
-                                                    </div>
+                    <div class="card sb-card m-0">
+                        <div class="sb-toolbar">
+                            <div class="sb-toolbar-left">
+                                <div id="summaryWidget" class="sb-summary-widget">
+                                    <!-- TOTAL STOK + DROPDOWN PER JENIS -->
+                                    <div class="sb-summary-item dropdown">
+                                        <span class="sb-summary-label">
+                                            Total Stok
+                                            <i class="fa fa-caret-down text-primary ml-1"
+                                                id="dropdownJenisBtn" data-toggle="dropdown" aria-haspopup="true"
+                                                aria-expanded="false" title="Lihat pecahan per jenis barang"
+                                                style="cursor: pointer;"></i>
+                                        </span>
+                                        <span id="totalQtyVal" class="sb-summary-val">
+                                            <span class="sb-skel" style="width:68px;"></span>
+                                        </span>
+                                        <div class="dropdown-menu dropdown-menu-left shadow-lg p-3 border-0 mt-2"
+                                            aria-labelledby="dropdownJenisBtn"
+                                            style="min-width: 280px; max-height: 300px; overflow-y: auto;">
+                                            <h6 class="dropdown-header px-0 font-weight-bold border-bottom pb-2 mb-2">
+                                                <i class="fa fa-boxes mr-1 text-primary"></i> Pecahan Per Jenis Barang
+                                            </h6>
+                                            <div id="listPecahanJenis">
+                                                <div class="text-center text-muted p-2">
+                                                    <i class="fa fa-spinner fa-spin"></i> Memuat...
                                                 </div>
                                             </div>
-
-                                            <!-- TOTAL NILAI HPP -->
-                                            @if (Auth::user()->role_id == 1)
-                                                <div class="px-2 text-center">
-                                                    <small class="text-muted d-block font-weight-bold"
-                                                        style="font-size: 11px;">TOTAL NILAI HPP</small>
-                                                    <span id="totalHppVal" class="font-weight-bold text-success">
-                                                        <i class="fa fa-spinner fa-spin"></i>
-                                                    </span>
-                                                </div>
-                                            @endif
                                         </div>
-                                        <div>
-                                            <a href="{{ route('transaksi.pembelianbarang.index') }}" class="btn btn-primary"
-                                                data-container="body" data-toggle="tooltip" data-placement="top"
-                                                title="Tambah Data Stok Barang">
-                                                <i class="fa fa-circle-plus"></i> Tambah
-                                            </a>
-                                        </div>
-
                                     </div>
+
+                                    @if (Auth::user()->role_id == 1)
+                                        <div class="sb-summary-item">
+                                            <span class="sb-summary-label">Total Nilai HPP</span>
+                                            <span id="totalHppVal" class="sb-summary-val is-hpp">
+                                                <span class="sb-skel" style="width:110px;"></span>
+                                            </span>
+                                        </div>
+                                    @endif
                                 </div>
+                                <a href="{{ route('transaksi.pembelianbarang.index') }}" class="btn btn-primary font-weight-bold"
+                                    style="height: 38px; border-radius: 7px; display: inline-flex; align-items: center; gap: 0.35rem;"
+                                    data-container="body" data-toggle="tooltip" data-placement="top"
+                                    title="Tambah Data Stok Barang">
+                                    <i class="fa fa-circle-plus"></i> Tambah
+                                </a>
+                            </div>
 
-                                <!-- Bagian Kanan: Limit Page & Search Input -->
-                                <div class="col-sm-12 col-md-6 col-lg-6 mb-2">
-                                    <div class="row justify-content-end">
-                                        <div class="col-4 col-sm-4 col-md-3 col-lg-3">
-                                            <select name="limitPage" id="limitPage" class="form-control mb-2 mb-lg-0">
-                                                <option value="10">10</option>
-                                                <option value="20">20</option>
-                                                <option value="30">30</option>
-                                            </select>
-                                        </div>
-                                        <div class="col-8 col-sm-8 col-md-6 col-lg-6 justify-content-end">
-                                            <input id="tb-search" class="tb-search form-control mb-2 mb-lg-0" type="search"
-                                                name="search" placeholder="Cari Data" aria-label="search">
-                                        </div>
-                                    </div>
+                            <div class="sb-toolbar-right">
+                                <select name="limitPage" id="limitPage" class="form-control sb-limit-select"
+                                    title="Jumlah baris per halaman">
+                                    <option value="10">10</option>
+                                    <option value="20">20</option>
+                                    <option value="30">30</option>
+                                </select>
+                                <div class="sb-search-wrap">
+                                    <i class="fa fa-search"></i>
+                                    <input id="tb-search" class="tb-search form-control" type="search"
+                                        name="search" placeholder="Cari barang..." aria-label="search">
                                 </div>
                             </div>
                         </div>
                         <div class="content">
                             <div class="card-body p-0">
                                 <div class="table-responsive table-scroll-wrapper">
-                                    <table class="table table-striped m-0">
+                                    <table class="table table-hover sb-table">
                                         <thead>
                                             <tr class="tb-head">
-                                                <th class="text-center text-wrap align-top">No</th>
-                                                <th class="text-wrap align-top">Group</th>
-                                                <th class="text-wrap align-top">Nama Barang</th>
-                                                <th class="text-wrap align-top">
+                                                <th class="text-center text-wrap align-middle" style="width: 44px;">No</th>
+                                                <th class="text-wrap align-middle">Group</th>
+                                                <th class="text-wrap align-middle">Nama Barang</th>
+                                                <th class="text-wrap align-middle text-center">
                                                     Stok
-                                                    <button class="btn btn-link p-0" id="sortAscStock">▲</button>
-                                                    <button class="btn btn-link p-0" id="sortDescStock">▼</button>
+                                                    <button class="btn btn-link p-0 ml-1" id="sortAscStock" title="Urutkan Terkecil" style="font-size: 0.7rem;">▲</button>
+                                                    <button class="btn btn-link p-0" id="sortDescStock" title="Urutkan Terbesar" style="font-size: 0.7rem;">▼</button>
                                                 </th>
                                                 @if (Auth::user()->role_id == 1)
-                                                    <th class="text-wrap align-top">Hpp Baru</th>
+                                                    <th class="text-wrap align-middle text-right">HPP Baru</th>
                                                 @endif
-                                                <th class="text-wrap align-top">Level Harga</th>
-                                                <th class="text-center text-wrap align-top">Action</th>
+                                                <th class="text-wrap align-middle">Level Harga</th>
+                                                <th class="text-center text-wrap align-middle">Action</th>
                                             </tr>
                                         </thead>
                                         <tbody id="listData">
                                         </tbody>
                                     </table>
                                 </div>
-                                <div class="d-flex flex-column flex-md-row justify-content-between align-items-center p-3">
+                                <div class="sb-footer d-flex flex-column flex-md-row justify-content-between align-items-center">
                                     <div class="text-center text-md-start mb-2 mb-md-0">
                                         <div class="pagination">
                                             <div>Menampilkan <span id="countPage">0</span> dari <span
@@ -337,8 +513,34 @@
         });
 
         // Update fungsi getListData Anda untuk memanggil getSummaryData
+        function renderSkeletonRows(rowCount = 10) {
+            const count = Math.min(Math.max(parseInt(rowCount, 10) || 10, 5), 15);
+            const isAdmin = {{ Auth::user()->role_id == 1 ? 'true' : 'false' }};
+            let rows = '';
+            for (let i = 0; i < count; i++) {
+                rows += `
+                    <tr>
+                        <td class="text-center"><span class="sb-skel" style="width:18px;"></span></td>
+                        <td><span class="sb-skel" style="width:36px;"></span></td>
+                        <td><span class="sb-skel" style="width:160px;"></span></td>
+                        <td class="text-center"><span class="sb-skel" style="width:28px;"></span></td>
+                        ${isAdmin ? '<td class="text-right"><span class="sb-skel" style="width:74px;"></span></td>' : ''}
+                        <td><span class="sb-skel" style="width:240px;"></span></td>
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center" style="gap:0.3rem;">
+                                <span class="sb-skel sb-skel-btn"></span>
+                                <span class="sb-skel sb-skel-btn"></span>
+                                <span class="sb-skel sb-skel-btn"></span>
+                                <span class="sb-skel sb-skel-btn"></span>
+                            </div>
+                        </td>
+                    </tr>`;
+            }
+            return rows;
+        }
+
         async function getListData(limit = 10, page = 1, ascending = 0, search = '', customFilter = {}) {
-            $('#listData').html(loadingData());
+            $('#listData').html(renderSkeletonRows(limit));
 
             // Panggil API summary secara paralel
             getSummaryData(search);
@@ -380,57 +582,48 @@
         }
 
         async function handleData(data) {
-            let levelHargaText = '';
+            let levelChips = '';
             if (data.level_harga && typeof data.level_harga === 'object') {
-                levelHargaText = Object.entries(data.level_harga).map(([key, value]) => {
-                    return `${key} (${value})`;
-                }).join(', ');
+                levelChips = Object.entries(data.level_harga).map(([key, value]) => {
+                    return `<span class="sb-level-chip">${key}: <strong>${value}</strong></span>`;
+                }).join('');
             }
 
-            let level_harga_html = `
-            <div class="mb-1 text-dark font-weight-bold small">
-                ${levelHargaText}
-            </div>`;
+            let level_harga_html = `<div class="sb-level-chips">${levelChips || '-'}</div>`;
 
             let detail_button = `
-            <button id="detail-${data.id}" class="p-1 btn detail-data action_button atur-harga-btn"
+            <button type="button" id="detail-${data.id}" class="sb-act-btn sb-act-detail detail-data atur-harga-btn"
                 data-id='${data.id}' data-id-barang='${data.id_barang}' data-container="body" data-toggle="tooltip" data-placement="top"
                 title="Detail ${title}: ${data.nama_barang}"
                 onclick="showModal(${data.id_barang}, '${btoa(encodeURIComponent(data.nama_barang))}', '${data.hpp_baru ?? 0}')">
-                <span class="text-dark">Detail</span>
-                <div class="icon text-info">
-                    <i class="fa fa-book"></i>
-                </div>
+                <i class="fa fa-book"></i>
+                <span>Detail</span>
             </button>`;
 
             let edit_button = `
-            <button id="detail-${data.id}" class="p-1 btn detail-data action_button atur-harga-btn"
+            <button type="button" id="kosong-${data.id}" class="sb-act-btn sb-act-del detail-data atur-harga-btn"
                 data-container="body" data-toggle="tooltip" data-placement="top"
                 title="Kosongkan ${title}: ${data.nama_barang}"
                 onclick="editData('${encodeURIComponent(JSON.stringify(data))}')">
-                <span class="text-dark">Kosongkan</span>
-                <div class="icon text-danger">
-                    <i class="fa fa-rotate"></i>
-                </div>
+                <i class="fa fa-rotate"></i>
+                <span>Kosong</span>
             </button>`;
 
             let stock_button = `
-            <a class="p-1 btn edit-data action_button" onClick="openEditModal('${encodeURIComponent(JSON.stringify(data))}')">
-                <span class="text-dark" title="Edit ${title}: ${data.nama_barang}">Edit</span>
-                <div class="icon text-warning" title="Edit ${title}: ${data.nama_barang}">
-                    <i class="fa fa-edit"></i>
-                </div>
-            </a>`;
+            <button type="button" class="sb-act-btn sb-act-edit edit-data"
+                onClick="openEditModal('${encodeURIComponent(JSON.stringify(data))}')"
+                title="Edit ${title}: ${data.nama_barang}">
+                <i class="fa fa-edit"></i>
+                <span>Edit</span>
+            </button>`;
 
             let hpp_button = `
-            <button id="hpp-${data.id}" class="p-1 btn hpp-data action_button atur-harga-btn"
+            <button type="button" id="hpp-${data.id}" class="sb-act-btn sb-act-hpp hpp-data atur-harga-btn"
                 data-container="body" data-toggle="tooltip" data-placement="top"
-                title="Edit Hpp ${title}: ${data.nama_barang}"
+                title="Edit HPP ${title}: ${data.nama_barang}"
                 onclick="editHpp('${encodeURIComponent(JSON.stringify(data))}')">
-                <span class="text-dark">Hpp</span>
-                <div class="icon text-success">
-                    <i class="fa fa-wallet"></i>
-                </div>
+                <i class="fa fa-wallet"></i>
+                <span>HPP</span>
             </button>`;
 
             return {

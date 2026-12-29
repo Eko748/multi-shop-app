@@ -10,7 +10,7 @@
 @endsection
 
 @section('content')
-    <div class="pcoded-main-container">
+    <div class="pcoded-main-container rekap-page">
         <div class="pcoded-content pt-1 mt-1">
             @include('components.breadcrumbs')
             <div class="row">
@@ -96,7 +96,7 @@
 
 @section('js')
     <script>
-        let title = 'Aset Barang Jualan';
+        let title = 'Aset Barang Retur';
         let defaultLimitPage = 10;
         let currentPage = 1;
         let totalPage = 1;

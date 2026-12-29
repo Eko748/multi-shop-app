@@ -286,113 +286,371 @@
                 background-color: #f8fafc;
             }
         }
+
+        /* ========================================== */
+        /* POLISH TOOLBAR, FILTER, INFO & CONTROLS    */
+        /* ========================================== */
+        .po-page > .pcoded-content {
+            padding-top: 10px !important;
+        }
+
+        .po-page .page-header {
+            margin-top: 6px !important;
+            margin-bottom: 10px !important;
+            padding-top: 4px !important;
+            padding-bottom: 4px !important;
+        }
+
+        .po-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+        }
+
+        .po-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.65rem 1rem;
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+        }
+
+        .po-toolbar-left,
+        .po-toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .po-toolbar .btn,
+        .po-toolbar .form-control {
+            height: 36px !important;
+            font-size: 0.82rem !important;
+            border-radius: 7px !important;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 0.75rem;
+        }
+
+        .po-limit-select {
+            width: 74px !important;
+            min-width: 74px;
+            padding: 0 0.45rem !important;
+            font-weight: 600;
+            border-color: #cbd5e1 !important;
+            color: #1e293b;
+        }
+
+        .po-search-wrap {
+            position: relative;
+            width: 240px;
+        }
+
+        .po-search-wrap i {
+            position: absolute;
+            left: 0.7rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.78rem;
+            color: #94a3b8;
+            pointer-events: none;
+        }
+
+        .po-search-wrap .form-control {
+            width: 100%;
+            padding-left: 2rem !important;
+            border-color: #cbd5e1 !important;
+        }
+
+        .po-search-wrap .form-control:focus,
+        .po-limit-select:focus,
+        .po-filter-drawer .form-control:focus {
+            border-color: #059669 !important;
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12) !important;
+        }
+
+        .po-time-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.32rem 0.7rem;
+            border-radius: 7px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            font-size: 0.78rem;
+            color: #334155;
+            line-height: 1.25;
+        }
+
+        .po-time-badge br {
+            display: none;
+        }
+
+        .po-time-badge .text-primary {
+            color: #059669 !important;
+            font-weight: 700;
+        }
+
+        /* Info Panel */
+        .po-info-drawer {
+            background: #f0fdf4;
+            border-bottom: 1px solid #bbf7d0;
+            padding: 0.75rem 1rem;
+        }
+
+        .po-info-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem 1.25rem;
+            align-items: center;
+            font-size: 0.8rem;
+            color: #1e293b;
+        }
+
+        .po-info-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .po-info-chip {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            flex-shrink: 0;
+        }
+
+        .po-info-chip.stock {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .po-info-chip.otw {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .po-info-chip.filter {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        /* Filter Drawer — uniform 36px height across date, Select2 multi & buttons */
+        .po-filter-drawer {
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0.65rem 1rem;
+        }
+
+        .po-filter-form {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .po-filter-form .form-control,
+        .po-filter-form .input-group-text,
+        .po-filter-form .btn {
+            height: 36px !important;
+            font-size: 0.82rem !important;
+            border-radius: 7px !important;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .po-filter-form .input-group {
+            width: 250px;
+            flex-wrap: nowrap;
+        }
+
+        .po-filter-form .input-group > .input-group-prepend > .input-group-text {
+            border-top-right-radius: 0 !important;
+            border-bottom-right-radius: 0 !important;
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+            color: #475569;
+            padding: 0 0.65rem;
+        }
+
+        .po-filter-form .input-group > .form-control {
+            border-top-left-radius: 0 !important;
+            border-bottom-left-radius: 0 !important;
+            border-color: #cbd5e1;
+        }
+
+        .po-toko-wrap {
+            min-width: 220px;
+            max-width: 340px;
+            flex: 0 1 240px;
+        }
+
+        .po-toko-wrap .select2-container {
+            width: 100% !important;
+        }
+
+        .po-toko-wrap .select2-container--default .select2-selection--multiple,
+        .po-toko-wrap .select2-container--default .select2-selection--single {
+            min-height: 36px !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 7px !important;
+            background: #ffffff !important;
+            display: flex !important;
+            align-items: center !important;
+            padding: 2px 6px !important;
+            margin: 0 !important;
+        }
+
+        .po-toko-wrap .select2-container--default.select2-container--focus .select2-selection--multiple,
+        .po-toko-wrap .select2-container--default.select2-container--open .select2-selection--multiple,
+        .po-toko-wrap .select2-container--default.select2-container--focus .select2-selection--single {
+            border-color: #059669 !important;
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12) !important;
+        }
+
+        .po-toko-wrap .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 3px;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+
+        .po-toko-wrap .select2-container--default .select2-selection--multiple .select2-search__field {
+            margin: 0 !important;
+            height: 24px !important;
+            line-height: 24px !important;
+            font-size: 0.82rem !important;
+            color: #1e293b;
+        }
+
+        .po-toko-wrap .select2-container--default .select2-selection--multiple .select2-selection__choice {
+            background: #ecfdf5 !important;
+            border: 1px solid #a7f3d0 !important;
+            color: #065f46 !important;
+            border-radius: 5px !important;
+            font-size: 0.74rem !important;
+            font-weight: 600;
+            padding: 1px 6px !important;
+            margin: 0 !important;
+        }
+
+        .po-toko-wrap .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+            color: #059669 !important;
+            margin-right: 4px !important;
+            font-weight: 700;
+        }
+
+        .po-footer {
+            padding: 0.55rem 1rem !important;
+            border-top: 1px solid #e2e8f0;
+            background: #ffffff;
+            font-size: 0.8rem;
+            color: #475569;
+        }
+
+        @media (max-width: 767.98px) {
+            .po-search-wrap,
+            .po-filter-form .input-group,
+            .po-toko-wrap {
+                width: 100%;
+                max-width: 100%;
+                flex: 1 1 100%;
+            }
+        }
     </style>
 @endsection
 
 @section('content')
-    <div class="pcoded-main-container">
+    <div class="pcoded-main-container po-page">
         <div class="pcoded-content pt-1 mt-1">
             @include('components.breadcrumbs')
             <div class="row">
                 <div class="col-xl-12">
-                    <div class="card">
-                        <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
-                            <div class="d-flex gap-1" style="gap: 0.5rem">
-                                <button class="btn-dynamic btn btn-outline-primary" type="button" data-toggle="collapse"
-                                    data-target="#filter-collapse" aria-expanded="false" aria-controls="filter-collapse">
-                                    <i class="fa fa-filter"></i> Filter
+                    <div class="card po-card m-0">
+                        <div class="po-toolbar">
+                            <div class="po-toolbar-left">
+                                <button class="btn-dynamic btn btn-outline-primary font-weight-bold" type="button"
+                                    data-toggle="collapse" data-target="#filter-collapse" aria-expanded="false"
+                                    aria-controls="filter-collapse">
+                                    <i class="fa fa-filter mr-1"></i> Filter
                                 </button>
-                                <button class="btn-dynamic btn btn-outline-primary mx-2" type="button"
+                                <button class="btn-dynamic btn btn-outline-secondary font-weight-bold" type="button"
                                     data-toggle="collapse" data-target="#info-collapse" aria-expanded="false"
                                     aria-controls="info-collapse">
-                                    <i class="fa fa-circle-info"></i> Informasi
+                                    <i class="fa fa-circle-info mr-1"></i> Informasi
                                 </button>
-                                <span id="time-report" class="font-weight-bold"></span>
+                                <span id="time-report" class="po-time-badge"></span>
                             </div>
-                            <div class="d-flex justify-content-between align-items-center flex-wrap">
-                                <select name="limitPage" id="limitPage" class="form-control mr-2 mb-2 mb-lg-0"
-                                    style="width: 150px;">
+                            <div class="po-toolbar-right">
+                                <select name="limitPage" id="limitPage" class="form-control po-limit-select"
+                                    title="Jumlah baris per halaman">
                                     <option value="10">10</option>
                                     <option value="20">20</option>
                                     <option value="30">30</option>
                                 </select>
-                                <input id="tb-search" class="tb-search form-control mb-2 mb-lg-0" type="search"
-                                    name="search" placeholder="Cari Data" aria-label="search" style="width: 250px;">
+                                <div class="po-search-wrap">
+                                    <i class="fa fa-search"></i>
+                                    <input id="tb-search" class="tb-search form-control" type="search"
+                                        name="search" placeholder="Cari nama barang..." aria-label="search">
+                                </div>
                             </div>
                         </div>
                         <div class="content">
-                            <div class="collapse px-4 pt-3" id="info-collapse">
-                                <div class="alert alert-custom alert-dismissible fade show" role="alert">
-                                    <h4 class="alert-heading">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30"
-                                            fill="currentColor" class="bi bi-info-circle" viewBox="0 0 20 20">
-                                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16" />
-                                            <path
-                                                d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0" />
-                                        </svg>
-                                        Informasi
-                                    </h4>
-                                    <div>
-                                        <div class="text-bold d-flex align-items-center mb-2">
-                                            <em class="fa fa-circle mx-1"></em>
-                                            <span>
-                                                Untuk Filter Data, silahkan klik tombol
-                                                <strong><em class="fa fa-filter mx-1"></em>Filter</strong> lalu isi inputan
-                                                dan klik tombol
-                                                <strong><em class="fa fa-magnifying-glass mx-1"></em>Cari</strong> untuk
-                                                submit
-                                            </span>
-                                        </div>
-                                        <div class="text-bold d-flex align-items-center mb-2">
-                                            <em class="fa fa-circle mx-1"></em>
-                                            <div
-                                                style="display: inline-block; width: 15px; height: 15px; background: linear-gradient(to bottom, #a8e6a1, #66ff66); border-radius: 20%; border: 3px solid #ffffff; margin-right: 5px;">
-                                            </div>
-                                            <span><strong class="fw-bold"><i class="fa fa-box"></i></strong> Jumlah stock
-                                                barang yang
-                                                tersisa dan item terjual sesuai periode filter</span>
-                                        </div>
-                                        <div class="text-bold d-flex align-items-center mb-2">
-                                            <em class="fa fa-circle mx-1"></em>
-                                            <div
-                                                style="display: inline-block; width: 15px; height: 15px; background: linear-gradient(to bottom, #fff9a1, #ffff33); border-radius: 20%; border: 3px solid #ffffff; margin-right: 5px;">
-                                            </div>
-                                            <span><strong class="fw-bold"><i class="fa fa-truck-fast"></i></strong> Jumlah
-                                                barang yang sedang
-                                                dikirimkan</span>
-                                        </div>
-                                        <div class="text-bold d-flex align-items-center">
-                                            <em class="fa fa-circle mx-1"></em>
-                                            <div
-                                                style="display: inline-block; width: 15px; height: 15px; background: linear-gradient(to bottom, #a1e9ff, #00ccff); border-radius: 20%; border: 3px solid #ffffff; margin-right: 5px;">
-                                            </div>
-                                            <span><strong class="fw-bold"><i class="fa fa-clock"></i></strong> Penjualan
-                                                terakhir dari stock
-                                                barang yang
-                                                tersisa dalam satuan hari</span>
-                                        </div>
+                            <div class="collapse" id="info-collapse">
+                                <div class="po-info-drawer">
+                                    <div class="po-info-grid">
+                                        <span class="po-info-item">
+                                            <span class="po-info-chip filter"><i class="fa fa-filter"></i></span>
+                                            <span>Buka <strong>Filter</strong>, pilih tanggal/toko lalu klik <strong>Cari</strong>.</span>
+                                        </span>
+                                        <span class="po-info-item">
+                                            <span class="po-info-chip stock"><i class="fa fa-box"></i></span>
+                                            <span><strong>Stok/<span class="text-danger">Terjual</span></strong> sesuai periode filter.</span>
+                                        </span>
+                                        <span class="po-info-item">
+                                            <span class="po-info-chip otw"><i class="fa fa-truck-fast"></i></span>
+                                            <span><strong>OTW</strong> barang sedang dikirim.</span>
+                                        </span>
                                     </div>
                                 </div>
                             </div>
-                            <div class="collapse mt-2 pl-4" id="filter-collapse">
-                                <form id="custom-filter" class="row g-2 align-items-center">
-                                    <div class="col-auto" style="min-width: 240px;">
-                                        <input class="form-control" type="text" id="daterange" name="daterange"
-                                            placeholder="Pilih rentang tanggal">
-                                    </div>
-                                    <div class="col-auto">
-                                        <select name="f_toko" id="f_toko" class="form-select select2"
-                                            style="width: 200px;"></select>
-                                    </div>
-                                    <div class="col-auto">
-                                        <button class="btn btn-info px-3" id="tb-filter" type="submit">
-                                            <i class="fa fa-magnifying-glass mr-2"></i>Cari
-                                        </button>
-                                        <button type="button" class="btn btn-secondary px-3 ml-1" id="tb-reset">
-                                            <i class="fa fa-rotate mr-2"></i>Reset
-                                        </button>
-                                    </div>
-                                </form>
+                            <div class="collapse" id="filter-collapse">
+                                <div class="po-filter-drawer">
+                                    <form id="custom-filter" class="po-filter-form">
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text">
+                                                    <i class="fa fa-calendar"></i>
+                                                </span>
+                                            </div>
+                                            <input class="form-control" type="text" id="daterange" name="daterange"
+                                                placeholder="Pilih rentang tanggal">
+                                        </div>
+                                        <div class="po-toko-wrap">
+                                            <select name="f_toko" id="f_toko" class="form-control select2"></select>
+                                        </div>
+                                        <div class="d-flex align-items-center" style="gap: 0.45rem;">
+                                            <button class="btn btn-info px-3 font-weight-bold" id="tb-filter" type="submit">
+                                                <i class="fa fa-magnifying-glass mr-1"></i>Cari
+                                            </button>
+                                            <button type="button" class="btn btn-secondary px-3 font-weight-bold" id="tb-reset">
+                                                <i class="fa fa-rotate mr-1"></i>Reset
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
                             </div>
                             <div class="card-body p-0">
                                 <div class="table-responsive table-scroll-wrapper">
@@ -403,15 +661,13 @@
                                         </tbody>
                                     </table>
                                 </div>
-                                <div class="d-flex flex-column flex-md-row justify-content-between align-items-center p-3">
+                                <div class="po-footer d-flex flex-column flex-md-row justify-content-between align-items-center">
                                     <div class="text-center text-md-start mb-2 mb-md-0">
-                                        <div class="pagination">
-                                            <div>Menampilkan <span id="countPage">0</span> dari <span
-                                                    id="totalPage">0</span> data</div>
-                                        </div>
+                                        Menampilkan <strong class="text-dark" id="countPage">0</strong> dari <strong
+                                            class="text-dark" id="totalPage">0</strong> data
                                     </div>
                                     <nav class="text-center text-md-end">
-                                        <ul class="pagination justify-content-center justify-content-md-end"
+                                        <ul class="pagination justify-content-center justify-content-md-end m-0"
                                             id="pagination-js">
                                         </ul>
                                     </nav>

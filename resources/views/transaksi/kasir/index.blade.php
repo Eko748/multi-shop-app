@@ -389,6 +389,308 @@
             opacity: 1;
         }
 
+        /* Detail Transaksi Modal Styling */
+        .kd-meta-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.75rem 0.9rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .kd-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.5rem 0.9rem;
+        }
+
+        .kd-meta-item .kd-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748b;
+            margin-bottom: 0.1rem;
+        }
+
+        .kd-meta-item .kd-value {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #0f172a;
+            word-break: break-word;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .kd-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.55rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .kd-kpi-box {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 0.5rem 0.65rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .kd-kpi-box.is-main {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+        }
+
+        .kd-kpi-label {
+            font-size: 0.66rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748b;
+        }
+
+        .kd-kpi-val {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-top: 0.1rem;
+        }
+
+        .kd-kpi-box.is-main .kd-kpi-val {
+            color: #047857;
+        }
+
+        .kd-table-wrap {
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #ffffff;
+        }
+
+        .kd-table {
+            margin: 0 !important;
+            font-size: 0.82rem;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .kd-table thead th {
+            background: #f1f5f9 !important;
+            color: #334155;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            padding: 0.5rem 0.6rem !important;
+            border-bottom: 1px solid #cbd5e1 !important;
+            border-right: 1px solid #e2e8f0;
+            white-space: nowrap;
+        }
+
+        .kd-table thead th:last-child,
+        .kd-table tbody td:last-child {
+            border-right: none;
+        }
+
+        .kd-table tbody td {
+            padding: 0.5rem 0.6rem !important;
+            border-bottom: 1px solid #e2e8f0;
+            border-right: 1px solid #f1f5f9;
+            vertical-align: middle !important;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .kd-table tbody tr:hover td {
+            background: #f0fdf4;
+        }
+
+        .kd-copy-btn {
+            height: 26px;
+            width: 26px;
+            padding: 0;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #475569;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .kd-copy-btn:hover {
+            background: #ecfdf5;
+            border-color: #059669;
+            color: #059669;
+        }
+
+        .kd-del-btn {
+            height: 28px;
+            width: 28px;
+            padding: 0;
+            border-radius: 6px;
+            border: 1px solid #fecaca;
+            background: #fef2f2;
+            color: #b91c1c;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .kd-del-btn:hover {
+            background: #dc2626;
+            border-color: #dc2626;
+            color: #ffffff;
+        }
+
+        /* Receipt Preview (Right Column) */
+        .kd-receipt-col {
+            background: #f8fafc;
+            border-left: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.9rem;
+        }
+
+        .kd-print-btn {
+            height: 36px;
+            border-radius: 7px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            background: #059669;
+            border-color: #059669;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            transition: background 0.15s ease;
+        }
+
+        .kd-print-btn:hover {
+            background: #047857;
+            border-color: #047857;
+            color: #ffffff;
+        }
+
+        .kd-receipt-paper {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 0.95rem 1rem;
+            font-size: 0.8rem;
+            color: #1e293b;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .kd-receipt-head {
+            text-align: center;
+            padding-bottom: 0.65rem;
+            border-bottom: 1px dashed #cbd5e1;
+            margin-bottom: 0.65rem;
+        }
+
+        .kd-receipt-head h6 {
+            font-size: 0.98rem;
+            font-weight: 800;
+            margin: 0 0 0.15rem;
+            color: #0f172a;
+            letter-spacing: 0.02em;
+        }
+
+        .kd-receipt-meta {
+            padding-bottom: 0.65rem;
+            border-bottom: 1px dashed #cbd5e1;
+            margin-bottom: 0.65rem;
+        }
+
+        .kd-receipt-kv {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.22rem;
+            font-size: 0.78rem;
+        }
+
+        .kd-receipt-kv .k {
+            color: #64748b;
+            flex-shrink: 0;
+        }
+
+        .kd-receipt-kv .v {
+            color: #0f172a;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .kd-receipt-items {
+            width: 100%;
+            font-size: 0.78rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .kd-receipt-items thead th {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            color: #64748b;
+            font-weight: 700;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0.25rem 0.2rem 0.35rem;
+        }
+
+        .kd-receipt-items tbody td {
+            padding: 0.22rem 0.2rem;
+            vertical-align: top;
+        }
+
+        .kd-receipt-totals {
+            border-top: 1px dashed #cbd5e1;
+            padding-top: 0.55rem;
+            margin-top: 0.35rem;
+        }
+
+        .kd-total-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            padding: 0.18rem 0.35rem;
+            border-radius: 5px;
+        }
+
+        .kd-total-row.is-grand {
+            font-weight: 800;
+            font-size: 0.9rem;
+            color: #0f172a;
+            background: #f1f5f9;
+            margin: 0.25rem 0;
+            padding: 0.32rem 0.5rem;
+        }
+
+        .kd-total-row.is-paid {
+            font-weight: 700;
+            color: #047857;
+            background: #ecfdf5;
+            padding: 0.28rem 0.5rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .kd-total-row.is-change {
+            font-weight: 700;
+            color: #0369a1;
+            background: #f0f9ff;
+            padding: 0.28rem 0.5rem;
+        }
+
+        @media (max-width: 767.98px) {
+            .kd-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .kd-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .kd-receipt-col { border-left: none; border-top: 1px solid #e2e8f0; margin-top: 0.75rem; }
+        }
+
         /* Compact Filter Drawer */
         .kasir-filter-drawer {
             background: #f8fafc;
@@ -1590,7 +1892,7 @@
 
         function generateKasirLeftColumn(ksr, detail_kasir) {
             const noNota = ksr.nota ?? '-';
-            const tanggal = ksr.tanggal;
+            const tanggal = ksr.tanggal ?? '-';
             const kasirNama = ksr.kasir_nama ?? ksr.karyawan?.nama ?? ksr.users?.nama ?? '-';
             const totalItem = ksr.total_qty ?? 0;
             const totalNilai = ksr.total_nominal ?? 0;
@@ -1599,87 +1901,61 @@
             const kembalian = ksr.total_kembalian ?? 0;
 
             let html = `
-    <div class="col-md-7 mb-4">
-        <div class="info-wrapper p-3 border rounded bg-light">
-            <div class="row">
-                <div class="col-12 col-xl-6 col-lg-12 col-md-12">
-                    <div class="info-row d-flex">
-                        <p class="label mr-2">No Nota</p>
-                        <p class="value">: ${noNota}</p>
-                    </div>
+    <div class="col-md-7 mb-3 mb-md-0 pr-md-3">
+        <div class="kd-meta-card">
+            <div class="kd-meta-grid">
+                <div class="kd-meta-item">
+                    <div class="kd-label">No Nota</div>
+                    <div class="kd-value">${noNota}</div>
                 </div>
-
-                <div class="col-12 col-xl-6 col-lg-12 col-md-12">
-                    <div class="info-row d-flex">
-                        <p class="label mr-2">Tanggal Transaksi</p>
-                        <p class="value">: ${tanggal}</p>
-                    </div>
+                <div class="kd-meta-item">
+                    <div class="kd-label">Tanggal Transaksi</div>
+                    <div class="kd-value">${tanggal}</div>
                 </div>
-
-                <div class="col-12 col-xl-6 col-lg-12 col-md-12">
-                    <div class="info-row d-flex">
-                        <p class="label mr-2">Kasir</p>
-                        <p class="value">: ${kasirNama}</p>
-                    </div>
-                </div>
-
-                <div class="col-12 col-xl-6 col-lg-12 col-md-12">
-                    <div class="info-row d-flex">
-                        <p class="label mr-2">Total Qty</p>
-                        <p class="value">: ${totalItem} Qty</p>
-                    </div>
-                </div>
-
-                <div class="col-12 col-xl-6 col-lg-12 col-md-12">
-                    <div class="info-row d-flex">
-                        <p class="label mr-2">Nominal Transaksi</p>
-                        <p class="value">: ${totalNilai}</p>
-                    </div>
-                </div>
-
-                <div class="col-12 col-xl-6 col-lg-12 col-md-12">
-                    <div class="info-row d-flex">
-                        <p class="label mr-2">Total Potongan</p>
-                        <p class="value">: ${totalDiskon}</p>
-                    </div>
-                </div>
-
-                <div class="col-12 col-xl-6 col-lg-12 col-md-12">
-                    <div class="info-row d-flex">
-                        <p class="label mr-2">Jumlah Bayar</p>
-                        <p class="value">: ${jmlBayar}</p>
-                    </div>
-                </div>
-
-                <div class="col-12 col-xl-6 col-lg-12 col-md-12">
-                    <div class="info-row d-flex">
-                        <p class="label mr-2">Kembalian</p>
-                        <p class="value">: ${kembalian}</p>
-                    </div>
+                <div class="kd-meta-item">
+                    <div class="kd-label">Kasir</div>
+                    <div class="kd-value">${kasirNama}</div>
                 </div>
             </div>
+        </div>
 
-            <div class="table-responsive table-scroll-wrapper mt-3">
-                <table class="table table-striped m-0">
+        <div class="kd-kpi-grid">
+            <div class="kd-kpi-box">
+                <div class="kd-kpi-label">Total Qty</div>
+                <div class="kd-kpi-val">${totalItem} pcs</div>
+            </div>
+            <div class="kd-kpi-box is-main">
+                <div class="kd-kpi-label">Nominal</div>
+                <div class="kd-kpi-val">${totalNilai}</div>
+            </div>
+            <div class="kd-kpi-box">
+                <div class="kd-kpi-label">Potongan</div>
+                <div class="kd-kpi-val">${totalDiskon}</div>
+            </div>
+            <div class="kd-kpi-box">
+                <div class="kd-kpi-label">Bayar / Kembali</div>
+                <div class="kd-kpi-val" style="font-size: 0.84rem;">${jmlBayar}<div class="text-muted font-weight-normal" style="font-size: 0.72rem;">Kembali: ${kembalian}</div></div>
+            </div>
+        </div>
+
+        <div class="kd-table-wrap">
+            <div class="table-responsive table-scroll-wrapper m-0">
+                <table class="table table-hover kd-table w-100">
                     <thead>
                         <tr>
-                            <th class="text-center" style="width: 50px;">No</th>
+                            <th class="text-center" style="width: 44px;">No</th>
                             <th>Nama Barang</th>
-                            <th class="text-center" style="width: 70px;">Qty</th>
-                            <th class="text-right">Harga</th>
-                            <th class="text-right">Total</th>
-                            <th class="text-center" style="width: 60px;">Aksi</th>
+                            <th class="text-center" style="width: 60px;">Qty</th>
+                            <th class="text-right" style="width: 110px;">Harga</th>
+                            <th class="text-right" style="width: 115px;">Total</th>
+                            <th class="text-center" style="width: 56px;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
     `;
 
             detail_kasir.forEach((dtks, idx) => {
-                // Ambil nama barang untuk keperluan text / fallback text alert hapus
                 const namaBarang = dtks.barang?.nama_barang ?? 'Produk';
-                const parentId = dtks.id;
-
-                // Encode parameter ke JSON string agar aman dikirim via attribute HTML
                 const params = encodeURIComponent(JSON.stringify({
                     parent_id: ksr.public_id,
                     id: dtks.id,
@@ -1689,34 +1965,29 @@
 
                 html += `
             <tr>
-                <td class="text-center">${idx + 1}</td>
-                <td style="max-width: 280px; width: 280px; vertical-align: top;">
-    <div class="d-flex justify-content-between align-items-start" style="max-width: 100%;">
-
-        <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pr-2;" title="${dtks.text ?? '-'}">
-            ${dtks.text ?? '-'}
-        </div>
-
-        <span id="qr-text-${dtks.id}" class="d-none">${dtks.text ?? '-'}</span>
-
-        <button type="button"
-                class="btn btn-sm btn-outline-secondary copy-btn py-0 px-1 ml-1"
-                data-target="copy-qrcode-${dtks.id}"
-                title="Salin QR Code"
-                style="font-size: 0.75rem; line-height: 1.5;">
-            <i class="fa fa-copy"></i>
-        </button>
-
-    </div>
-</td>
-                <td class="text-center">${dtks.qty ?? 0}</td>
-                <td class="text-right">${dtks.harga ?? 0}</td>
-                <td class="text-right">${dtks.subtotal ?? 0}</td>
+                <td class="text-center text-muted">${idx + 1}</td>
+                <td style="max-width: 280px;">
+                    <div class="d-flex justify-content-between align-items-center" style="gap: 0.45rem;">
+                        <div style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: normal; line-height: 1.3;" title="${dtks.text ?? '-'}">
+                            ${dtks.text ?? '-'}
+                        </div>
+                        <span id="qr-text-${dtks.id}" class="d-none">${dtks.text ?? '-'}</span>
+                        <button type="button"
+                                class="kd-copy-btn copy-btn"
+                                data-target="copy-qrcode-${dtks.id}"
+                                title="Salin QR Code">
+                            <i class="fa fa-copy" style="font-size: 0.72rem;"></i>
+                        </button>
+                    </div>
+                </td>
+                <td class="text-center font-weight-bold">${dtks.qty ?? 0}</td>
+                <td class="text-right text-nowrap">${dtks.harga ?? 0}</td>
+                <td class="text-right font-weight-bold text-nowrap">${dtks.subtotal ?? 0}</td>
                 <td class="text-center">
-                    <button type="button" class="btn btn-sm btn-outline-danger"
+                    <button type="button" class="kd-del-btn"
                             onclick="deleteDetailData('${params}')"
                             title="Hapus Produk Ini">
-                        <i class="fa fa-trash"></i>
+                        <i class="fa fa-trash" style="font-size: 0.74rem;"></i>
                     </button>
                 </td>
             </tr>
@@ -1735,7 +2006,7 @@
 
         function generateKasirRightColumn(ksr, grouped_details) {
             const noNota = ksr.nota ?? '-';
-            const tanggal = ksr.tanggal;
+            const tanggal = ksr.tanggal ?? '-';
             const kasirNama = ksr.kasir_nama ?? ksr.karyawan?.nama ?? ksr.users?.nama ?? '-';
             const memberNama = ksr.member ?? '-';
             const memberAlamat = ksr.alamat_member;
@@ -1749,89 +2020,68 @@
             const kembalian = ksr.total_kembalian ?? 0;
 
             let html = `
-    <div class="col-md-5 bg-light p-3">
-        <button class="btn btn-primary btn-sm mb-3 w-100" onclick="cetakStruk('${ksr.public_id}')">
-            <i class="fa fa-print mr-2"></i>Cetak Struk
+    <div class="col-md-5 kd-receipt-col">
+        <button class="btn kd-print-btn mb-3 w-100" onclick="cetakStruk('${ksr.public_id}')">
+            <i class="fa fa-print"></i>Cetak Struk
         </button>
 
-        <div class="card text-center p-0">
-            <div class="card-header p-2">
-                <h5 class="card-subtitle">${tokoNama}</h5>
-                <div><span class="card-text">${tokoAlamat}</span></div>
+        <div class="kd-receipt-paper">
+            <div class="kd-receipt-head">
+                <h6>${tokoNama}</h6>
+                <div class="text-muted" style="font-size: 0.75rem;">${tokoAlamat}</div>
             </div>
-            <div class="card-body p-1">
-                <div class="info-wrapper">
-                    <div class="info-row">
-                        <p class="label text-left">No Nota</p>
-                        <p class="value">: ${noNota}</p>
-                    </div>
-                    <div class="info-row">
-                        <p class="label text-left">Tgl Transaksi</p>
-                        <p class="value">: ${tanggal}</p>
-                    </div>
-                    <div class="info-row">
-                        <p class="label text-left">Member</p>
-                        <p class="value">: ${memberNama}</p>
-                    </div>
 
-                    ${(memberAlamat && memberAlamat !== '-') ? `
-                                <div class="info-row">
-                                    <p class="label text-left">Alamat</p>
-                                    <p class="value">: ${memberAlamat}</p>
-                                </div>
-                                ` : ''}
-
-                    <div class="info-row">
-                        <p class="label text-left">Kasir</p>
-                        <p class="value">: ${kasirNama}</p>
-                    </div>
-                </div>
+            <div class="kd-receipt-meta">
+                <div class="kd-receipt-kv"><span class="k">No Nota</span><span class="v">${noNota}</span></div>
+                <div class="kd-receipt-kv"><span class="k">Tanggal</span><span class="v">${tanggal}</span></div>
+                <div class="kd-receipt-kv"><span class="k">Member</span><span class="v">${memberNama}</span></div>
+                ${(memberAlamat && memberAlamat !== '-') ? `<div class="kd-receipt-kv"><span class="k">Alamat</span><span class="v">${memberAlamat}</span></div>` : ''}
+                <div class="kd-receipt-kv"><span class="k">Kasir</span><span class="v">${kasirNama}</span></div>
             </div>
-        </div>
 
-        <table class="table table-borderless mb-2">
-            <thead>
-                <tr>
-                    <td class="narrow-column align-top font-weight-bold text-center">No</td>
-                    <td class="wide-column align-top font-weight-bold">Barang</td>
-                    <td class="price-column align-top font-weight-bold">Potongan</td>
-                    <td class="price-column align-top font-weight-bold">Harga</td>
-                </tr>
-            </thead>
-            <tbody>
+            <table class="kd-receipt-items">
+                <thead>
+                    <tr>
+                        <th style="width: 24px;">No</th>
+                        <th>Barang</th>
+                        <th class="text-right" style="width: 72px;">Diskon</th>
+                        <th class="text-right" style="width: 86px;">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
     `;
 
             grouped_details.forEach((item, idx) => {
                 html += `
-        <tr>
-            <td class="narrow-column align-top text-center">${idx + 1}.</td>
-            <td colspan="3" class="wide-column align-top"><b>${item.nama_barang}</b></td>
-        </tr>
-        <tr>
-            <td colspan="1"></td>
-            <td class="wide-column align-top">${item.qty} pcs @ ${item.harga}</td>
-            <td class="price-column align-top">${item.diskon}</td>
-            <td class="price-column align-top"><b>${item.total_harga}</b></td>
-        </tr>
-        `;
+                    <tr>
+                        <td class="text-muted">${idx + 1}.</td>
+                        <td colspan="3" class="font-weight-bold text-dark pt-2">${item.nama_barang}</td>
+                    </tr>
+                    <tr>
+                        <td></td>
+                        <td class="text-muted">${item.qty} pcs @ ${item.harga}</td>
+                        <td class="text-right text-muted">${item.diskon}</td>
+                        <td class="text-right font-weight-bold">${item.total_harga}</td>
+                    </tr>
+                `;
             });
 
             html += `
-            </tbody>
-            <tfoot>
-                <tr><td colspan="3">Total Harga</td><td class="text-right">${totalNilai}</td></tr>
-                <tr><td colspan="3">Total Diskon</td><td class="text-right">${totalDiskon}</td></tr>
-                <tr class="bg-light"><td colspan="3"><b>Total</b></td><td class="text-right"><b>${total}</b></td></tr>
-                <tr class="bg-success text-white"><td colspan="3">Dibayar</td><td class="text-right">${jmlBayar}</td></tr>
-                ${kembalian != 0 ? `
-                            <tr class="bg-info text-white"><td colspan="3">Kembalian</td><td class="text-right">${kembalian}</td></tr>` : ''}
-            </tfoot>
-        </table>
+                </tbody>
+            </table>
 
-        <p class="text-center">Terima Kasih</p>
-        <button class="btn btn-primary btn-sm mb-3 w-100" onclick="cetakStruk('${ksr.public_id}')">
-            <i class="fa fa-print mr-2"></i>Cetak Struk
-        </button>
+            <div class="kd-receipt-totals">
+                <div class="kd-total-row"><span>Total Harga</span><span>${totalNilai}</span></div>
+                <div class="kd-total-row text-muted"><span>Total Diskon</span><span>${totalDiskon}</span></div>
+                <div class="kd-total-row is-grand"><span>Total</span><span>${total}</span></div>
+                <div class="kd-total-row is-paid"><span>Dibayar</span><span>${jmlBayar}</span></div>
+                <div class="kd-total-row is-change"><span>Kembalian</span><span>${kembalian}</span></div>
+            </div>
+
+            <div class="text-center text-muted mt-3 pt-2" style="border-top: 1px dashed #cbd5e1; font-size: 0.74rem;">
+                Terima Kasih
+            </div>
+        </div>
     </div>`;
 
             return html;

@@ -472,6 +472,14 @@
         .po-filter-form .input-group {
             width: 250px;
             flex-wrap: nowrap;
+            margin: 0 !important;
+            height: 36px !important;
+            align-items: stretch;
+        }
+
+        .po-filter-form .input-group > .input-group-prepend {
+            display: flex;
+            margin: 0 !important;
         }
 
         .po-filter-form .input-group > .input-group-prepend > .input-group-text {
@@ -481,22 +489,37 @@
             border-color: #cbd5e1;
             color: #475569;
             padding: 0 0.65rem;
+            box-sizing: border-box;
         }
 
         .po-filter-form .input-group > .form-control {
             border-top-left-radius: 0 !important;
             border-bottom-left-radius: 0 !important;
             border-color: #cbd5e1;
+            box-sizing: border-box;
+            margin: 0 !important;
         }
 
         .po-toko-wrap {
             min-width: 220px;
             max-width: 340px;
             flex: 0 1 240px;
+            display: flex;
+            align-items: center;
+            margin: 0 !important;
+            line-height: 1 !important;
         }
 
         .po-toko-wrap .select2-container {
             width: 100% !important;
+            display: block !important;
+            margin: 0 !important;
+            vertical-align: middle !important;
+        }
+
+        .po-toko-wrap .select2-container .selection {
+            display: block !important;
+            margin: 0 !important;
         }
 
         .po-toko-wrap .select2-container--default .select2-selection--multiple,
@@ -627,6 +650,22 @@
             background: #ffffff;
             font-size: 0.8rem;
             color: #475569;
+        }
+
+        /* Shimmer Skeleton Loading for Table */
+        .po-skel {
+            display: inline-block;
+            height: 14px;
+            border-radius: 5px;
+            background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+            background-size: 200% 100%;
+            animation: po-shimmer 1.2s ease-in-out infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes po-shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
         }
 
         @media (max-width: 767.98px) {
@@ -784,43 +823,67 @@
         let defaultSearch = '';
         let customFilter = {};
 
-        function renderData() {
-            let dynamicHeadersCount = $('.tb-head th').length - 2;
-            let subHeadersCount = dynamicHeadersCount * 3;
-            let totalColumns = 2 + dynamicHeadersCount + subHeadersCount;
+        function renderData(rowCount = 10) {
+            const count = Math.min(Math.max(parseInt(rowCount, 10) || 10, 5), 15);
+            const existingTokoCount = $('.tb-head th.toggle-header').length;
+            const tokoCount = existingTokoCount > 0 ? existingTokoCount : 8;
 
-            let html = `
-            <tr class="text-dark loading-row">
-                <td class="text-center" colspan="${totalColumns}">
-                    <svg xmlns:svg="http://www.w3.org/2000/svg" xmlns="http://www.w3.org/2000/svg"
-                        xmlns:xlink="http://www.w3.org/1999/xlink" version="1.0" width="162px" height="24px"
-                        viewBox="0 0 128 19" xml:space="preserve">
-                        <rect x="0" y="0" width="100%" height="100%" fill="#FFFFFF" />
-                        <path fill="#1abc9c" d="M0.8,2.375H15.2v14.25H0.8V2.375Zm16,0H31.2v14.25H16.8V2.375Zm16,0H47.2v14.25H32.8V2.375Zm16,0H63.2v14.25H48.8V2.375Zm16,0H79.2v14.25H64.8V2.375Zm16,0H95.2v14.25H80.8V2.375Zm16,0h14.4v14.25H96.8V2.375Zm16,0h14.4v14.25H112.8V2.375Z"/>
-                        <g>
-                            <path fill="#c7efe7" d="M128.8,2.375h14.4v14.25H128.8V2.375Z"/>
-                            <path fill="#c7efe7" d="M144.8,2.375h14.4v14.25H144.8V2.375Z"/>
-                            <path fill="#9fe3d5" d="M160.8,2.375h14.4v14.25H160.8V2.375Z"/>
-                            <path fill="#72d6c2" d="M176.8,2.375h14.4v14.25H176.8V2.375Z"/>
-                            <animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 0;0 0;0 0;0 0;0 0;0 0;0 0;0 0;0 0;0 0;-16 0;-32 0;-48 0;-64 0;-80 0;-96 0;-112 0;-128 0;-144 0;-160 0;-176 0" calcMode="discrete" dur="2160ms" repeatCount="indefinite"/>
-                        </g>
-                        <g>
-                            <path fill="#c7efe7" d="M-15.2,2.375H-0.8v14.25H-15.2V2.375Z"/>
-                            <path fill="#c7efe7" d="M-31.2,2.375h14.4v14.25H-31.2V2.375Z"/>
-                            <path fill="#9fe3d5" d="M-47.2,2.375h14.4v14.25H-47.2V2.375Z"/>
-                            <path fill="#72d6c2" d="M-63.2,2.375h14.4v14.25H-63.2V2.375Z"/>
-                            <animateTransform attributeName="transform" type="translate" values="16 0;32 0;48 0;64 0;80 0;96 0;112 0;128 0;144 0;160 0;176 0;192 0;0 0;0 0;0 0;0 0;0 0;0 0;0 0;0 0;0 0;0 0;0 0;0 0" calcMode="discrete" dur="2160ms" repeatCount="indefinite"/>
-                        </g>
-                    </svg>
-                </td>
-            </tr>`;
+            // Render placeholder header on very first load so skeleton grid looks crisp immediately
+            if ($('#dynamicHeaders').children().length === 0) {
+                let skelHeads = '';
+                let skelSubHeads = '';
+                for (let t = 0; t < tokoCount; t++) {
+                    const isAll = t === 0;
+                    const altClass = (!isAll && t % 2 === 0) ? 'toko-alt-head' : '';
+                    const allClass = isAll ? 'col-all-head' : '';
+                    const allSubClass = isAll ? 'col-all-sub' : '';
+                    skelHeads += `<th colspan="2" class="text-center toko-group-start ${allClass} ${altClass}"><span class="po-skel" style="width:36px;"></span></th>`;
+                    skelSubHeads += `
+                        <th class="text-center toko-group-start ${allSubClass}"><span class="po-skel" style="width:24px;"></span></th>
+                        <th class="text-center ${allSubClass}"><span class="po-skel" style="width:24px;"></span></th>`;
+                }
+                $('#dynamicHeaders').html(`
+                    <tr class="tb-head">
+                        <th class="text-center sticky-col-no" style="width: 40px;">No</th>
+                        <th class="sticky-col-nama" style="min-width: 220px;">Nama Barang</th>
+                        ${skelHeads}
+                    </tr>
+                    <tr class="tb-subhead">
+                        <th colspan="2" class="sticky-col-sub">
+                            <div class="po-legend-mini">
+                                <span><i class="fa fa-box text-success mr-1"></i>Stok/<span class="text-danger">Terjual</span></span>
+                                <span><i class="fa fa-truck-fast text-warning mr-1"></i>OTW</span>
+                            </div>
+                        </th>
+                        ${skelSubHeads}
+                    </tr>`);
+            }
+
+            let html = '';
+            for (let i = 0; i < count; i++) {
+                const nameWidth = 140 + ((i * 23) % 70);
+                let stokCells = '';
+                for (let t = 0; t < tokoCount; t++) {
+                    const isAll = t === 0;
+                    const groupBgClass = isAll ? 'col-all-cell' : (t % 2 === 0 ? 'toko-alt-cell' : '');
+                    stokCells += `
+                        <td class="text-center toko-group-start ${groupBgClass}"><span class="po-skel" style="width:34px;"></span></td>
+                        <td class="text-center ${groupBgClass}"><span class="po-skel" style="width:20px;"></span></td>`;
+                }
+                html += `
+                    <tr class="loading-row">
+                        <td class="text-center sticky-col-no"><span class="po-skel" style="width:18px;"></span></td>
+                        <td class="po-nama-barang sticky-col-nama"><span class="po-skel" style="width:${nameWidth}px;"></span></td>
+                        ${stokCells}
+                    </tr>`;
+            }
 
             return html;
         }
 
         // Function getListData: Pastikan customFilter selalu dikirim utuh
         async function getListData(limit = 10, page = 1, ascending = 0, search = '', filter = {}) {
-            $('#listData').html(renderData());
+            $('#listData').html(renderData(limit));
 
             let getDataRest = await renderAPI(
                 'GET',

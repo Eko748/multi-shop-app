@@ -72,37 +72,219 @@
         }
 
         /* ========================================== */
-        /* STICKY HEADER FIX                          */
+        /* STICKY HEADER & VERTICAL GRID BORDERS      */
         /* ========================================== */
 
         .table-scroll-wrapper {
             max-height: 70vh;
             overflow-y: auto;
+            overflow-x: auto;
             position: relative;
         }
 
-        .table-scroll-wrapper table {
+        .table-scroll-wrapper table.planorder-table {
             border-collapse: separate;
             border-spacing: 0;
+            width: 100%;
+            font-size: 0.84rem;
+            border-top: 1px solid #cbd5e1;
         }
 
-        /* Baris Header Pertama (.tb-head) */
+        /* Default borders for every cell (vertical + horizontal) */
+        .planorder-table th,
+        .planorder-table td {
+            border-right: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: middle !important;
+            padding: 0.45rem 0.4rem !important;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .planorder-table th:first-child,
+        .planorder-table td:first-child {
+            border-left: 1px solid #cbd5e1;
+        }
+
+        /* Stronger vertical separator between toko groups */
+        .planorder-table .toko-group-start {
+            border-left: 2px solid #94a3b8 !important;
+        }
+
+        /* Sticky Header Row 1 (.tb-head) */
         .table-scroll-wrapper thead tr.tb-head th {
             position: sticky;
             top: 0;
             z-index: 10;
-            background-color: #f8f9fa;
-            box-shadow: 0 1px 0 #dee2e6;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            font-weight: 700;
+            font-size: 0.78rem;
+            letter-spacing: 0.02em;
+            border-bottom: 1px solid #cbd5e1 !important;
+            border-top: 1px solid #cbd5e1 !important;
+            padding: 0.5rem 0.4rem !important;
         }
 
-        /* Baris Header Kedua (.tb-subhead) - Menggunakan kalkulasi tinggi header pertama */
+        /* Sticky Header Row 2 (.tb-subhead) */
         .table-scroll-wrapper thead tr.tb-subhead th {
             position: sticky;
-            top: 41px;
-            /* Sesuaikan dengan tinggi riil th baris pertama (biasanya sekitar 40-45px) */
+            top: 38px;
             z-index: 9;
-            background-color: #f8f9fa;
-            box-shadow: 0 2px 2px -1px rgba(0, 0, 0, 0.1);
+            background-color: #f8fafc;
+            border-bottom: 2px solid #94a3b8 !important;
+            padding: 0.32rem 0.35rem !important;
+            font-size: 0.75rem;
+        }
+
+        /* Highlight ALL total column */
+        .planorder-table th.col-all-head {
+            background-color: #d1fae5 !important;
+            color: #065f46 !important;
+        }
+
+        .planorder-table th.col-all-sub {
+            background-color: #ecfdf5 !important;
+            color: #065f46 !important;
+        }
+
+        .planorder-table td.col-all-cell {
+            background-color: #f0fdf4 !important;
+        }
+
+        /* Alternating store group tint for easier horizontal scanning */
+        .planorder-table tr.tb-head th.toko-alt-head {
+            background-color: #e2e8f0;
+        }
+
+        .planorder-table td.toko-alt-cell {
+            background-color: #f8fafc;
+        }
+
+        /* Sub-header icon tints (matching legend) */
+        .planorder-table th.sub-stock-head {
+            color: #15803d;
+        }
+
+        .planorder-table th.sub-otw-head {
+            color: #b45309;
+        }
+
+        .planorder-table th.sub-stock-head:hover {
+            background-color: #dcfce7 !important;
+        }
+
+        .planorder-table th.sub-otw-head:hover {
+            background-color: #fef3c7 !important;
+        }
+
+        /* Row hover highlight across entire row */
+        .planorder-table tbody tr:hover td {
+            background-color: #e6fffa !important;
+        }
+
+        .planorder-table tbody tr:hover td.col-all-cell {
+            background-color: #d1fae5 !important;
+        }
+
+        /* Compact readable number formatting */
+        .po-stock-val {
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .po-stock-val.is-zero {
+            font-weight: 400;
+            color: #94a3b8;
+        }
+
+        .po-slash {
+            color: #94a3b8;
+            font-weight: 400;
+            margin: 0 1px;
+        }
+
+        .po-sold-val {
+            color: #dc2626;
+            font-weight: 600;
+        }
+
+        .po-sold-val.is-zero {
+            color: #cbd5e1;
+            font-weight: 400;
+        }
+
+        .po-otw-val {
+            display: inline-block;
+            min-width: 22px;
+            padding: 1px 5px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .po-otw-val.is-zero {
+            background: transparent;
+            color: #94a3b8;
+            font-weight: 400;
+            padding: 0;
+        }
+
+        .po-nama-barang {
+            font-weight: 500;
+            color: #1e293b;
+            white-space: normal;
+            min-width: 200px;
+            padding-left: 0.65rem !important;
+            padding-right: 0.65rem !important;
+        }
+
+        .po-legend-mini {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding-left: 0.25rem;
+        }
+
+        /* Sticky NO & NAMA BARANG columns on horizontal scroll */
+        @media (min-width: 992px) {
+            .planorder-table thead th.sticky-col-no,
+            .planorder-table tbody td.sticky-col-no {
+                position: sticky;
+                left: 0;
+                z-index: 6;
+                background-color: #ffffff;
+            }
+
+            .planorder-table thead th.sticky-col-no {
+                z-index: 12;
+                background-color: #f1f5f9;
+            }
+
+            .planorder-table thead th.sticky-col-nama,
+            .planorder-table tbody td.sticky-col-nama {
+                position: sticky;
+                left: 40px;
+                z-index: 6;
+                background-color: #ffffff;
+                box-shadow: 2px 0 4px -2px rgba(15, 23, 42, 0.08);
+            }
+
+            .planorder-table thead th.sticky-col-nama {
+                z-index: 12;
+                background-color: #f1f5f9;
+            }
+
+            .planorder-table thead tr.tb-subhead th.sticky-col-sub {
+                position: sticky;
+                left: 0;
+                z-index: 11;
+                background-color: #f8fafc;
+            }
         }
     </style>
 @endsection
@@ -214,7 +396,7 @@
                             </div>
                             <div class="card-body p-0">
                                 <div class="table-responsive table-scroll-wrapper">
-                                    <table class="table table-striped m-0">
+                                    <table class="table planorder-table m-0">
                                         <thead id="dynamicHeaders">
                                         </thead>
                                         <tbody id="listData">
@@ -438,11 +620,14 @@
             // Colspan diset 2 karena ada 2 sub-kolom per toko (Stok & OTW)
             let dynamicHeaders = dynamicKeys.map((key, index) => {
                 let title = tokoMap[key] || key;
+                let isAll = key === 'ALL';
+                let altClass = (!isAll && index % 2 === 0) ? 'toko-alt-head' : '';
+                let allClass = isAll ? 'col-all-head' : '';
                 return `
-                    <th class="text-wrap align-top text-center toggle-header" colspan="2" data-key="header-${index}" id="header-${index}" title="${title}" data-toggle="tooltip" data-placement="top">
+                    <th class="text-wrap align-middle text-center toggle-header toko-group-start ${allClass} ${altClass}" colspan="2" data-key="header-${index}" id="header-${index}" title="${title} (klik untuk sembunyikan/tampilkan OTW)" data-toggle="tooltip" data-placement="top">
                         <div class="d-flex align-items-center justify-content-center header-wrapper cursor-pointer">
                             <span class="fw-bold">${key}</span>
-                            <i class="fa fa-caret-left ml-2"></i>
+                            <i class="fa fa-caret-left ml-1"></i>
                         </div>
                     </th>
                 `;
@@ -458,23 +643,25 @@
                     return '<i class="fa fa-sort text-muted opacity-50 ml-1"></i>';
                 };
 
+                let isAll = key === 'ALL';
+                let allSubClass = isAll ? 'col-all-sub' : '';
                 let activeStock = (currentSortToko === key && currentSortBy === 'stock') ?
                     'border border-dark shadow-sm' : '';
                 let activeOtw = (currentSortToko === key && currentSortBy === 'otw') ?
                     'border border-dark shadow-sm' : '';
 
                 return `
-                    <th class="text-wrap align-top text-center sortable-col header-${index}-stock ${activeStock}"
+                    <th class="text-wrap align-middle text-center sortable-col toko-group-start sub-stock-head ${allSubClass} header-${index}-stock ${activeStock}"
                         data-sort-by="stock" data-sort-toko="${key}" title="Urutkan Stok ${key}"
-                        style="width: 1px; white-space: nowrap; padding-left: 4px; padding-right: 4px; cursor: pointer;">
+                        style="width: 1px; white-space: nowrap; cursor: pointer;">
                         <div class="d-flex align-items-center justify-content-center">
                             <i class="fa fa-box"></i>
                             ${getSortIcon('stock')}
                         </div>
                     </th>
-                    <th class="text-wrap align-top text-center sortable-col header-${index}-otw ${activeOtw}"
+                    <th class="text-wrap align-middle text-center sortable-col sub-otw-head ${allSubClass} header-${index}-otw ${activeOtw}"
                         data-sort-by="otw" data-sort-toko="${key}" title="Urutkan OTW ${key}"
-                        style="width: 1px; white-space: nowrap; padding-left: 4px; padding-right: 4px; cursor: pointer;">
+                        style="width: 1px; white-space: nowrap; cursor: pointer;">
                         <div class="d-flex align-items-center justify-content-center">
                             <i class="fa fa-truck-fast"></i>
                             ${getSortIcon('otw')}
@@ -485,32 +672,51 @@
 
             let tableHeaders = `
                 <tr class="tb-head">
-                    <th class="text-center text-wrap align-top" style="width: 10px;">No</th>
-                    <th class="text-wrap align-top" style="width: 200px;">Nama Barang</th>
+                    <th class="text-center align-middle sticky-col-no" style="width: 40px;">No</th>
+                    <th class="align-middle sticky-col-nama" style="min-width: 220px;">Nama Barang</th>
                     ${dynamicHeaders}
                 </tr>
                 <tr class="tb-subhead">
-                    <th colspan="2" class="bg-light"></th>
+                    <th colspan="2" class="sticky-col-sub">
+                        <div class="po-legend-mini">
+                            <span><i class="fa fa-box text-success mr-1"></i>Stok/<span class="text-danger">Terjual</span></span>
+                            <span><i class="fa fa-truck-fast text-warning mr-1"></i>OTW</span>
+                        </div>
+                    </th>
                     ${subHeaders}
                 </tr>`;
 
             $('#dynamicHeaders').html(tableHeaders);
 
             let getDataTable = '';
-            let classCol = 'align-center text-dark text-wrap';
+            let classCol = 'align-middle text-dark';
             dataList.forEach((element, index) => {
                 let stokColumns = dynamicKeys.map((key, i) => {
                     let tokoData = element.stok_per_toko[key] || {};
+                    let isAll = key === 'ALL';
+                    let groupBgClass = isAll ? 'col-all-cell' : (i % 2 === 0 ? 'toko-alt-cell' : '');
+
+                    let stockNum = Number(tokoData.stock ?? 0);
+                    let soldNum = Number(tokoData.terjual ?? 0);
+                    let otwRaw = tokoData.otw;
+                    let otwNum = Number(otwRaw ?? 0);
+                    let otwDisplay = (otwRaw === null || otwRaw === undefined || otwRaw === '' || otwRaw === '-') ? '-' : otwNum;
+                    let isOtwActive = otwDisplay !== '-' && otwNum > 0;
+
                     return `
-                        <td class="${classCol} text-center header-${i}-stock" style="width: 1px; white-space: nowrap; padding-left: 4px; padding-right: 4px;"><b>${tokoData.stock ?? 0}/<sub class="text-danger">${tokoData.terjual ?? 0}</sub></b></td>
-                        <td class="${classCol} text-center header-${i}-otw" style="width: 1px; white-space: nowrap; padding-left: 4px; padding-right: 4px;"><b>${tokoData.otw ?? '-'}</b></td>
+                        <td class="${classCol} text-center toko-group-start ${groupBgClass} header-${i}-stock" style="white-space: nowrap;">
+                            <span class="po-stock-val ${stockNum === 0 ? 'is-zero' : ''}">${stockNum}</span><span class="po-slash">/</span><sub class="po-sold-val ${soldNum === 0 ? 'is-zero' : ''}">${soldNum}</sub>
+                        </td>
+                        <td class="${classCol} text-center ${groupBgClass} header-${i}-otw" style="white-space: nowrap;">
+                            <span class="po-otw-val ${isOtwActive ? '' : 'is-zero'}">${otwDisplay}</span>
+                        </td>
                     `;
                 }).join('');
 
                 getDataTable += `
                 <tr class="text-dark">
-                    <td class="${classCol} text-center">${display_from + index}.</td>
-                    <td class="${classCol}">${element.nama_barang}</td>
+                    <td class="${classCol} text-center text-muted sticky-col-no">${display_from + index}.</td>
+                    <td class="${classCol} po-nama-barang sticky-col-nama">${element.nama_barang}</td>
                     ${stokColumns}
                 </tr>`;
             });

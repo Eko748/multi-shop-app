@@ -153,9 +153,12 @@ class TransaksiKasirRepo
         $totalNominal = (clone $baseQueryForSum)->sum('total_nominal');
 
         // Pagination / Fetch Data
+        $orderDir = strtolower((string) ($filter->order_dir ?? 'asc')) === 'desc' ? 'desc' : 'asc';
+        $orderedQuery = $query->orderBy('tanggal', $orderDir)->orderBy('id', $orderDir);
+
         $transactions = ! empty($filter->limit)
-            ? $query->orderByDesc('id')->paginate($filter->limit)
-            : $query->orderByDesc('id')->get();
+            ? $orderedQuery->paginate($filter->limit)
+            : $orderedQuery->get();
 
         return [
             'transactions' => $transactions,

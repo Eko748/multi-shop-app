@@ -16,46 +16,67 @@ class PembelianBarangRepo
         $this->model = $model;
     }
 
-    public function sumNominal($filter)
+    protected function resolveDateRange($filter): array
     {
-        $query = PembelianBarang::query();
-
         if (! empty($filter->start_date) && ! empty($filter->end_date)) {
-            $query->whereBetween('tanggal', [
+            return [
                 Carbon::parse($filter->start_date)->startOfDay(),
                 Carbon::parse($filter->end_date)->endOfDay(),
-            ]);
-        }
-
-        if (! empty($filter->toko_id)) {
-            $query->where('toko_id', $filter->toko_id);
-        }
-
-        $pembelian = $query->get();
-
-        $totalQty = 0;
-        $totalNominal = 0;
-
-        foreach ($pembelian as $pb) {
-            if ($pb->status === 'success') {
-                $detail = PembelianBarangDetail::where('pembelian_barang_id', $pb->id)
-                    ->selectRaw('SUM(qty) as qty, SUM(harga_beli * qty) as nominal')
-                    ->first();
-            }
-
-            $totalQty += $detail->qty ?? 0;
-            $totalNominal += $detail->nominal ?? 0;
+            ];
         }
 
         return [
-            'qty' => $totalQty,
-            'nominal' => RupiahGenerate::build($totalNominal),
+            Carbon::now()->startOfMonth(),
+            Carbon::now()->endOfMonth(),
+        ];
+    }
+
+    public function sumNominal($filter)
+    {
+        [$startDate, $endDate] = $this->resolveDateRange($filter);
+
+        $query = PembelianBarang::query()
+            ->whereBetween('pembelian_barang.tanggal', [$startDate, $endDate])
+            ->where('pembelian_barang.status', 'success')
+            ->join('pembelian_barang_detail', 'pembelian_barang_detail.pembelian_barang_id', '=', 'pembelian_barang.id');
+
+        if (! empty($filter->toko_id)) {
+            $query->where('pembelian_barang.toko_id', $filter->toko_id);
+        }
+
+        if (! empty($filter->nota)) {
+            $query->where('pembelian_barang.nota', $filter->nota);
+        }
+
+        if (! empty($filter->search)) {
+            $query->where(function ($q) use ($filter) {
+                $q->where('pembelian_barang.nota', 'like', '%'.$filter->search.'%')
+                    ->orWhereHas('detail.barang', function ($q2) use ($filter) {
+                        $q2->where('nama', 'like', '%'.$filter->search.'%');
+                    });
+            });
+        }
+
+        $totals = $query
+            ->selectRaw('COALESCE(SUM(pembelian_barang_detail.qty), 0) as qty, COALESCE(SUM(pembelian_barang_detail.harga_beli * pembelian_barang_detail.qty), 0) as nominal')
+            ->first();
+
+        return [
+            'qty' => (int) ($totals->qty ?? 0),
+            'nominal' => RupiahGenerate::build($totals->nominal ?? 0),
         ];
     }
 
     public function getAll($filter)
     {
-        $query = $this->model->newQuery();
+        [$startDate, $endDate] = $this->resolveDateRange($filter);
+
+        $query = $this->model->newQuery()
+            ->with([
+                'supplier:id,nama',
+                'kas:id,toko_id,jenis_barang_id,tipe_kas',
+            ])
+            ->whereBetween('tanggal', [$startDate, $endDate]);
 
         if (! empty($filter->search)) {
             $query->where(function ($q) use ($filter) {
@@ -75,10 +96,6 @@ class PembelianBarangRepo
 
         if (! empty($filter->nota)) {
             $query->where('nota', $filter->nota);
-        }
-
-        if (! empty($filter->start_date) && ! empty($filter->end_date)) {
-            $query->whereBetween('tanggal', [$filter->start_date, $filter->end_date]);
         }
 
         return ! empty($filter->limit)

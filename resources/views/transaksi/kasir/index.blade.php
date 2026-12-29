@@ -16,10 +16,366 @@
             cursor: pointer;
         }
 
+        /* ============================================================
+         * Fixed 1-Screen Layout (Desktop) — 10 baris pas tanpa scroll halaman
+         * ============================================================ */
+        @media (min-width: 992px) {
+            html.kasir-no-scroll,
+            body.kasir-no-scroll {
+                overflow: hidden !important;
+                height: 100vh !important;
+            }
+
+            body.kasir-no-scroll .pcoded-main-container.kasir-fixed-page {
+                height: calc(100vh - 118px);
+                min-height: 0 !important;
+                overflow: hidden;
+                display: flex;
+                flex-direction: column;
+            }
+
+            body.kasir-no-scroll.kasir-focus-mode .pcoded-main-container.kasir-fixed-page {
+                height: 100vh !important;
+                margin-top: 0 !important;
+                padding-top: 8px !important;
+            }
+
+            body.kasir-no-scroll .kasir-fixed-page > .pcoded-content {
+                flex: 1 1 auto;
+                min-height: 0;
+                display: flex;
+                flex-direction: column;
+                padding-top: 4px !important;
+                padding-bottom: 6px !important;
+                margin-top: 0 !important;
+            }
+
+            body.kasir-no-scroll .kasir-fixed-page .page-header {
+                margin-bottom: 6px !important;
+                padding-top: 2px !important;
+                padding-bottom: 2px !important;
+                flex: 0 0 auto;
+            }
+
+            body.kasir-no-scroll .kasir-shell-row {
+                flex: 1 1 auto;
+                min-height: 0;
+                display: flex;
+                flex-direction: column;
+                margin: 0 !important;
+            }
+
+            body.kasir-no-scroll .kasir-shell-col {
+                flex: 1 1 auto;
+                min-height: 0;
+                display: flex;
+                flex-direction: column;
+                padding: 0 !important;
+            }
+
+            body.kasir-no-scroll .kasir-main-card {
+                flex: 1 1 auto;
+                min-height: 0;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+                border-radius: 10px !important;
+            }
+
+            body.kasir-no-scroll #listData {
+                flex: 1 1 auto;
+                min-height: 0;
+                overflow-y: auto;
+                overflow-x: auto;
+                margin: 0 !important;
+                max-height: none !important;
+            }
+
+            body.kasir-no-scroll .kasir-footer-bar {
+                flex: 0 0 auto;
+            }
+        }
+
+        /* Focus Mode (selaras dengan v2) */
+        body.kasir-focus-mode .lm-header-wrap,
+        body.kasir-focus-mode .pcoded-navbar,
+        body.kasir-focus-mode .app-footer,
+        body.kasir-focus-mode footer,
+        body.kasir-focus-mode #whatsappButton,
+        body.kasir-focus-mode .kasir-fixed-page .page-header {
+            display: none !important;
+        }
+
+        body.kasir-focus-mode .pcoded-content {
+            padding-top: 6px !important;
+            margin-top: 0 !important;
+        }
+
+        /* Compact Toolbar */
+        .kasir-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.55rem 0.9rem;
+            flex-wrap: wrap;
+            flex: 0 0 auto;
+            background: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        /* Summary QTY & Nominal (menggantikan teks "Data Transaksi") */
+        .kasir-summary-hero {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            flex-wrap: wrap;
+        }
+
+        .kasir-stat-pill {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 0.45rem;
+            padding: 0.28rem 0.75rem;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            line-height: 1.15;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .kasir-stat-pill.stat-qty {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            color: #065f46;
+        }
+
+        .kasir-stat-pill.stat-nominal {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            border-color: #047857;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.22);
+        }
+
+        .kasir-stat-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            opacity: 0.85;
+        }
+
+        .kasir-stat-value {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+        }
+
+        /* Controls group in toolbar */
+        .kasir-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex-wrap: nowrap;
+        }
+
+        .kasir-controls .form-control,
+        .kasir-controls .btn {
+            height: 34px;
+            padding-top: 0.25rem;
+            padding-bottom: 0.25rem;
+            font-size: 0.82rem;
+            border-radius: 7px;
+        }
+
+        .kasir-limit-select {
+            width: 68px !important;
+            min-width: 68px;
+            padding-left: 0.45rem !important;
+            padding-right: 0.35rem !important;
+            font-weight: 600;
+        }
+
+        .kasir-search-input {
+            width: 230px !important;
+            min-width: 170px;
+        }
+
+        .kasir-focus-btn {
+            border: 1.5px solid #059669;
+            background: #ffffff;
+            color: #059669;
+            font-weight: 700;
+            padding: 0 0.7rem;
+            height: 34px;
+            border-radius: 7px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .kasir-focus-btn:hover {
+            background: #ecfdf5;
+        }
+
+        .kasir-focus-btn.active {
+            background: #059669;
+            color: #ffffff;
+        }
+
+        /* Compact Table Styling (pas 10 baris di 1 layar) */
+        .kasir-table {
+            margin: 0 !important;
+            font-size: 0.83rem;
+        }
+
+        .kasir-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: #f3f4f6 !important;
+            color: #374151;
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            padding: 0.48rem 0.55rem !important;
+            border-bottom: 1px solid #d1d5db !important;
+            white-space: nowrap;
+            vertical-align: middle !important;
+        }
+
+        .kasir-table tbody td {
+            padding: 0.36rem 0.55rem !important;
+            vertical-align: middle !important;
+            border-bottom: 1px solid #eef2f6;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.25;
+        }
+
+        .kasir-table tbody tr:hover {
+            background-color: #f0fdf4 !important;
+        }
+
+        .kasir-table .action_button {
+            padding: 0.18rem 0.48rem !important;
+            font-size: 0.72rem !important;
+            line-height: 1.15 !important;
+            border-radius: 6px !important;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .kasir-table .action_button .icon i {
+            font-size: 0.78rem;
+        }
+
+        /* Sortable Tanggal Column */
+        .sortable-th {
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .sortable-th:hover {
+            background: #e5f5ee !important;
+            color: #065f46 !important;
+        }
+
+        .sort-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            margin-left: 0.35rem;
+            padding: 0.1rem 0.38rem;
+            border-radius: 999px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            background: #d1fae5;
+            color: #065f46;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+
+        /* Click-to-copy Nota */
+        .nota-copy {
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-weight: 600;
+            color: #1f2937;
+            transition: color 0.12s ease;
+        }
+
+        .nota-copy:hover {
+            color: #059669;
+            text-decoration: underline;
+        }
+
+        .nota-copy .copy-hint {
+            opacity: 0;
+            font-size: 0.72rem;
+            color: #059669;
+            transition: opacity 0.12s ease;
+        }
+
+        .nota-copy:hover .copy-hint {
+            opacity: 1;
+        }
+
+        /* Compact Filter Drawer */
+        .kasir-filter-drawer {
+            background: #f8fafc;
+            border-bottom: 1px solid #e5e7eb;
+            flex: 0 0 auto;
+        }
+
+        /* Compact Pagination Footer */
+        .kasir-footer-bar {
+            padding: 0.4rem 0.9rem !important;
+            border-top: 1px solid #e5e7eb;
+            background: #ffffff;
+            font-size: 0.8rem;
+        }
+
+        .kasir-footer-bar .pagination {
+            margin: 0 !important;
+        }
+
+        .kasir-footer-bar .page-link {
+            padding: 0.25rem 0.55rem !important;
+            font-size: 0.78rem !important;
+        }
+
         @media (max-width: 768px) {
             .modal-dialog {
                 max-width: 100%;
                 margin: 0;
+            }
+
+            .kasir-controls {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+
+            .kasir-search-input {
+                flex: 1 1 100%;
+                width: 100% !important;
+            }
+
+            #custom-filter {
+                flex-direction: column;
+            }
+
+            #custom-filter .filter-input,
+            #custom-filter button {
+                width: 100% !important;
             }
         }
 
@@ -34,131 +390,118 @@
             cursor: pointer !important;
             color: inherit !important;
         }
-
-        @media (max-width: 768px) {
-            #custom-filter {
-                flex-direction: column;
-            }
-
-            #custom-filter input,
-            #custom-filter button {
-                width: 100%;
-                margin-bottom: 10px;
-            }
-        }
     </style>
 @endsection
 
 @section('content')
-    <div class="pcoded-main-container">
+    <div class="pcoded-main-container kasir-fixed-page">
         <div class="pcoded-content pt-1 mt-1">
             @include('components.breadcrumbs')
-            <div class="row">
-                <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 mb-2">
-                    <div class="row" id="tambahData">
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                            <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                                <div class="d-flex flex-row justify-content-between align-items-center p-3 flex-wrap">
-                                    <h5 class="m-0">Data Transaksi</h5>
-                                    <div class="d-flex align-items-center" style="gap: 0.5rem;">
-                                        <button
-                                            class="btn-dynamic btn btn-md btn-outline-secondary d-flex align-items-center justify-content-center"
-                                            type="button" data-toggle="collapse" data-target="#filter-collapse"
-                                            aria-expanded="false" aria-controls="filter-collapse" data-container="body"
-                                            data-toggle="tooltip" data-placement="top"
-                                            style="flex: 0 0 45px; max-width: 45px;" title="Filter Data">
-                                            <i class="fa fa-filter my-1"></i>
-                                        </button>
-                                        @if (hasAnyPermission(['POST /transaksi-barang/kasir/post']))
-                                            <button type="button"
-                                                class="btn btn-md btn-outline-primary d-flex align-items-center justify-content-center"
-                                                id="btn-add-data" onclick="openAddModal()" data-container="body"
-                                                data-toggle="tooltip" data-placement="top"
-                                                style="flex: 1 1 45px; max-width: 150px;"
-                                                title="Tambah Data {{ $menu[0] }}">
-                                                <i class="fa fa-circle-plus my-1"></i>
-                                                <span class="d-none d-sm-inline ml-1">Tambah Data</span>
-                                            </button>
-                                        @endif
-                                    </div>
-                                </div>
-                                <hr class="m-0">
-                                <div class="collapse" id="filter-collapse">
-                                    <form id="custom-filter" class="p-3">
-                                        <div class="d-flex flex-column flex-md-row justify-content-md-end align-items-md-center"
-                                            style="gap: 1rem;">
-                                            <div class="w-25 w-md-auto filter-input">
-                                                <select id="filter_created_by" name="created_by" class="form-control">
-                                                </select>
-                                            </div>
-                                            <div class="input-group w-25 w-md-auto filter-input">
-                                                <div class="input-group-prepend">
-                                                    <span class="input-group-text">
-                                                        <i class="fa fa-calendar"></i>
-                                                    </span>
-                                                </div>
-                                                <input class="form-control" type="text" id="daterange" name="daterange"
-                                                    placeholder="Pilih rentang tanggal">
-                                            </div>
-                                            <div class="d-flex justify-content-end" style="gap: 1rem;">
-                                                <button class="btn btn-info" id="tb-filter" type="submit">
-                                                    <i class="fa fa-magnifying-glass mr-1"></i>Cari
-                                                </button>
-                                                <button type="button" class="btn btn-secondary" id="tb-reset">
-                                                    <i class="fa fa-rotate mr-1"></i>Reset
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </form>
-                                    <hr class="m-0">
-                                </div>
+            <div class="row kasir-shell-row">
+                <div class="col-12 kasir-shell-col">
+                    <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light kasir-main-card">
+                        {{-- Single Compact Toolbar: Total QTY & Nominal + Controls --}}
+                        <div class="kasir-toolbar">
+                            <div class="kasir-summary-hero" title="Ringkasan Total QTY & Nominal sesuai filter aktif">
+                                <span class="kasir-stat-pill stat-qty">
+                                    <span class="kasir-stat-label">Qty</span>
+                                    <span class="kasir-stat-value" id="summary-total-qty">0</span>
+                                </span>
+                                <span class="kasir-stat-pill stat-nominal">
+                                    <span class="kasir-stat-label">Nominal</span>
+                                    <span class="kasir-stat-value" id="summary-total-nominal">Rp 0</span>
+                                </span>
+                            </div>
 
-                                <div class="d-flex flex-row justify-content-between align-items-center p-3 flex-wrap"
-                                    style="gap: 0.5rem;">
-                                    <select name="limitPage" id="limitPage" class="form-control"
-                                        style="flex: 1 1 80px; max-width: 80px;">
-                                        <option value="30">30</option>
-                                        <option value="40">40</option>
-                                        <option value="50">50</option>
-                                        <option value="60">60</option>
-                                        <option value="70">70</option>
-                                        <option value="80">80</option>
-                                        <option value="90">90</option>
-                                        <option value="100">100</option>
-                                        <option value="150">150</option>
-                                        <option value="200">200</option>
-                                    </select>
-                                    <input class="tb-search form-control ms-auto" type="search" name="search"
-                                        placeholder="Cari Nota / Member / Barang / Kasir" aria-label="search"
-                                        style="flex: 1 1 100px; max-width: 260px;">
-                                </div>
+                            <div class="kasir-controls">
+                                <select name="limitPage" id="limitPage" class="form-control kasir-limit-select"
+                                    title="Jumlah data per halaman">
+                                    <option value="10" selected>10</option>
+                                    <option value="20">20</option>
+                                    <option value="30">30</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                    <option value="150">150</option>
+                                    <option value="200">200</option>
+                                </select>
+                                <input class="tb-search form-control kasir-search-input" type="search" name="search"
+                                    placeholder="Cari Nota / Member / Barang / Kasir" aria-label="search">
+                                <button
+                                    class="btn-dynamic btn btn-outline-secondary d-inline-flex align-items-center justify-content-center"
+                                    type="button" data-toggle="collapse" data-target="#filter-collapse"
+                                    aria-expanded="false" aria-controls="filter-collapse"
+                                    data-container="body" data-placement="top" title="Filter Tanggal & Kasir"
+                                    style="width: 36px; padding: 0;">
+                                    <i class="fa fa-filter"></i>
+                                </button>
+                                <button type="button" class="kasir-focus-btn" id="btn-kasir-focus"
+                                    onclick="toggleKasirFocus()"
+                                    title="Sembunyikan Header, Navbar, Breadcrumb, dan Footer (Esc untuk keluar)">
+                                    <i class="fa fa-expand" id="kasir-focus-icon"></i>
+                                    <span id="kasir-focus-text">Fokus</span>
+                                </button>
+                                @if (hasAnyPermission(['POST /transaksi-barang/kasir/post']))
+                                    <button type="button"
+                                        class="btn btn-outline-primary d-inline-flex align-items-center justify-content-center font-weight-bold"
+                                        id="btn-add-data" onclick="openAddModal()" data-container="body"
+                                        data-toggle="tooltip" data-placement="top"
+                                        title="Tambah Data {{ $menu[0] }}"
+                                        style="white-space: nowrap; gap: 0.35rem; padding: 0 0.75rem;">
+                                        <i class="fa fa-circle-plus"></i>
+                                        <span class="d-none d-sm-inline">Tambah</span>
+                                    </button>
+                                @endif
                             </div>
                         </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                            <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                                <div class="row overflow-auto" id="listData" style="max-height: 50vh;"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row" id="paginateData">
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                            <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                                <div class="d-flex flex-column flex-md-row justify-content-between align-items-center p-3">
-                                    <div class="text-center text-md-start mb-2 mb-md-0">
-                                        <div class="pagination">
-                                            <div>Menampilkan <span id="countPage">0</span> dari <span
-                                                    id="totalPage">0</span> data</div>
-                                        </div>
+
+                        {{-- Compact Collapsible Filter Drawer --}}
+                        <div class="collapse kasir-filter-drawer" id="filter-collapse">
+                            <form id="custom-filter" class="px-3 py-2">
+                                <div class="d-flex flex-column flex-md-row justify-content-md-end align-items-md-center"
+                                    style="gap: 0.6rem;">
+                                    <div class="filter-input" style="min-width: 210px;">
+                                        <select id="filter_created_by" name="created_by" class="form-control form-control-sm">
+                                        </select>
                                     </div>
-                                    <nav class="text-center text-md-end">
-                                        <ul class="pagination justify-content-center justify-content-md-end"
-                                            id="pagination-js">
-                                        </ul>
-                                    </nav>
+                                    <div class="input-group input-group-sm filter-input" style="max-width: 260px;">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text">
+                                                <i class="fa fa-calendar"></i>
+                                            </span>
+                                        </div>
+                                        <input class="form-control" type="text" id="daterange" name="daterange"
+                                            placeholder="Pilih rentang tanggal">
+                                    </div>
+                                    <div class="d-flex justify-content-end" style="gap: 0.45rem;">
+                                        <button class="btn btn-sm btn-info" id="tb-filter" type="submit">
+                                            <i class="fa fa-magnifying-glass mr-1"></i>Cari
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-secondary" id="tb-reset">
+                                            <i class="fa fa-rotate mr-1"></i>Reset
+                                        </button>
+                                    </div>
                                 </div>
+                            </form>
+                        </div>
+
+                        {{-- Table Body Area --}}
+                        <div id="listData" class="w-100"></div>
+
+                        {{-- Compact Pagination Footer --}}
+                        <div id="paginateData"
+                            class="kasir-footer-bar d-flex flex-column flex-md-row justify-content-between align-items-center">
+                            <div class="text-center text-md-start mb-1 mb-md-0 text-muted">
+                                Menampilkan <strong class="text-dark" id="countPage">0</strong> dari <strong
+                                    class="text-dark" id="totalPage">0</strong> data
+                                <span class="d-none d-lg-inline ml-2 text-muted" style="font-size: 0.72rem;">
+                                    &bull; Klik kolom <strong>Tanggal</strong> untuk ubah urutan &bull; Klik <strong>Nota</strong> untuk salin
+                                </span>
                             </div>
+                            <nav class="text-center text-md-end">
+                                <ul class="pagination justify-content-center justify-content-md-end"
+                                    id="pagination-js">
+                                </ul>
+                            </nav>
                         </div>
                     </div>
                 </div>
@@ -222,10 +565,10 @@
     <script>
         let title = 'Transaksi Kasir';
         let scannedBarang = null;
-        let defaultLimitPage = 30;
+        let defaultLimitPage = 10;
         let currentPage = 1;
         let totalPage = 1;
-        let defaultAscending = 0;
+        let defaultAscending = 1;
         let defaultSearch = '';
         let customFilter = {};
         let selectOptions = [{
@@ -279,6 +622,60 @@
 
         $(document).ready(function() {
             initialModalFormHTML = $('#modal-form').html();
+            document.documentElement.classList.add('kasir-no-scroll');
+            document.body.classList.add('kasir-no-scroll');
+        });
+
+        function toggleKasirFocus() {
+            const isActive = document.body.classList.toggle('kasir-focus-mode');
+            const btn = $('#btn-kasir-focus');
+            const icon = $('#kasir-focus-icon');
+            const text = $('#kasir-focus-text');
+
+            if (isActive) {
+                btn.addClass('active');
+                icon.removeClass('fa-expand').addClass('fa-compress');
+                text.text('Keluar Fokus');
+            } else {
+                btn.removeClass('active');
+                icon.removeClass('fa-compress').addClass('fa-expand');
+                text.text('Fokus');
+            }
+        }
+
+        function toggleTanggalSort() {
+            defaultAscending = defaultAscending === 1 ? 0 : 1;
+            currentPage = 1;
+            getListData(defaultLimitPage, currentPage, defaultAscending, defaultSearch, customFilter);
+        }
+
+        function copyNota(nota) {
+            if (!nota || nota === '-') return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(nota).then(() => {
+                    notyf.success(`Nota disalin: ${nota}`);
+                }).catch(() => {
+                    fallbackCopyNota(nota);
+                });
+            } else {
+                fallbackCopyNota(nota);
+            }
+        }
+
+        function fallbackCopyNota(nota) {
+            const el = document.createElement('textarea');
+            el.value = nota;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            notyf.success(`Nota disalin: ${nota}`);
+        }
+
+        $(document).on('keydown', function(e) {
+            if (e.key === 'Escape' && document.body.classList.contains('kasir-focus-mode') && !$('.modal.show').length) {
+                toggleKasirFocus();
+            }
         });
 
         function selectFormat(isParameter, isPlaceholder, isDisabled = true) {
@@ -296,15 +693,11 @@
             });
         }
 
-        async function getListData(limit = 30, page = 1, ascending = 0, search = '', customFilter = {}) {
+        async function getListData(limit = 10, page = 1, ascending = 1, search = '', customFilter = {}) {
             $('#listData').html(`
-                <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                    <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                        <div class="d-flex justify-content-center align-items-center py-5">
-                            <div class="spinner-border text-primary" role="status">
-                                <span class="sr-only">Loading...</span>
-                            </div>
-                        </div>
+                <div class="d-flex justify-content-center align-items-center py-5">
+                    <div class="spinner-border text-success" role="status">
+                        <span class="sr-only">Loading...</span>
                     </div>
                 </div>
             `);
@@ -336,26 +729,24 @@
                 );
                 await setListData(handleDataArray, getDataRest.data.pagination, getDataRest.data.data.total);
                 if (getDataRest.data.data.item.length == 0) {
+                    $('#summary-total-qty').text('0');
+                    $('#summary-total-nominal').text('Rp 0');
                     $('#listData').html(`
-                    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                        <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                            <div class="text-center my-3" role="alert">
-                                Tidak ada Transaksi.
-                            </div>
+                        <div class="text-center py-5 text-muted" role="alert">
+                            <i class="fa fa-inbox fa-2x mb-2 d-block opacity-50"></i>
+                            Tidak ada Transaksi.
                         </div>
-                    </div>
                     `);
                 }
             } else {
+                $('#summary-total-qty').text('0');
+                $('#summary-total-nominal').text('Rp 0');
                 $('#listData').html(`
-                    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                        <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                            <div class="text-center my-3" role="alert">
-                                Data tidak tersedia untuk ditampilkan.
-                            </div>
-                        </div>
+                    <div class="text-center py-5 text-muted" role="alert">
+                        <i class="fa fa-inbox fa-2x mb-2 d-block opacity-50"></i>
+                        Data tidak tersedia untuk ditampilkan.
                     </div>
-                    `);
+                `);
                 $('#countPage').text("0 - 0");
                 $('#totalPage').text("0");
                 $('#totalData').text(getDataRest?.data?.total ?? 0);
@@ -432,82 +823,80 @@
             currentPage = pagination.current_page;
             let display_from = ((defaultLimitPage * (currentPage - 1)) + 1);
             let display_to = Math.min(display_from + dataList.length - 1, pagination.total);
-            let tdClass = 'text-wrap align-top';
+
+            // Update prominent Total QTY & Nominal di toolbar (menggantikan "Data Transaksi")
+            $('#summary-total-qty').text(total?.qty ?? 0);
+            $('#summary-total-nominal').text(total?.nominal ?? 'Rp 0');
 
             let isRoleAdmin = {{ auth()->user()->role_id }} == 1;
-            let tokoHeader = '';
+            let tokoHeader = isRoleAdmin
+                ? `<th scope="col" style="width:7%">Toko</th>`
+                : '';
 
-            if (isRoleAdmin) {
-                tokoHeader = `<th scope="col" class="text-wrap align-top" style="width:10%">Toko</th>`;
-            }
+            let isAsc = defaultAscending === 1;
+            let sortIcon = isAsc ? 'fa-arrow-up-short-wide' : 'fa-arrow-down-wide-short';
+            let sortLabel = isAsc ? 'Terlama' : 'Terbaru';
 
             let getDataTable = `
-    <div class="col-12">
-        <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light">
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover m-0">
-                        <thead class="glossy-thead">
-                            <tr>
-                                <th scope="col" class="${tdClass} text-center" style="width:5%">No</th>
-                                ${tokoHeader}
-                                <th scope="col" class="${tdClass}" style="width:15%">Tanggal</th>
-                                <th scope="col" class="${tdClass}" style="width:15%">Informasi</th>
-                                <th scope="col" class="${tdClass}" style="width:15%">Nota</th>
-                                <th scope="col" class="${tdClass}" style="width:10%">Member</th>
-                                <th scope="col" class="${tdClass} text-center" style="width:5%">Qty</th>
-                                <th scope="col" class="${tdClass} text-right" style="width:10%">Nominal</th>
-                                <th scope="col" class="${tdClass} text-center" style="width:25%">Aksi</th>
-                            </tr>
-                        </thead>
-                        <thead>
-                            <tr>
-                                <th colspan="${tokoHeader !== '' ? 6 : 5}" class="${tdClass} text-right"></th>
-                                <th class="${tdClass} text-center"><span class="badge badge-primary">${total.qty || 0}</span></th>
-                                <th class="${tdClass} text-right"><span class="badge badge-primary">${total.nominal || 0}</span></th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>`;
+                <table class="table table-hover kasir-table w-100">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="text-center" style="width:4%">No</th>
+                            ${tokoHeader}
+                            <th scope="col" class="sortable-th" style="width:16%"
+                                onclick="toggleTanggalSort()"
+                                title="Klik untuk urutkan ${isAsc ? 'Terbaru (DESC)' : 'Terlama (ASC)'}">
+                                Tanggal
+                                <span class="sort-badge">
+                                    <i class="fa ${sortIcon}"></i> ${sortLabel}
+                                </span>
+                            </th>
+                            <th scope="col" style="width:13%">Informasi</th>
+                            <th scope="col" style="width:18%">Nota</th>
+                            <th scope="col" style="width:12%">Member</th>
+                            <th scope="col" class="text-center" style="width:5%">Qty</th>
+                            <th scope="col" class="text-right" style="width:10%">Nominal</th>
+                            <th scope="col" class="text-center" style="width:20%">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>`;
 
             dataList.forEach((element, index) => {
                 const number = display_from + index;
                 const hasButtons = element.detail_button || element.print_button || element.delete_button;
+                const safeNota = String(element.nota || '').replace(/'/g, "\\'");
                 const actionHTML = `
-            <div class="d-flex justify-content-center flex-column flex-sm-row align-items-center align-items-sm-start mx-3" style="gap: 0.5rem;">
-                ${hasButtons
-                    ? `
-                                                                                                                            ${element.print_button || ''}
-                                                                                                                            ${element.detail_button || ''}
-                                                                                                                            ${element.delete_button || ''}
-                                                                                                                           `
-                    : `<i class="text-muted">Tidak ada aksi</i>`
-                }
-            </div>
-        `;
+                    <div class="d-flex justify-content-center align-items-center flex-nowrap" style="gap: 0.35rem;">
+                        ${hasButtons
+                            ? `${element.print_button || ''}${element.detail_button || ''}${element.delete_button || ''}`
+                            : `<i class="text-muted">Tidak ada aksi</i>`
+                        }
+                    </div>
+                `;
 
                 getDataTable += `
-            <tr class="glossy-tr">
-                <td class="${tdClass} text-center">${number}</td>
-                ${element.tokoBody}
-                <td class="${tdClass}">${element.tanggal}</td>
-                <td class="${tdClass}">${element.info}</td>
-                <td class="${tdClass}">${element.nota}</td>
-                <td class="${tdClass}">${element.member}</td>
-                <td class="${tdClass} text-center">${element.qty}</td>
-                <td class="${tdClass} text-right">${element.nominal}</td>
-                <td class="${tdClass}">${actionHTML}</td>
-            </tr>
-        `;
+                    <tr>
+                        <td class="text-center text-muted">${number}</td>
+                        ${element.tokoBody}
+                        <td class="text-nowrap">${element.tanggal}</td>
+                        <td class="text-truncate" style="max-width: 140px;" title="${element.created_by}">${element.info}</td>
+                        <td class="text-nowrap">
+                            <span class="nota-copy" onclick="copyNota('${safeNota}')" title="Klik untuk salin nota">
+                                ${element.nota}
+                                <i class="fa fa-copy copy-hint"></i>
+                            </span>
+                        </td>
+                        <td class="text-truncate" style="max-width: 150px;" title="${element.member}">${element.member}</td>
+                        <td class="text-center font-weight-bold">${element.qty}</td>
+                        <td class="text-right font-weight-bold text-nowrap">${element.nominal}</td>
+                        <td class="text-center">${actionHTML}</td>
+                    </tr>
+                `;
             });
 
             getDataTable += `
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>`;
+                    </tbody>
+                </table>`;
 
             $('#listData').html(getDataTable);
             $('#totalPage').text(pagination.total);

@@ -40,8 +40,18 @@ class PembelianBarangService
     public function getAll($filter)
     {
         $query = $this->repository->getAll($filter);
+        $items = collect(method_exists($query, 'items') ? $query->items() : $query);
 
-        $data = collect(method_exists($query, 'items') ? $query->items() : $query)->map(function ($item) {
+        $progressIds = $items->where('status', 'progress')->pluck('id');
+        $tempTotals = $progressIds->isNotEmpty()
+            ? PembelianBarangDetailTemp::whereIn('pembelian_barang_id', $progressIds)
+                ->selectRaw('pembelian_barang_id, SUM(qty) as qty, SUM(harga_beli * qty) as nominal')
+                ->groupBy('pembelian_barang_id')
+                ->get()
+                ->keyBy('pembelian_barang_id')
+            : collect();
+
+        $data = $items->map(function ($item) use ($tempTotals) {
             $status = match ($item->status) {
                 'success' => 'Sukses',
                 'progress' => 'Progres',
@@ -49,19 +59,21 @@ class PembelianBarangService
                 'completed_debt' => 'Sukses - Hutang',
                 default => $item->status,
             };
+
+            $detail = null;
             if ($item->status === 'progress') {
-                $detail = PembelianBarangDetailTemp::where('pembelian_barang_id', $item->id)
-                    ->selectRaw('SUM(qty) as qty, SUM(harga_beli * qty) as nominal')
-                    ->first();
-                $total = RupiahGenerate::build($detail->nominal);
+                $detail = $tempTotals->get($item->id);
+                $total = RupiahGenerate::build($detail->nominal ?? 0);
+                $qty = $detail->qty ?? 0;
             } else {
                 $total = RupiahGenerate::build($item->total);
+                $qty = $item->qty ?? 0;
             }
 
             return [
                 'id' => $item->id,
                 'nota' => $item->nota,
-                'qty' => $detail->qty ?? $item->qty ?? 0,
+                'qty' => $qty,
                 'total' => $total,
                 'tanggal' => $item->tanggal->format('d-m-Y H:i:s'),
                 'kas' => KasJenisBarangGenerate::labelForKas($item),

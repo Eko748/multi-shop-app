@@ -127,14 +127,18 @@ class TransaksiKasirController extends Controller
                 $tokoId = null;
             }
 
+            $ascending = $request->has('ascending') ? (int) $request->input('ascending') : 1;
+            $orderDir = $ascending === 1 ? 'asc' : 'desc';
+
             $filter = $this->makeFilter(
                 $request,
-                30,
+                10,
                 [
                     'role_id' => $request->input('role_id'),
                     'toko_id' => $tokoId,
                     'nota' => $request->input('nota'),
                     'created_by' => $request->input('created_by'),
+                    'order_dir' => $orderDir,
                 ]
             );
             $data = $this->service->getAll($filter);

@@ -1368,8 +1368,8 @@
                 }
 
                 customFilter = {
-                    'startDate': $("#daterange").val() != '' ? startDate : '',
-                    'endDate': $("#daterange").val() != '' ? endDate : ''
+                    'start_date': $("#daterange").val() != '' ? startDate : '',
+                    'end_date': $("#daterange").val() != '' ? endDate : ''
                 };
 
                 defaultSearch = $('.tb-search').val();

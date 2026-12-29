@@ -37,6 +37,7 @@ class PemasukanController extends Controller
         $meta['limit'] = $request->has('limit') && $request->limit <= 30 ? $request->limit : 30;
 
         $query = Pemasukan::query()
+            ->whereHas('toko')
             ->orderBy('id', $meta['orderBy']);
 
         if (!empty($request['search'])) {

@@ -540,7 +540,9 @@
                                     height: 100%;
                                     width: 17mm;
                                     overflow: hidden;
-                                    margin-top: 0.5mm;
+                                    padding-top: 0.3mm;
+                                    padding-bottom: 0.2mm;
+                                    box-sizing: border-box;
                                     font-family: 'Consolas', 'Courier New', monospace;
                                 }
 
@@ -551,6 +553,12 @@
                                     font-weight: bold;
                                     word-break: break-word;
                                     overflow-wrap: anywhere;
+                                    overflow: hidden;
+                                    display: -webkit-box;
+                                    -webkit-line-clamp: 4;
+                                    -webkit-box-orient: vertical;
+                                    max-height: calc(100% - 3.2mm);
+                                    margin-bottom: 0.6mm;
                                 }
 
                                 .label-date {
@@ -562,8 +570,9 @@
                                     overflow: hidden;
                                     text-overflow: ellipsis;
                                     text-align: left;
-                                    margin-bottom: 0.5mm;
                                     font-weight: bold;
+                                    flex-shrink: 0;
+                                    margin-top: auto;
                                 }
                             </style>
                         </head>
@@ -600,7 +609,7 @@
         }
 
         function formatLabelText(namaBarang) {
-            return String(namaBarang ?? '').trim().replace(/\s+/g, ' ').slice(0, 30);
+            return String(namaBarang ?? '').trim().replace(/\s+/g, ' ');
         }
 
         $(document).on("click", ".open-modal-print", function() {
@@ -809,7 +818,9 @@
                                     height: 100%;
                                     width: 17mm;
                                     overflow: hidden;
-                                    margin-top: 0.5mm;
+                                    padding-top: 0.3mm;
+                                    padding-bottom: 0.2mm;
+                                    box-sizing: border-box;
                                     font-family: 'Consolas', 'Courier New', monospace;
                                 }
 
@@ -820,6 +831,12 @@
                                     font-weight: bold;
                                     word-break: break-word;
                                     overflow-wrap: anywhere;
+                                    overflow: hidden;
+                                    display: -webkit-box;
+                                    -webkit-line-clamp: 4;
+                                    -webkit-box-orient: vertical;
+                                    max-height: calc(100% - 3.2mm);
+                                    margin-bottom: 0.6mm;
                                 }
 
                                 .label-date {
@@ -831,8 +848,9 @@
                                     overflow: hidden;
                                     text-overflow: ellipsis;
                                     text-align: left;
-                                    margin-bottom: 0.5mm;
                                     font-weight: bold;
+                                    flex-shrink: 0;
+                                    margin-top: auto;
                                 }
                             </style>
                         </head>

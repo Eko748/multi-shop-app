@@ -213,6 +213,27 @@ label.form-control-label,
     margin: 0 !important;
 }
 
+#custom-filter > div {
+    display: flex;
+    align-items: center;
+}
+
+#custom-filter .select2-container {
+    width: 100% !important;
+    margin: 0 !important;
+    vertical-align: middle !important;
+}
+
+#custom-filter .form-control,
+#custom-filter input#daterange,
+#custom-filter input[name="daterange"] {
+    height: 38px !important;
+    min-height: 38px !important;
+    line-height: 1.4 !important;
+    box-sizing: border-box;
+    margin: 0 !important;
+}
+
 #custom-filter #tb-filter,
 #custom-filter #tb-reset,
 #tb-filter,
@@ -232,6 +253,10 @@ label.form-control-label,
     margin: 0 !important;
     vertical-align: middle;
     box-sizing: border-box;
+}
+
+#custom-filter #tb-filter {
+    margin-right: 0.4rem !important;
 }
 
 #custom-filter #tb-filter i,

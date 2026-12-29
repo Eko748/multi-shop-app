@@ -24,11 +24,11 @@
     <link rel="stylesheet" href="{{ asset('css/flatpickr.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/sweetalert2.css') }}">
     <link rel="stylesheet" href="{{ asset('css/main.css') }}?v={{ filemtime(public_path('css/main.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/select2-custom.css') }}?v={{ filemtime(public_path('css/select2-custom.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/form-controls-global.css') }}?v={{ filemtime(public_path('css/form-controls-global.css')) }}">
     @include('layouts.css.style_css')
     @stack('styles')
     @yield('css')
+    <link rel="stylesheet" href="{{ asset('css/select2-custom.css') }}?v={{ filemtime(public_path('css/select2-custom.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/form-controls-global.css') }}?v={{ filemtime(public_path('css/form-controls-global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/dark-theme.css') }}?v={{ filemtime(public_path('css/dark-theme.css')) }}">
     <script>
         (function() {

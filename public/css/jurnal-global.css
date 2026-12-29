@@ -1,0 +1,259 @@
+/* ==========================================================================
+ * Global Jurnal Keuangan Pages & Modals Theme (.jurnal-page)
+ * Covers: Pemasukan, Pengeluaran, Hutang, Piutang, Mutasi Kas
+ * Full Light & Dark Mode support
+ * ========================================================================== */
+
+.jurnal-page > .pcoded-content {
+    padding-top: 10px !important;
+}
+
+.jurnal-page .page-header {
+    margin-top: 6px !important;
+    margin-bottom: 10px !important;
+    padding: 4px 0 !important;
+}
+
+.jurnal-page .card {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
+
+.jurnal-page .card > .card-header {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0.7rem 1rem;
+}
+
+.jurnal-page .card > .card-header .btn {
+    height: 38px;
+    border-radius: 7px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+}
+
+.jurnal-page #filter-collapse {
+    background-color: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    margin-top: 0 !important;
+    padding: 0.65rem 1rem;
+}
+
+.jurnal-page .table {
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 0;
+}
+
+.jurnal-page .table thead th,
+.jurnal-page .table tr.tb-head th {
+    background-color: #f1f5f9 !important;
+    color: #334155 !important;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 0.55rem 0.65rem !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+    white-space: nowrap;
+    vertical-align: middle !important;
+}
+
+.jurnal-page .table tbody td {
+    padding: 0.48rem 0.65rem !important;
+    vertical-align: middle !important;
+    border-color: #e2e8f0;
+}
+
+.jurnal-page .table tbody tr:hover td {
+    background-color: #f0fdf4 !important;
+}
+
+/* Soft semantic total row (replacing loud bg-primary solid strip) */
+.jurnal-page .table tfoot tr.bg-primary td,
+.jurnal-page .table tfoot tr.bg-primary th {
+    background-color: #ecfdf5 !important;
+    color: #065f46 !important;
+    border-top: 2px solid #a7f3d0 !important;
+    font-weight: 700;
+    padding: 0.55rem 0.65rem !important;
+}
+
+.jurnal-page .table tfoot tr.bg-primary .text-white {
+    color: #065f46 !important;
+}
+
+/* Clean Badge Polish */
+.jurnal-page .badge.custom-badge,
+.jurnal-page .badge.p-2 {
+    border-radius: 6px;
+    font-size: 0.73rem;
+    font-weight: 600;
+    padding: 0.32rem 0.55rem !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+/* Compact Action Buttons inside Jurnal Tables */
+.jurnal-page .action_button {
+    height: 28px !important;
+    padding: 0 0.55rem !important;
+    border-radius: 6px !important;
+    font-size: 0.72rem !important;
+    font-weight: 600 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.35rem !important;
+    line-height: 1 !important;
+    box-shadow: none !important;
+}
+
+.jurnal-page .action_button > span,
+.jurnal-page .action_button > .icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+}
+
+.jurnal-page .action_button > .icon::before {
+    display: none !important;
+}
+
+.jurnal-page .action_button .icon i {
+    font-size: 0.76rem !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+}
+
+/* Modals across Jurnal Keuangan pages */
+.jurnal-page .modal-content,
+body:has(.jurnal-page) .modal-content {
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+}
+
+.jurnal-page .modal-header,
+body:has(.jurnal-page) .modal-header {
+    background-color: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0.85rem 1.2rem;
+}
+
+.jurnal-page .modal-title,
+body:has(.jurnal-page) .modal-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.jurnal-page .modal-body,
+body:has(.jurnal-page) .modal-body {
+    padding: 1.1rem 1.2rem;
+}
+
+.jurnal-page .modal-footer,
+body:has(.jurnal-page) .modal-footer {
+    background-color: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    padding: 0.7rem 1.2rem;
+}
+
+.jurnal-page .modal-footer .btn,
+body:has(.jurnal-page) .modal-footer .btn {
+    height: 36px;
+    border-radius: 7px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+/* Compact Pagination Footer */
+.jurnal-page .pagination {
+    font-size: 0.8rem;
+    margin-bottom: 0;
+}
+
+/* ---------- Dark Mode Support ---------- */
+html.gss-dark .jurnal-page .card {
+    background-color: #111c2b !important;
+    border-color: #1f2e40 !important;
+}
+
+html.gss-dark .jurnal-page .card > .card-header {
+    background-color: #111c2b !important;
+    border-bottom-color: #1f2e40 !important;
+}
+
+html.gss-dark .jurnal-page #filter-collapse {
+    background-color: #0e1824 !important;
+    border-bottom-color: #1f2e40 !important;
+}
+
+html.gss-dark .jurnal-page .table thead th,
+html.gss-dark .jurnal-page .table tr.tb-head th {
+    background-color: #162231 !important;
+    color: #cbd5e1 !important;
+    border-color: #243447 !important;
+}
+
+html.gss-dark .jurnal-page .table tbody td {
+    background-color: transparent !important;
+    color: #e2e8f0 !important;
+    border-color: #1c2938 !important;
+}
+
+html.gss-dark .jurnal-page .table tbody tr:hover td {
+    background-color: #172738 !important;
+}
+
+html.gss-dark .jurnal-page .table tfoot tr.bg-primary td,
+html.gss-dark .jurnal-page .table tfoot tr.bg-primary th {
+    background-color: rgba(16, 185, 129, 0.14) !important;
+    color: #6ee7b7 !important;
+    border-top-color: rgba(46, 205, 123, 0.35) !important;
+}
+
+html.gss-dark .jurnal-page .table tfoot tr.bg-primary .text-white {
+    color: #6ee7b7 !important;
+}
+
+html.gss-dark .jurnal-page .action_button {
+    background-color: #162231 !important;
+    border-color: #2c3e52 !important;
+}
+
+html.gss-dark .jurnal-page .action_button .text-dark {
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark body:has(.jurnal-page) .modal-content {
+    background-color: #111c2b !important;
+    border-color: #243447 !important;
+}
+
+html.gss-dark body:has(.jurnal-page) .modal-header,
+html.gss-dark body:has(.jurnal-page) .modal-footer {
+    background-color: #0e1824 !important;
+    border-color: #1f2e40 !important;
+}
+
+html.gss-dark body:has(.jurnal-page) .modal-title {
+    color: #f1f5f9 !important;
+}

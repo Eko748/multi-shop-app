@@ -30,6 +30,7 @@
     <link rel="stylesheet" href="{{ asset('css/select2-custom.css') }}?v={{ filemtime(public_path('css/select2-custom.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/form-controls-global.css') }}?v={{ filemtime(public_path('css/form-controls-global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/rekap-global.css') }}?v={{ filemtime(public_path('css/rekap-global.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/jurnal-global.css') }}?v={{ filemtime(public_path('css/jurnal-global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/dark-theme.css') }}?v={{ filemtime(public_path('css/dark-theme.css')) }}">
     <script>
         (function() {

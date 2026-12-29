@@ -176,9 +176,9 @@ Route::get('leveluser/edit/{id}', [RoleController::class, 'edit'])->name('master
 Route::put('leveluser/update/{id}', [RoleController::class, 'update'])->name('master.leveluser.update');
 Route::delete('leveluser/delete/{id}', [RoleController::class, 'delete'])->name('master.leveluser.delete');
 
-Route::get('role/permission/{id}', [RoleController::class, 'hakAksesUser'])->name('master.leveluser.permission');
-Route::get('role/permission/get/{id}', [RoleController::class, 'getHakAksesUser'])->name('master.leveluser.permission.get');
-Route::post('role/permission/store/{id}', [RoleController::class, 'createHakAksesUser'])->name('master.leveluser.permission.store');
+Route::get('role/permission/{id}', [RoleController::class, 'hakAksesUser'])->name('master.leveluser.permission')->middleware('permission:GET /role');
+Route::get('role/permission/get/{id}', [RoleController::class, 'getHakAksesUser'])->name('master.leveluser.permission.get')->middleware('permission:GET /role');
+Route::post('role/permission/store/{id}', [RoleController::class, 'createHakAksesUser'])->name('master.leveluser.permission.store')->middleware('permission:PUT /role');
 
 Route::post('promo/store', [PromoController::class, 'store'])->name('master.promo.store')->middleware('permission:POST /promo/store');
 Route::put('promo/update', [PromoController::class, 'update'])->name('master.promo.update')->middleware('permission:PUT /promo/update');

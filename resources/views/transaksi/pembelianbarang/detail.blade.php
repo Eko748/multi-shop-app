@@ -600,27 +600,7 @@
         }
 
         function formatLabelText(namaBarang) {
-            const words = namaBarang.trim().split(/\s+/);
-            let result = '';
-            let totalLength = 0;
-
-            for (let i = 0; i < words.length; i++) {
-                let word = words[i];
-                if (word.length > 7) {
-                    word = word.substring(0, 7) + '..';
-                }
-
-                let wordWithSpace = (result ? ' ' : '') + word;
-                if (totalLength + wordWithSpace.length > 40) {
-                    result += '..';
-                    break;
-                }
-
-                result += wordWithSpace;
-                totalLength = result.length;
-            }
-
-            return result;
+            return String(namaBarang ?? '').trim().replace(/\s+/g, ' ').slice(0, 30);
         }
 
         $(document).on("click", ".open-modal-print", function() {
@@ -674,7 +654,7 @@
                             min="0" max="${item.qty}"
                             value="${item.qty}"
                             data-qrcode="${item.qrcode_path}"
-                            data-nama="${item.nama_barang}"
+                            data-nama="${item.nama_barang_label || item.nama_barang}"
                             data-text="${item.qrcode}"
                             data-tanggal="${item.tanggal}">
                         <small class="form-text text-danger">Maksimum: ${item.qty}</small>
@@ -979,7 +959,7 @@
                         buttons.push(`
                     <button type="button" class="pbd-act-btn pbd-act-print open-modal-print" data-container="body" data-toggle="tooltip" data-placement="top"
                         title="Atur print QR Code"
-                        data-text="${item.qrcode}" data-tanggal="${item.tanggal}" data-qty="${item.qty}" data-barang="${item.nama_barang}" data-qrcode="${item.qrcode_path}">
+                        data-text="${item.qrcode}" data-tanggal="${item.tanggal}" data-qty="${item.qty}" data-barang="${item.nama_barang_label || item.nama_barang}" data-qrcode="${item.qrcode_path}">
                         <i class="fa fa-print"></i>
                         <span class="d-none d-md-inline">Print</span>
                     </button>

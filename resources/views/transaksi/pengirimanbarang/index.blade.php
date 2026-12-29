@@ -10,6 +10,278 @@
     <link rel="stylesheet" href="{{ asset('css/daterange-picker.css') }}">
     <link rel="stylesheet" href="{{ asset('css/sweetalert2.css') }}">
     <link rel="stylesheet" href="{{ asset('css/flatpickr.min.css') }}">
+    <style>
+        .pg-page > .pcoded-content {
+            padding-top: 10px !important;
+        }
+
+        .pg-page .page-header {
+            margin-top: 6px !important;
+            margin-bottom: 10px !important;
+            padding-top: 4px !important;
+            padding-bottom: 4px !important;
+        }
+
+        .pg-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+        }
+
+        .pg-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.65rem;
+            padding: 0.65rem 1rem;
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+        }
+
+        .pg-toolbar-left,
+        .pg-toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .pg-toolbar .btn {
+            height: 38px;
+            font-size: 0.82rem;
+            border-radius: 7px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0 0.85rem;
+            font-weight: 600;
+            margin: 0 !important;
+        }
+
+        .pg-limit-select {
+            width: 72px !important;
+            min-width: 72px;
+            height: 38px !important;
+            font-weight: 600;
+            padding: 0 0.45rem !important;
+        }
+
+        .pg-search-wrap {
+            position: relative;
+            width: 230px;
+        }
+
+        .pg-search-wrap i {
+            position: absolute;
+            left: 0.7rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 0.78rem;
+            pointer-events: none;
+        }
+
+        .pg-search-wrap .form-control {
+            padding-left: 2rem !important;
+            width: 100%;
+        }
+
+        .pg-filter-drawer {
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0.65rem 1rem;
+        }
+
+        .pg-table {
+            margin: 0 !important;
+            font-size: 0.82rem;
+        }
+
+        .pg-table thead th {
+            background: #f1f5f9 !important;
+            color: #334155;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            padding: 0.55rem 0.55rem !important;
+            border-bottom: 1px solid #cbd5e1 !important;
+            white-space: nowrap;
+            vertical-align: middle !important;
+        }
+
+        .pg-table tbody td {
+            padding: 0.45rem 0.55rem !important;
+            vertical-align: middle !important;
+            border-bottom: 1px solid #e2e8f0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pg-table tbody tr:hover td {
+            background-color: #f0fdf4 !important;
+        }
+
+        /* Modern Action Buttons */
+        .pg-act-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+            height: 28px;
+            padding: 0 0.55rem;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            font-size: 0.72rem;
+            font-weight: 600;
+            line-height: 1;
+            text-decoration: none !important;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .pg-act-btn i { font-size: 0.74rem; line-height: 1; }
+
+        .pg-act-print { background: #ecfdf5; border-color: #a7f3d0; color: #047857 !important; }
+        .pg-act-print:hover { background: #059669; border-color: #059669; color: #ffffff !important; }
+
+        .pg-act-verif { background: #dcfce7; border-color: #86efac; color: #166534 !important; }
+        .pg-act-verif:hover { background: #16a34a; border-color: #16a34a; color: #ffffff !important; }
+
+        .pg-act-edit { background: #fffbeb; border-color: #fde68a; color: #b45309 !important; }
+        .pg-act-edit:hover { background: #d97706; border-color: #d97706; color: #ffffff !important; }
+
+        .pg-act-detail { background: #f0f9ff; border-color: #bae6fd; color: #0369a1 !important; }
+        .pg-act-detail:hover { background: #0284c7; border-color: #0284c7; color: #ffffff !important; }
+
+        .pg-act-dl { background: #f0fdfa; border-color: #99f6e4; color: #0f766e !important; }
+        .pg-act-dl:hover { background: #0d9488; border-color: #0d9488; color: #ffffff !important; }
+
+        .pg-act-del { background: #fef2f2; border-color: #fecaca; color: #b91c1c !important; }
+        .pg-act-del:hover { background: #dc2626; border-color: #dc2626; color: #ffffff !important; }
+
+        /* Shimmer Skeleton */
+        .pg-skel {
+            display: inline-block;
+            height: 14px;
+            border-radius: 5px;
+            background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+            background-size: 200% 100%;
+            animation: pg-shimmer 1.2s ease-in-out infinite;
+            vertical-align: middle;
+        }
+
+        .pg-skel-btn { height: 26px; width: 54px; border-radius: 6px; }
+
+        @keyframes pg-shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Modal Tambah & Detail Polish */
+        .pg-modal-panel {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.85rem 1rem 0.25rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .pg-or-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.22rem 0.65rem;
+            border-radius: 999px;
+            background: #e2e8f0;
+            color: #475569;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-top: 1.65rem;
+        }
+
+        .pg-table-wrap {
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #ffffff;
+        }
+
+        .pg-detail-head-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .pgd-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.65rem 0.9rem;
+        }
+
+        .pgd-meta-item {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 0.5rem 0.7rem;
+        }
+
+        .pgd-meta-item.is-main {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+        }
+
+        .pgd-label {
+            font-size: 0.67rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .pgd-label i { color: #059669; }
+
+        .pgd-value {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 0.15rem;
+            font-variant-numeric: tabular-nums;
+            word-break: break-word;
+        }
+
+        .pgd-meta-item.is-main .pgd-value {
+            color: #047857;
+            font-size: 0.96rem;
+        }
+
+        .pg-footer {
+            padding: 0.55rem 1rem;
+            border-top: 1px solid #e2e8f0;
+            background: #ffffff;
+            font-size: 0.8rem;
+            color: #475569;
+        }
+
+        @media (max-width: 991.98px) {
+            .pgd-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 575.98px) {
+            .pgd-meta-grid { grid-template-columns: 1fr; }
+            .pg-or-pill { margin-top: 0; margin-bottom: 0.5rem; }
+            .pg-search-wrap { width: 100%; }
+        }
+    </style>
 @endsection
 
 @section('content')
@@ -22,98 +294,90 @@
         $tokoId = auth()->user()->toko_id ?? session('active_toko_id');
     @endphp
 
-    <div class="pcoded-main-container">
+    <div class="pcoded-main-container pg-page">
         <div class="pcoded-content pt-1 mt-1">
             @include('components.breadcrumbs')
             <div class="row">
                 <div class="col-xl-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <div class="row">
-                                <div class="col-12 col-xl-6 col-lg-6 mb-2">
-                                    <div class="row">
-                                        <div class="col-6 col-xxl-2 col-lg-4 col-xl-3">
-                                            <button class="btn btn-primary text-white w-100 add-data" type="button"
-                                                title="Tambah Pengiriman Barang">
-                                                <i class="fa fa-plus-circle"></i> Tambah
-                                            </button>
-                                        </div>
-                                        <div class="col-12 col-xxl-2 col-lg-4 col-xl-3">
-                                            <button class="btn-dynamic btn btn-outline-primary mb-2 w-100" type="button"
-                                                data-toggle="collapse" data-target="#filter-collapse" aria-expanded="false"
-                                                aria-controls="filter-collapse"data-container="body" data-toggle="tooltip"
-                                                data-placement="top" title="Filter Pengiriman Barang">
-                                                <i class="fa fa-filter"></i> Filter
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-12 col-xl-6 col-lg-6 mb-2">
-                                    <div class="row justify-content-end">
-                                        <div class="col-4 col-xl-2 col-lg-3">
-                                            <select name="limitPage" id="limitPage" class="form-control mr-2 mb-2 mb-lg-0">
-                                                <option value="10">10</option>
-                                                <option value="20">20</option>
-                                                <option value="30">30</option>
-                                            </select>
-                                        </div>
-                                        <div class="col-8 col-xl-4 col-lg-4 justify-content-end">
-                                            <input id="tb-search" class="tb-search form-control mb-2 mb-lg-0" type="search"
-                                                name="search" placeholder="Cari Data" aria-label="search">
-                                        </div>
-                                    </div>
+                    <div class="card pg-card m-0">
+                        <div class="pg-toolbar">
+                            <div class="pg-toolbar-left">
+                                <button class="btn btn-primary text-white add-data" type="button"
+                                    title="Tambah Pengiriman Barang">
+                                    <i class="fa fa-plus-circle"></i> Tambah
+                                </button>
+                                <button class="btn-dynamic btn btn-outline-secondary" type="button"
+                                    data-toggle="collapse" data-target="#filter-collapse" aria-expanded="false"
+                                    aria-controls="filter-collapse" data-container="body"
+                                    data-placement="top" title="Filter Pengiriman Barang">
+                                    <i class="fa fa-filter"></i> Filter
+                                </button>
+                            </div>
+                            <div class="pg-toolbar-right">
+                                <select name="limitPage" id="limitPage" class="form-control pg-limit-select"
+                                    title="Jumlah baris per halaman">
+                                    <option value="10">10</option>
+                                    <option value="20">20</option>
+                                    <option value="30">30</option>
+                                </select>
+                                <div class="pg-search-wrap">
+                                    <i class="fa fa-search"></i>
+                                    <input id="tb-search" class="tb-search form-control" type="search"
+                                        name="search" placeholder="Cari resi / toko..." aria-label="search">
                                 </div>
                             </div>
                         </div>
                         <div class="content">
                             <x-adminlte-alerts />
-                            <div class="collapse mt-2" id="filter-collapse">
-                                <form id="custom-filter" class="row g-2 align-items-center mx-2">
-                                    <div class="col-12 col-xl-3 col-lg-3 mb-2">
-                                        <input class="form-control" type="text" id="daterange" name="daterange"
-                                            placeholder="Pilih rentang tanggal">
-                                    </div>
-                                    <div class="col-12 col-xl-9 col-lg-3 mb-2 d-flex justify-content-end align-items-start">
-                                        <button form="custom-filter" class="btn btn-info mr-2" id="tb-filter"
-                                            type="submit">
-                                            <i class="fa fa-magnifying-glass mr-2"></i>Cari
-                                        </button>
-                                        <button type="button" class="btn btn-secondary" id="tb-reset">
-                                            <i class="fa fa-rotate mr-2"></i>Reset
-                                        </button>
-                                    </div>
-                                </form>
+                            <div class="collapse" id="filter-collapse">
+                                <div class="pg-filter-drawer">
+                                    <form id="custom-filter" class="d-flex flex-wrap align-items-center" style="gap: 0.5rem;">
+                                        <div class="input-group" style="width: 260px;">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                            </div>
+                                            <input class="form-control" type="text" id="daterange" name="daterange"
+                                                placeholder="Pilih rentang tanggal">
+                                        </div>
+                                        <div class="d-flex align-items-center">
+                                            <button form="custom-filter" class="btn btn-info" id="tb-filter" type="submit">
+                                                <i class="fa fa-magnifying-glass"></i>Cari
+                                            </button>
+                                            <button type="button" class="btn btn-secondary" id="tb-reset">
+                                                <i class="fa fa-rotate"></i>Reset
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
                             </div>
                             <div class="card-body p-0">
                                 <div class="table-responsive table-scroll-wrapper">
-                                    <table class="table table-striped m-0">
+                                    <table class="table table-hover pg-table m-0">
                                         <thead>
                                             <tr class="tb-head">
-                                                <th class="text-center text-wrap align-top">No</th>
-                                                <th class="text-wrap align-top">Status</th>
-                                                <th class="text-wrap align-top">Tgl Kirim</th>
-                                                <th class="text-wrap align-top">Tgl Terima</th>
-                                                <th class="text-wrap align-top">No. Resi</th>
-                                                <th class="text-wrap align-top">Toko Tujuan</th>
-                                                <th class="text-wrap align-top">Toko Asal</th>
-                                                <th class="text-wrap align-top">Pengirim</th>
-                                                <th class="text-wrap align-top">Qty</th>
-                                                <th class="text-wrap align-top text-right">Action</th>
+                                                <th class="text-center text-wrap align-middle">No</th>
+                                                <th class="text-wrap align-middle">Status</th>
+                                                <th class="text-wrap align-middle">Tgl Kirim</th>
+                                                <th class="text-wrap align-middle">Tgl Terima</th>
+                                                <th class="text-wrap align-middle">No. Resi</th>
+                                                <th class="text-wrap align-middle">Toko Tujuan</th>
+                                                <th class="text-wrap align-middle">Toko Asal</th>
+                                                <th class="text-wrap align-middle">Pengirim</th>
+                                                <th class="text-right text-wrap align-middle">Qty</th>
+                                                <th class="text-wrap align-middle text-center">Action</th>
                                             </tr>
                                         </thead>
                                         <tbody id="listData">
                                         </tbody>
                                     </table>
                                 </div>
-                                <div class="d-flex flex-column flex-md-row justify-content-between align-items-center p-3">
+                                <div class="pg-footer d-flex flex-column flex-md-row justify-content-between align-items-center">
                                     <div class="text-center text-md-start mb-2 mb-md-0">
-                                        <div class="pagination">
-                                            <div>Menampilkan <span id="countPage">0</span> dari <span
-                                                    id="totalPage">0</span> data</div>
-                                        </div>
+                                        Menampilkan <strong class="text-dark" id="countPage">0</strong> dari <strong
+                                            class="text-dark" id="totalPage">0</strong> data
                                     </div>
                                     <nav class="text-center text-md-end">
-                                        <ul class="pagination justify-content-center justify-content-md-end"
+                                        <ul class="pagination justify-content-center justify-content-md-end m-0"
                                             id="pagination-js">
                                         </ul>
                                     </nav>
@@ -137,82 +401,92 @@
                 </div>
                 <div class="modal-body">
                     <form id="formTambahData">
-                        <div class="row">
-                            <div class="col-md-3">
-                                <div class="form-group">
-                                    <label>Toko Asal<sup class="text-danger">*</sup></label>
-                                    <input type="text" class="form-control" value="{{ $tokoNama }}" disabled>
-                                    <input type="hidden" id="toko_asal_id" value="{{ $tokoId }}">
+                        <div class="pg-modal-panel">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="form-group mb-2">
+                                        <label><i class="fa fa-store text-success mr-1"></i>Toko Asal<sup class="text-danger">*</sup></label>
+                                        <input type="text" class="form-control" value="{{ $tokoNama }}" disabled>
+                                        <input type="hidden" id="toko_asal_id" value="{{ $tokoId }}">
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="form-group">
-                                    <label for="toko_tujuan_id">Toko Tujuan<sup class="text-danger">*</sup></label>
-                                    <select id="toko_tujuan_id" class="form-control select2" required>
-                                        <option value="">Pilih Toko Tujuan</option>
-                                    </select>
+                                <div class="col-md-3">
+                                    <div class="form-group mb-2">
+                                        <label for="toko_tujuan_id"><i class="fa fa-location-dot text-success mr-1"></i>Toko Tujuan<sup class="text-danger">*</sup></label>
+                                        <select id="toko_tujuan_id" class="form-control select2" required>
+                                            <option value="">Pilih Toko Tujuan</option>
+                                        </select>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="toko_group_id">Group Toko<sup class="text-danger">*</sup></label>
-                                    <select id="toko_group_id" class="form-control select2" required>
-                                        <option value="">Pilih Group Toko</option>
-                                    </select>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-2">
+                                        <label for="toko_group_id"><i class="fa fa-layer-group text-success mr-1"></i>Group Toko<sup class="text-danger">*</sup></label>
+                                        <select id="toko_group_id" class="form-control select2" required>
+                                            <option value="">Pilih Group Toko</option>
+                                        </select>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="form-group">
-                                    <label for="send_at">Tanggal Kirim<sup class="text-danger">*</sup></label>
-                                    <input type="datetime-local" id="send_at" class="form-control"
-                                        placeholder="Masukkan Tanggal Kirim" required>
+                                <div class="col-md-3 mt-1">
+                                    <div class="form-group mb-2">
+                                        <label for="send_at"><i class="fa fa-calendar-day text-success mr-1"></i>Tanggal Kirim<sup class="text-danger">*</sup></label>
+                                        <input type="datetime-local" id="send_at" class="form-control"
+                                            placeholder="Masukkan Tanggal Kirim" required>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="form-group">
-                                    <label for="ekspedisi">Ekspedisi</label>
-                                    <input type="text" id="ekspedisi" class="form-control"
-                                        placeholder="Nama ekspedisi" required>
+                                <div class="col-md-3 mt-1">
+                                    <div class="form-group mb-2">
+                                        <label for="ekspedisi"><i class="fa fa-truck text-success mr-1"></i>Ekspedisi</label>
+                                        <input type="text" id="ekspedisi" class="form-control"
+                                            placeholder="Nama ekspedisi" required>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="no_resi">No Resi<sup class="text-danger">*</sup></label>
-                                    <input type="text" id="no_resi" class="form-control"
-                                        placeholder="Masukkan no resi" required>
+                                <div class="col-md-6 mt-1">
+                                    <div class="form-group mb-2">
+                                        <label for="no_resi"><i class="fa fa-barcode text-success mr-1"></i>No Resi<sup class="text-danger">*</sup></label>
+                                        <input type="text" id="no_resi" class="form-control"
+                                            placeholder="Masukkan no resi" required>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                        <hr>
-                        <div class="row mb-3">
-                            <div class="col-md-5">
-                                <label>Scan QR Code</label>
-                                <input type="text" id="scan_batch_input" class="form-control"
-                                    placeholder="Scan QR / input QR lalu Enter" autofocus>
-                            </div>
-                            <div class="col-md-2 d-flex flex-column align-items-center justify-content-center">
-                                <span class="font-weight-bold">Atau</span>
-                                <small id="scan-info" style="display:none;" class="text-muted"></small>
-                            </div>
-                            <div class="col-md-5">
-                                <label>Pilih Barang Manual</label>
-                                <select id="select_batch_manual" class="form-control select2"></select>
+                        <div class="pg-modal-panel">
+                            <div class="row">
+                                <div class="col-md-5">
+                                    <div class="form-group mb-2">
+                                        <label><i class="fa fa-qrcode text-success mr-1"></i>Scan QR Code</label>
+                                        <input type="text" id="scan_batch_input" class="form-control"
+                                            placeholder="Scan QR / input QR lalu Enter" autofocus>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 d-flex flex-column align-items-center justify-content-start text-center">
+                                    <span class="pg-or-pill">Atau</span>
+                                    <small id="scan-info" style="display:none;" class="text-muted mt-1"></small>
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="form-group mb-2">
+                                        <label><i class="fa fa-box text-success mr-1"></i>Pilih Barang Manual</label>
+                                        <select id="select_batch_manual" class="form-control select2"></select>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <hr>
-                        <table class="table table-bordered" id="table-detail">
-                            <thead class="bg-light font-weight-bold">
-                                <tr>
-                                    <td class="text-center">No</td>
-                                    <td class="text-center">Barang</td>
-                                    <td class="text-center">Hpp</td>
-                                    <td class="text-center">Qty yang dikirim</td>
-                                    <td class="text-center">Aksi</td>
-                                </tr>
-                            </thead>
-                            <tbody>
-                            </tbody>
-                        </table>
+                        <div class="pg-table-wrap">
+                            <div class="table-responsive">
+                                <table class="table table-hover pg-table" id="table-detail">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center" style="width: 50px;">No</th>
+                                            <th>Barang</th>
+                                            <th class="text-right" style="width: 130px;">Hpp</th>
+                                            <th class="text-center" style="width: 150px;">Qty yang dikirim</th>
+                                            <th class="text-center" style="width: 80px;">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
                     </form>
                 </div>
                 <div class="modal-footer">
@@ -586,8 +860,36 @@
             }
         }
 
+        function renderSkeletonRows(rowCount = 10) {
+            const count = Math.min(Math.max(parseInt(rowCount, 10) || 10, 5), 15);
+            let rows = '';
+            for (let i = 0; i < count; i++) {
+                rows += `
+                    <tr>
+                        <td class="text-center"><span class="pg-skel" style="width:18px;"></span></td>
+                        <td><span class="pg-skel" style="width:68px;height:20px;border-radius:999px;"></span></td>
+                        <td><span class="pg-skel" style="width:115px;"></span></td>
+                        <td><span class="pg-skel" style="width:92px;"></span></td>
+                        <td><span class="pg-skel" style="width:52px;"></span></td>
+                        <td><span class="pg-skel" style="width:88px;"></span></td>
+                        <td><span class="pg-skel" style="width:48px;"></span></td>
+                        <td><span class="pg-skel" style="width:60px;"></span></td>
+                        <td class="text-right"><span class="pg-skel" style="width:32px;"></span></td>
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center" style="gap:0.3rem;">
+                                <span class="pg-skel pg-skel-btn"></span>
+                                <span class="pg-skel pg-skel-btn"></span>
+                                <span class="pg-skel pg-skel-btn"></span>
+                                <span class="pg-skel pg-skel-btn"></span>
+                            </div>
+                        </td>
+                    </tr>`;
+            }
+            return rows;
+        }
+
         async function getListData(limit = 10, page = 1, ascending = 0, search = '', customFilter = {}) {
-            $('#listData').html(loadingData());
+            $('#listData').html(renderSkeletonRows(limit));
 
             let filterParams = {};
 
@@ -658,37 +960,31 @@
             // Button Hapus
             if (id_toko == data?.toko_asal_id) {
                 delete_button = (data?.status === 'Progress' || data?.status === 'Pending') ? `
-        <button class="p-1 btn hapus-data action_button"
+        <button class="pg-act-btn pg-act-del hapus-data"
             data-container="body" data-toggle="tooltip" data-placement="top"
             title="Hapus Data Nomor Resi: ${data.no_resi}"
             data-id='${data.id}' data-name='${data.no_resi}'>
-            <span class="text-dark">Hapus</span>
-            <div class="icon text-danger">
-                <i class="fa fa-trash-alt"></i>
-            </div>
+            <i class="fa fa-trash-alt"></i>
+            <span>Hapus</span>
         </button>` : '';
             }
 
             // Button Verif / Edit
             if (id_toko == data?.toko_tujuan_id && data?.status == 'Progress') {
                 edit_button = `
-        <button class="p-1 btn action_button verify-data"
+        <button class="pg-act-btn pg-act-verif verify-data"
             data-id="${data.id}"
             title="Verifikasi Nomor Resi: ${data.no_resi}">
-            <span class="text-dark">Verif</span>
-            <div class="icon text-success">
-                <i class="fa fa-circle-check"></i>
-            </div>
+            <i class="fa fa-circle-check"></i>
+            <span>Verif</span>
         </button>`;
             } else if (id_toko == data?.toko_asal_id && data?.status == 'Pending') {
                 edit_button = `
-        <button class="p-1 btn action_button" onClick="openEditModal('${encodeURIComponent(JSON.stringify(data))}')"
+        <button class="pg-act-btn pg-act-edit" onClick="openEditModal('${encodeURIComponent(JSON.stringify(data))}')"
             data-id="${data.id}"
             title="Edit Nomor Resi: ${data.no_resi}">
-            <span class="text-dark">Edit</span>
-            <div class="icon text-warning">
-                <i class="fa fa-edit"></i>
-            </div>
+            <i class="fa fa-edit"></i>
+            <span>Edit</span>
         </button>`;
             }
 
@@ -696,29 +992,26 @@
             if ((id_toko == data?.toko_tujuan_id || id_toko == data?.toko_asal_id) && (data?.status == 'Progress' ||
                     data?.status == 'Sukses')) {
                 detail_button = `
-        <button class="p-1 btn detail-data action_button" onClick="openDetailModal('${encodeURIComponent(JSON.stringify(data))}')">
-            <span class="text-dark" title="Detail ${title}: ${data.no_resi}">Detail</span>
-            <div class="icon text-info" title="Detail ${title}: ${data.no_resi}">
-                <i class="fa fa-folder mb-1"></i>
-            </div>
+        <button class="pg-act-btn pg-act-detail detail-data" onClick="openDetailModal('${encodeURIComponent(JSON.stringify(data))}')"
+            title="Detail ${title}: ${data.no_resi}">
+            <i class="fa fa-folder"></i>
+            <span>Detail</span>
         </button>`;
 
                 // Encode data header (row pengiriman) untuk dikirim ke fungsi download
                 let encodedHeaderData = encodeURIComponent(JSON.stringify(data));
                 download_button = `
-                <button class="p-1 btn action_button text-success" onClick="downloadPDF('${encodedHeaderData}')">
-                    <span class="text-dark" title="Download PDF: ${data.no_resi}">Unduh</span>
-                    <div class="icon">
-                        <i class="fa fa-download"></i>
-                    </div>
+                <button class="pg-act-btn pg-act-dl" onClick="downloadPDF('${encodedHeaderData}')"
+                    title="Download PDF: ${data.no_resi}">
+                    <i class="fa fa-download"></i>
+                    <span>Unduh</span>
                 </button>`;
 
                 cetak_button = `
-                <button class="p-1 btn action_button text-primary" onClick="cetakStruk('${encodedHeaderData}')">
-                    <span class="text-dark" title="Cetak Struk: ${data.no_resi ?? ''}">Cetak</span>
-                    <div class="icon">
-                        <i class="fa fa-print"></i>
-                    </div>
+                <button class="pg-act-btn pg-act-print" onClick="cetakStruk('${encodedHeaderData}')"
+                    title="Cetak Struk: ${data.no_resi ?? ''}">
+                    <i class="fa fa-print"></i>
+                    <span>Cetak</span>
                 </button>`;
             }
 
@@ -726,12 +1019,12 @@
             let action_buttons = '';
             if (edit_button || detail_button || download_button || cetak_button || delete_button) {
                 action_buttons = `
-        <div class="d-flex justify-content-end">
-            ${cetak_button ? `<div class="hovering p-1">${cetak_button}</div>` : ''}
-            ${edit_button ? `<div class="hovering p-1">${edit_button}</div>` : ''}
-            ${detail_button ? `<div class="hovering p-1">${detail_button}</div>` : ''}
-            ${download_button ? `<div class="hovering p-1">${download_button}</div>` : ''}
-            ${delete_button ? `<div class="hovering p-1">${delete_button}</div>` : ''}
+        <div class="d-flex justify-content-center align-items-center" style="gap: 0.3rem;">
+            ${cetak_button || ''}
+            ${edit_button || ''}
+            ${detail_button || ''}
+            ${download_button || ''}
+            ${delete_button || ''}
         </div>`;
             } else {
                 action_buttons = `<span class="badge badge-secondary">Tidak Ada Aksi</span>`;

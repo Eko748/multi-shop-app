@@ -17,83 +17,44 @@
         }
 
         /* ============================================================
-         * Fixed 1-Screen Layout (Desktop) — 10 baris pas tanpa scroll halaman
+         * Compact Clean Layout — 10 baris nyaman + tetap bisa scroll ke footer
          * ============================================================ */
-        @media (min-width: 992px) {
-            html.kasir-no-scroll,
-            body.kasir-no-scroll {
-                overflow: hidden !important;
-                height: 100vh !important;
-            }
+        .kasir-fixed-page > .pcoded-content {
+            padding-top: 10px !important;
+            padding-bottom: 16px !important;
+            margin-top: 0 !important;
+        }
 
-            body.kasir-no-scroll .pcoded-main-container.kasir-fixed-page {
-                height: calc(100vh - 118px);
-                min-height: 0 !important;
-                overflow: hidden;
-                display: flex;
-                flex-direction: column;
-            }
+        .kasir-fixed-page .page-header {
+            margin-top: 6px !important;
+            margin-bottom: 10px !important;
+            padding-top: 4px !important;
+            padding-bottom: 4px !important;
+        }
 
-            body.kasir-no-scroll.kasir-focus-mode .pcoded-main-container.kasir-fixed-page {
-                height: 100vh !important;
-                margin-top: 0 !important;
-                padding-top: 8px !important;
-            }
+        .kasir-shell-row {
+            margin: 0 !important;
+        }
 
-            body.kasir-no-scroll .kasir-fixed-page > .pcoded-content {
-                flex: 1 1 auto;
-                min-height: 0;
-                display: flex;
-                flex-direction: column;
-                padding-top: 4px !important;
-                padding-bottom: 6px !important;
-                margin-top: 0 !important;
-            }
+        .kasir-shell-col {
+            padding: 0 !important;
+        }
 
-            body.kasir-no-scroll .kasir-fixed-page .page-header {
-                margin-bottom: 6px !important;
-                padding-top: 2px !important;
-                padding-bottom: 2px !important;
-                flex: 0 0 auto;
-            }
+        .kasir-main-card {
+            border-radius: 10px !important;
+            overflow: visible;
+        }
 
-            body.kasir-no-scroll .kasir-shell-row {
-                flex: 1 1 auto;
-                min-height: 0;
-                display: flex;
-                flex-direction: column;
-                margin: 0 !important;
-            }
+        #listData {
+            overflow-x: auto;
+            margin: 0 !important;
+            max-height: none !important;
+        }
 
-            body.kasir-no-scroll .kasir-shell-col {
-                flex: 1 1 auto;
-                min-height: 0;
-                display: flex;
-                flex-direction: column;
-                padding: 0 !important;
-            }
-
-            body.kasir-no-scroll .kasir-main-card {
-                flex: 1 1 auto;
-                min-height: 0;
-                display: flex;
-                flex-direction: column;
-                overflow: hidden;
-                border-radius: 10px !important;
-            }
-
-            body.kasir-no-scroll #listData {
-                flex: 1 1 auto;
-                min-height: 0;
-                overflow-y: auto;
-                overflow-x: auto;
-                margin: 0 !important;
-                max-height: none !important;
-            }
-
-            body.kasir-no-scroll .kasir-footer-bar {
-                flex: 0 0 auto;
-            }
+        body.kasir-focus-mode .pcoded-main-container.kasir-fixed-page {
+            min-height: 100vh !important;
+            margin-top: 0 !important;
+            padding-top: 10px !important;
         }
 
         /* Focus Mode (selaras dengan v2) */
@@ -261,18 +222,51 @@
         }
 
         .kasir-table .action_button {
-            padding: 0.18rem 0.48rem !important;
+            padding: 0 0.55rem !important;
             font-size: 0.72rem !important;
-            line-height: 1.15 !important;
+            line-height: 1 !important;
             border-radius: 6px !important;
-            height: 28px;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.3rem;
+            height: 29px !important;
+            min-height: 29px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 0.35rem !important;
+            vertical-align: middle !important;
+        }
+
+        .kasir-table .action_button > span {
+            display: inline-flex !important;
+            align-items: center !important;
+            line-height: 1 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .kasir-table .action_button > .icon {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            height: auto !important;
+            line-height: 1 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            position: static !important;
+            transform: none !important;
+        }
+
+        .kasir-table .action_button > .icon::before {
+            align-self: center !important;
+            margin: 0 !important;
+            position: static !important;
+            transform: none !important;
         }
 
         .kasir-table .action_button .icon i {
-            font-size: 0.78rem;
+            font-size: 0.8rem !important;
+            line-height: 1 !important;
+            display: block !important;
+            margin: 0 !important;
         }
 
         /* Sortable Tanggal Column */
@@ -622,8 +616,6 @@
 
         $(document).ready(function() {
             initialModalFormHTML = $('#modal-form').html();
-            document.documentElement.classList.add('kasir-no-scroll');
-            document.body.classList.add('kasir-no-scroll');
         });
 
         function toggleKasirFocus() {
@@ -834,7 +826,7 @@
                 : '';
 
             let isAsc = defaultAscending === 1;
-            let sortIcon = isAsc ? 'fa-arrow-up-short-wide' : 'fa-arrow-down-wide-short';
+            let sortIcon = isAsc ? 'fa-arrow-up' : 'fa-arrow-down';
             let sortLabel = isAsc ? 'Terlama' : 'Terbaru';
 
             let getDataTable = `

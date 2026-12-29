@@ -77,31 +77,34 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 0.75rem;
-            padding: 0.55rem 0.9rem;
-            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0.5rem 0.85rem;
+            flex-wrap: nowrap;
             flex: 0 0 auto;
             background: #ffffff;
             border-bottom: 1px solid #e5e7eb;
+            overflow-x: auto;
         }
 
         /* Summary QTY & Nominal (menggantikan teks "Data Transaksi") */
         .kasir-summary-hero {
             display: flex;
             align-items: center;
-            gap: 0.65rem;
-            flex-wrap: wrap;
+            gap: 0.45rem;
+            flex-wrap: nowrap;
+            flex-shrink: 0;
         }
 
         .kasir-stat-pill {
             display: inline-flex;
             align-items: baseline;
-            gap: 0.45rem;
-            padding: 0.28rem 0.75rem;
-            border-radius: 8px;
+            gap: 0.35rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 7px;
             border: 1px solid transparent;
             line-height: 1.15;
             font-variant-numeric: tabular-nums;
+            white-space: nowrap;
         }
 
         .kasir-stat-pill.stat-data {
@@ -119,26 +122,42 @@
         .kasir-top-pagination {
             display: inline-flex;
             align-items: center;
-            gap: 2px;
+            gap: 3px;
             flex-wrap: nowrap;
             margin: 0 !important;
+            flex-shrink: 0;
         }
 
         .kasir-top-pagination .btn {
             height: 30px;
             min-width: 28px;
-            padding: 0 0.45rem !important;
+            padding: 0 0.42rem !important;
             font-size: 0.74rem !important;
             font-weight: 700;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            border-radius: 5px;
-            margin: 0 1px !important;
+            border-radius: 6px;
+            margin: 0 !important;
         }
 
         .kasir-top-pagination .btn i {
             font-size: 0.78rem;
+        }
+
+        .kasir-page-indicator {
+            display: inline-flex;
+            align-items: center;
+            height: 30px;
+            padding: 0 0.55rem;
+            border-radius: 6px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #0f172a;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
         }
 
         .kasir-stat-pill.stat-nominal {
@@ -149,15 +168,15 @@
         }
 
         .kasir-stat-label {
-            font-size: 0.7rem;
+            font-size: 0.65rem;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.04em;
             opacity: 0.85;
         }
 
         .kasir-stat-value {
-            font-size: 1.25rem;
+            font-size: 1.05rem;
             font-weight: 800;
             letter-spacing: -0.01em;
         }
@@ -166,30 +185,37 @@
         .kasir-controls {
             display: flex;
             align-items: center;
-            gap: 0.45rem;
+            gap: 0.4rem;
             flex-wrap: nowrap;
+            flex-shrink: 0;
         }
 
         .kasir-controls .form-control,
         .kasir-controls .btn {
-            height: 34px;
-            padding-top: 0.25rem;
-            padding-bottom: 0.25rem;
-            font-size: 0.82rem;
+            height: 32px;
+            padding-top: 0.2rem;
+            padding-bottom: 0.2rem;
+            font-size: 0.8rem;
             border-radius: 7px;
         }
 
         .kasir-limit-select {
-            width: 68px !important;
-            min-width: 68px;
-            padding-left: 0.45rem !important;
-            padding-right: 0.35rem !important;
+            width: 62px !important;
+            min-width: 62px;
+            padding-left: 0.4rem !important;
+            padding-right: 0.25rem !important;
             font-weight: 600;
         }
 
         .kasir-search-input {
-            width: 230px !important;
-            min-width: 170px;
+            width: 190px !important;
+            min-width: 150px;
+        }
+
+        @media (max-width: 1199.98px) {
+            .kasir-toolbar {
+                flex-wrap: wrap;
+            }
         }
 
         .kasir-focus-btn {
@@ -1650,10 +1676,27 @@
 
         function syncTopPagination() {
             const topEl = $('#pagination-js-top');
-            topEl.html($('#pagination-js').html());
+            if (!totalPage || totalPage <= 1) {
+                topEl.html(`<span class="kasir-page-indicator">${currentPage || 1} / ${totalPage || 1}</span>`);
+                return;
+            }
+
+            const prevDisabled = currentPage <= 1 ? 'disabled style="opacity:.45;pointer-events:none;"' : '';
+            const nextDisabled = currentPage >= totalPage ? 'disabled style="opacity:.45;pointer-events:none;"' : '';
+
+            topEl.html(`
+                <button type="button" class="paginate-btn btn btn-sm btn-outline-primary" data-page="${currentPage - 1}" title="Halaman Sebelumnya" ${prevDisabled}>
+                    <i class="fa fa-chevron-left"></i>
+                </button>
+                <span class="kasir-page-indicator" title="Halaman ${currentPage} dari ${totalPage}">${currentPage} / ${totalPage}</span>
+                <button type="button" class="paginate-btn btn btn-sm btn-outline-primary" data-page="${currentPage + 1}" title="Halaman Berikutnya" ${nextDisabled}>
+                    <i class="fa fa-chevron-right"></i>
+                </button>
+            `);
+
             topEl.off('click', '.paginate-btn').on('click', '.paginate-btn', async function() {
                 const newPage = parseInt($(this).data('page'), 10);
-                if (!isNaN(newPage)) {
+                if (!isNaN(newPage) && newPage >= 1 && newPage <= totalPage && newPage !== currentPage) {
                     currentPage = newPage;
                     await getListData(defaultLimitPage, currentPage, defaultAscending, defaultSearch, customFilter);
                 }

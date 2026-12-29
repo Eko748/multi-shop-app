@@ -365,6 +365,211 @@
             flex: 0 0 auto;
         }
 
+        .kasir-filter-drawer .form-control,
+        .kasir-filter-drawer .input-group-text,
+        .kasir-filter-drawer .btn {
+            height: 34px !important;
+            font-size: 0.82rem !important;
+            border-radius: 6px !important;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .kasir-filter-drawer .input-group > .input-group-prepend > .input-group-text {
+            border-top-right-radius: 0 !important;
+            border-bottom-right-radius: 0 !important;
+            padding: 0 0.65rem;
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+            color: #475569;
+        }
+
+        .kasir-filter-drawer .input-group > .form-control {
+            border-top-left-radius: 0 !important;
+            border-bottom-left-radius: 0 !important;
+            border-color: #cbd5e1;
+        }
+
+        /* Custom Searchable Select (menggantikan Select2 yang kurang rapi) */
+        .kasir-select {
+            position: relative;
+            width: 220px;
+            min-width: 190px;
+        }
+
+        .kasir-select-trigger {
+            width: 100%;
+            height: 34px;
+            padding: 0 0.65rem;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.45rem;
+            font-size: 0.82rem;
+            color: #1e293b;
+            cursor: pointer;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .kasir-select-trigger:hover {
+            border-color: #94a3b8;
+        }
+
+        .kasir-select.open .kasir-select-trigger {
+            border-color: #059669;
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
+        }
+
+        .kasir-select-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .kasir-select-left i {
+            color: #64748b;
+            font-size: 0.78rem;
+            flex-shrink: 0;
+        }
+
+        .kasir-select-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            text-align: left;
+        }
+
+        .kasir-select-text.is-placeholder {
+            color: #64748b;
+        }
+
+        .kasir-select-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            flex-shrink: 0;
+        }
+
+        .kasir-select-clear {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: #475569;
+            font-size: 0.65rem;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.12s ease;
+        }
+
+        .kasir-select-clear:hover {
+            background: #cbd5e1;
+            color: #0f172a;
+        }
+
+        .kasir-select.has-value .kasir-select-clear {
+            display: inline-flex;
+        }
+
+        .kasir-select-chevron {
+            font-size: 0.7rem;
+            color: #64748b;
+            transition: transform 0.15s ease;
+        }
+
+        .kasir-select.open .kasir-select-chevron {
+            transform: rotate(180deg);
+        }
+
+        .kasir-select-menu {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            z-index: 1050;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+            overflow: hidden;
+            display: none;
+        }
+
+        .kasir-select.open .kasir-select-menu {
+            display: block;
+        }
+
+        .kasir-select-search-wrap {
+            padding: 0.45rem;
+            border-bottom: 1px solid #e2e8f0;
+            position: relative;
+        }
+
+        .kasir-select-search-wrap i {
+            position: absolute;
+            left: 0.9rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.74rem;
+            color: #94a3b8;
+        }
+
+        .kasir-select-search {
+            width: 100%;
+            height: 30px;
+            padding: 0 0.55rem 0 1.65rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+
+        .kasir-select-search:focus {
+            border-color: #059669;
+        }
+
+        .kasir-select-list {
+            max-height: 220px;
+            overflow-y: auto;
+            padding: 0.25rem;
+        }
+
+        .kasir-select-option {
+            padding: 0.42rem 0.6rem;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            color: #1e293b;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background 0.12s ease;
+        }
+
+        .kasir-select-option:hover {
+            background: #f1f5f9;
+        }
+
+        .kasir-select-option.selected {
+            background: #ecfdf5;
+            color: #065f46;
+            font-weight: 600;
+        }
+
+        .kasir-select-empty {
+            padding: 0.75rem 0.6rem;
+            text-align: center;
+            font-size: 0.78rem;
+            color: #64748b;
+        }
+
         /* Compact Pagination Footer */
         .kasir-footer-bar {
             padding: 0.4rem 0.9rem !important;
@@ -488,9 +693,29 @@
                             <form id="custom-filter" class="px-3 py-2">
                                 <div class="d-flex flex-column flex-md-row justify-content-md-end align-items-md-center"
                                     style="gap: 0.6rem;">
-                                    <div class="filter-input" style="min-width: 210px;">
-                                        <select id="filter_created_by" name="created_by" class="form-control form-control-sm">
-                                        </select>
+                                    <div class="kasir-select filter-input" id="kasir-user-select">
+                                        <input type="hidden" id="filter_created_by" name="created_by" value="">
+                                        <button type="button" class="kasir-select-trigger" id="kasir-user-trigger"
+                                            aria-haspopup="listbox" aria-expanded="false">
+                                            <span class="kasir-select-left">
+                                                <i class="fa fa-user"></i>
+                                                <span class="kasir-select-text is-placeholder" id="kasir-user-label">Semua Pembuat / Kasir</span>
+                                            </span>
+                                            <span class="kasir-select-actions">
+                                                <span class="kasir-select-clear" id="kasir-user-clear" title="Hapus pilihan">
+                                                    <i class="fa fa-times"></i>
+                                                </span>
+                                                <i class="fa fa-chevron-down kasir-select-chevron"></i>
+                                            </span>
+                                        </button>
+                                        <div class="kasir-select-menu" id="kasir-user-menu">
+                                            <div class="kasir-select-search-wrap">
+                                                <i class="fa fa-search"></i>
+                                                <input type="text" class="kasir-select-search" id="kasir-user-search"
+                                                    placeholder="Cari nama kasir..." autocomplete="off">
+                                            </div>
+                                            <div class="kasir-select-list" id="kasir-user-list" role="listbox"></div>
+                                        </div>
                                     </div>
                                     <div class="input-group input-group-sm filter-input" style="max-width: 260px;">
                                         <div class="input-group-prepend">
@@ -629,14 +854,6 @@
                 isForm: true,
                 isImage: true
             },
-            {
-                id: '#filter_created_by',
-                isFilter: {
-                    toko_id: {{ auth()->user()->toko_id }},
-                },
-                isUrl: '{{ route('tb.kasir.users') }}',
-                placeholder: 'Semua Pembuat / Kasir',
-            },
         ];
         const notyf = new Notyf({
             duration: 3000,
@@ -649,8 +866,128 @@
 
         let initialModalFormHTML;
 
+        let kasirSelectSearchTimer = null;
+        let kasirSelectLoadedOnce = false;
+
+        function resetKasirUserSelect() {
+            $('#filter_created_by').val('');
+            $('#kasir-user-label').text('Semua Pembuat / Kasir').addClass('is-placeholder');
+            $('#kasir-user-select').removeClass('has-value open');
+            $('#kasir-user-trigger').attr('aria-expanded', 'false');
+            $('#kasir-user-search').val('');
+            $('#kasir-user-list .kasir-select-option').removeClass('selected');
+        }
+
+        async function fetchKasirUsers(search = '') {
+            const listEl = $('#kasir-user-list');
+            listEl.html('<div class="kasir-select-empty"><i class="fa fa-spinner fa-spin mr-1"></i>Memuat...</div>');
+
+            try {
+                const resp = await renderAPI('GET', '{{ route('tb.kasir.users') }}', {
+                    toko_id: {{ auth()->user()->toko_id }},
+                    search: search,
+                    limit: 50,
+                    page: 1,
+                });
+
+                const items = Array.isArray(resp?.data?.data) ? resp.data.data : [];
+                const currentVal = $('#filter_created_by').val();
+
+                if (items.length === 0) {
+                    listEl.html('<div class="kasir-select-empty">Kasir tidak ditemukan</div>');
+                    return;
+                }
+
+                let html = `
+                    <div class="kasir-select-option ${currentVal === '' ? 'selected' : ''}" data-value="" data-label="Semua Pembuat / Kasir">
+                        <span>Semua Pembuat / Kasir</span>
+                        ${currentVal === '' ? '<i class="fa fa-check"></i>' : ''}
+                    </div>`;
+
+                items.forEach(item => {
+                    const isSelected = String(currentVal) === String(item.id);
+                    const safeVal = $('<div>').text(item.id).html();
+                    const safeLabel = $('<div>').text(item.text).html();
+                    html += `
+                        <div class="kasir-select-option ${isSelected ? 'selected' : ''}" data-value="${safeVal}" data-label="${safeLabel}">
+                            <span>${safeLabel}</span>
+                            ${isSelected ? '<i class="fa fa-check"></i>' : ''}
+                        </div>`;
+                });
+
+                listEl.html(html);
+                kasirSelectLoadedOnce = true;
+            } catch (e) {
+                listEl.html('<div class="kasir-select-empty text-danger">Gagal memuat data</div>');
+            }
+        }
+
+        function initKasirUserSelect() {
+            const root = $('#kasir-user-select');
+            const trigger = $('#kasir-user-trigger');
+            const searchInput = $('#kasir-user-search');
+            const listEl = $('#kasir-user-list');
+
+            trigger.on('click', function(e) {
+                if ($(e.target).closest('#kasir-user-clear').length) return;
+                const willOpen = !root.hasClass('open');
+                root.toggleClass('open', willOpen);
+                trigger.attr('aria-expanded', willOpen ? 'true' : 'false');
+                if (willOpen) {
+                    if (!kasirSelectLoadedOnce) {
+                        fetchKasirUsers('');
+                    }
+                    setTimeout(() => searchInput.trigger('focus'), 30);
+                }
+            });
+
+            $('#kasir-user-clear').on('click', function(e) {
+                e.stopPropagation();
+                resetKasirUserSelect();
+            });
+
+            searchInput.on('input', function() {
+                const q = $(this).val().trim();
+                clearTimeout(kasirSelectSearchTimer);
+                kasirSelectSearchTimer = setTimeout(() => fetchKasirUsers(q), 250);
+            });
+
+            listEl.on('click', '.kasir-select-option', function() {
+                const val = $(this).attr('data-value') || '';
+                const label = $(this).attr('data-label') || 'Semua Pembuat / Kasir';
+                $('#filter_created_by').val(val);
+                const labelEl = $('#kasir-user-label').text(label);
+                if (val) {
+                    labelEl.removeClass('is-placeholder');
+                    root.addClass('has-value');
+                } else {
+                    labelEl.addClass('is-placeholder');
+                    root.removeClass('has-value');
+                }
+                root.removeClass('open');
+                trigger.attr('aria-expanded', 'false');
+                listEl.find('.kasir-select-option').removeClass('selected').find('i.fa-check').remove();
+                $(this).addClass('selected').append('<i class="fa fa-check"></i>');
+            });
+
+            $(document).on('click', function(e) {
+                if (!$(e.target).closest('#kasir-user-select').length && root.hasClass('open')) {
+                    root.removeClass('open');
+                    trigger.attr('aria-expanded', 'false');
+                }
+            });
+
+            $(document).on('keydown', function(e) {
+                if (e.key === 'Escape' && root.hasClass('open')) {
+                    root.removeClass('open');
+                    trigger.attr('aria-expanded', 'false');
+                }
+            });
+        }
+
         $(document).ready(function() {
             initialModalFormHTML = $('#modal-form').html();
+            initKasirUserSelect();
         });
 
         function toggleKasirFocus() {
@@ -700,7 +1037,7 @@
         }
 
         $(document).on('keydown', function(e) {
-            if (e.key === 'Escape' && document.body.classList.contains('kasir-focus-mode') && !$('.modal.show').length) {
+            if (e.key === 'Escape' && document.body.classList.contains('kasir-focus-mode') && !$('.modal.show').length && !$('#kasir-user-select').hasClass('open')) {
                 toggleKasirFocus();
             }
         });
@@ -1519,7 +1856,7 @@
 
             document.getElementById('tb-reset').addEventListener('click', async function() {
                 $('#daterange').val('');
-                $('#filter_created_by').val(null).trigger('change');
+                resetKasirUserSelect();
                 customFilter = {};
                 defaultSearch = $('.tb-search').val();
                 defaultLimitPage = $("#limitPage").val();

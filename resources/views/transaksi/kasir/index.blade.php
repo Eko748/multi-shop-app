@@ -717,6 +717,97 @@
             .kd-receipt-col { border-left: none; border-top: 1px solid #e2e8f0; margin-top: 0.75rem; }
         }
 
+        /* ============================================================
+         * Unified Dropdown Style for #modal-form Select2 (matches .kasir-select)
+         * ============================================================ */
+        #modal-form .select2-dropdown {
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 8px !important;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12) !important;
+            overflow: hidden !important;
+            background: #ffffff !important;
+            margin-top: 4px !important;
+        }
+
+        #modal-form .select2-dropdown--above {
+            margin-top: 0 !important;
+            margin-bottom: 4px !important;
+        }
+
+        #modal-form .select2-search--dropdown {
+            padding: 0.45rem !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            background: #ffffff !important;
+        }
+
+        #modal-form .select2-search--dropdown .select2-search__field {
+            height: 32px !important;
+            padding: 0 0.6rem 0 1.85rem !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 6px !important;
+            font-size: 0.8rem !important;
+            color: #0f172a !important;
+            outline: none !important;
+            background-color: #ffffff !important;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") !important;
+            background-repeat: no-repeat !important;
+            background-position: 0.6rem center !important;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        #modal-form .select2-search--dropdown .select2-search__field:focus {
+            border-color: #059669 !important;
+            box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.12) !important;
+        }
+
+        #modal-form .select2-results__options {
+            padding: 0.3rem !important;
+            max-height: 240px !important;
+        }
+
+        #modal-form .select2-results__option {
+            padding: 0.45rem 0.65rem !important;
+            border-radius: 6px !important;
+            font-size: 0.81rem !important;
+            color: #1e293b !important;
+            margin-bottom: 1px !important;
+            line-height: 1.3 !important;
+            transition: background-color 0.12s ease, color 0.12s ease;
+        }
+
+        #modal-form .select2-results__option--highlighted[aria-selected],
+        #modal-form .select2-results__option--highlighted.select2-results__option--selectable {
+            background-color: #f1f5f9 !important;
+            color: #0f172a !important;
+        }
+
+        #modal-form .select2-results__option[aria-selected="true"],
+        #modal-form .select2-results__option--selected {
+            background-color: #ecfdf5 !important;
+            color: #065f46 !important;
+            font-weight: 600 !important;
+            position: relative !important;
+            padding-right: 1.85rem !important;
+        }
+
+        #modal-form .select2-results__option[aria-selected="true"]::after,
+        #modal-form .select2-results__option--selected::after {
+            content: "✓";
+            position: absolute;
+            right: 0.65rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #059669;
+            font-weight: 800;
+            font-size: 0.82rem;
+        }
+
+        #modal-form .select2-results__option--highlighted[aria-selected="true"],
+        #modal-form .select2-results__option--highlighted.select2-results__option--selected {
+            background-color: #d1fae5 !important;
+            color: #065f46 !important;
+        }
+
         /* Compact Filter Drawer */
         .kasir-filter-drawer {
             background: #f8fafc;

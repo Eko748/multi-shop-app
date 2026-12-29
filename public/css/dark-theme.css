@@ -1141,6 +1141,104 @@ html.gss-dark #form-data label {
     color: #cbd5e1 !important;
 }
 
+html.gss-dark #form-data .form-control {
+    background-color: #0f1b29 !important;
+    border-color: #2c3e52 !important;
+    color: #e2e8f0 !important;
+    color-scheme: dark;
+}
+
+html.gss-dark #form-data .form-control:focus {
+    background-color: #0f1b29 !important;
+    border-color: #2ecd7b !important;
+    box-shadow: 0 0 0 3px rgba(46, 205, 123, 0.16) !important;
+}
+
+html.gss-dark #form-data .select2-container--default .select2-selection--single,
+html.gss-dark #modal-form .select2-container--default .select2-selection--single {
+    background-color: #0f1b29 !important;
+    border-color: #2c3e52 !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark #form-data .select2-container--default.select2-container--open .select2-selection--single,
+html.gss-dark #form-data .select2-container--default.select2-container--focus .select2-selection--single {
+    border-color: #2ecd7b !important;
+    box-shadow: 0 0 0 3px rgba(46, 205, 123, 0.16) !important;
+}
+
+html.gss-dark #form-data .select2-container--default .select2-selection--single .select2-selection__rendered,
+html.gss-dark #modal-form .select2-container--default .select2-selection--single .select2-selection__rendered {
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark #form-data .select2-container--default .select2-selection--single .select2-selection__placeholder,
+html.gss-dark #modal-form .select2-container--default .select2-selection--single .select2-selection__placeholder {
+    color: #64748b !important;
+}
+
+html.gss-dark #form-data .select2-container--default .select2-selection--single .select2-selection__arrow b {
+    border-color: #94a3b8 transparent transparent transparent !important;
+}
+
+html.gss-dark #form-data .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
+    border-color: transparent transparent #94a3b8 transparent !important;
+}
+
+html.gss-dark #form-data .select2-container--default .select2-selection--single .select2-selection__clear {
+    background-color: #1e2d3f !important;
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark #form-data .select2-container--default .select2-selection--single .select2-selection__clear:hover {
+    background-color: #334155 !important;
+    color: #ffffff !important;
+}
+
+html.gss-dark #modal-form .select2-dropdown {
+    background-color: #111c2b !important;
+    border-color: #2c3e52 !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55) !important;
+}
+
+html.gss-dark #modal-form .select2-search--dropdown {
+    background-color: #111c2b !important;
+    border-bottom-color: #1e2d3f !important;
+}
+
+html.gss-dark #modal-form .select2-search--dropdown .select2-search__field {
+    background-color: #0f1b29 !important;
+    border-color: #2c3e52 !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark #modal-form .select2-results__option {
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark #modal-form .select2-results__option--highlighted[aria-selected],
+html.gss-dark #modal-form .select2-results__option--highlighted.select2-results__option--selectable {
+    background-color: #1c2c3f !important;
+    color: #f8fafc !important;
+}
+
+html.gss-dark #modal-form .select2-results__option[aria-selected="true"],
+html.gss-dark #modal-form .select2-results__option--selected {
+    background-color: rgba(16, 185, 129, 0.16) !important;
+    color: #6ee7b7 !important;
+}
+
+html.gss-dark #modal-form .select2-results__option[aria-selected="true"]::after,
+html.gss-dark #modal-form .select2-results__option--selected::after {
+    color: #34d399 !important;
+}
+
+html.gss-dark #modal-form .select2-results__option--highlighted[aria-selected="true"],
+html.gss-dark #modal-form .select2-results__option--highlighted.select2-results__option--selected {
+    background-color: rgba(16, 185, 129, 0.25) !important;
+    color: #a7f3d0 !important;
+}
+
 html.gss-dark #form-data .kf-or-pill {
     background-color: #1e2d3f !important;
     color: #cbd5e1 !important;

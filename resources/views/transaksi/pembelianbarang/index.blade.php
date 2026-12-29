@@ -239,6 +239,170 @@
             font-size: 0.8rem;
             color: #475569;
         }
+
+        /* Enhanced Modal Tambah Pembelian (#detail tab) */
+        .pb-modal-panel {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.85rem 1rem 0.25rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .pb-stok-card {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .pb-stok-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.55rem 0.85rem;
+            background: #f1f5f9;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #334155;
+        }
+
+        .pb-stok-body {
+            padding: 0.75rem 0.9rem;
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .pb-stok-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.45rem 0.65rem;
+            border-radius: 7px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            font-size: 0.84rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pb-stok-row.is-highlight {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            color: #065f46;
+        }
+
+        .pb-level-card {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .pb-level-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.55rem 0.85rem;
+            background: #f1f5f9;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #334155;
+        }
+
+        .pb-level-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.5rem;
+            padding: 0.75rem;
+        }
+
+        @media (max-width: 991.98px) {
+            .pb-level-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .pb-level-group {
+            flex-wrap: nowrap !important;
+            margin: 0 !important;
+        }
+
+        .pb-level-group .pb-level-name {
+            min-width: 78px;
+            justify-content: flex-start;
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 0 0.55rem;
+            border-top-right-radius: 0 !important;
+            border-bottom-right-radius: 0 !important;
+        }
+
+        .pb-level-group .form-control {
+            height: 34px !important;
+            min-height: 34px !important;
+            border-radius: 0 !important;
+            text-align: right;
+            font-weight: 600;
+            font-size: 0.82rem !important;
+            padding: 0.25rem 0.55rem !important;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pb-level-group .pb-level-pct {
+            min-width: 52px;
+            justify-content: center;
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 0 0.45rem;
+            background: #ecfdf5;
+            color: #047857;
+            border-top-left-radius: 0 !important;
+            border-bottom-left-radius: 0 !important;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pb-temp-wrap {
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 0.9rem;
+        }
+
+        .pb-temp-table {
+            margin: 0 !important;
+            font-size: 0.83rem;
+        }
+
+        .pb-temp-table thead th {
+            background: #f1f5f9 !important;
+            color: #334155;
+            font-size: 0.73rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            padding: 0.5rem 0.6rem !important;
+            border-bottom: 1px solid #cbd5e1 !important;
+        }
+
+        .pb-temp-table tfoot th {
+            background: #ecfdf5 !important;
+            color: #065f46 !important;
+            border-top: 2px solid #a7f3d0 !important;
+            padding: 0.55rem 0.6rem !important;
+            font-size: 0.92rem;
+            font-variant-numeric: tabular-nums;
+        }
     </style>
 @endsection
 
@@ -472,32 +636,31 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <hr>
-                                            <div id="item-container">
+                                            <div id="item-container" class="pb-modal-panel mt-2">
                                                 <div class="item-group">
                                                     <div class="row">
-                                                        <div class="col-6">
-                                                            <div class="form-group">
+                                                        <div class="col-md-6">
+                                                            <div class="form-group mb-2">
                                                                 <label for="id_barang" class="form-control-label">
-                                                                    Nama Barang<sup style="color: red">*</sup></label>
+                                                                    <i class="fa fa-box text-success mr-1"></i>Nama Barang<sup class="text-danger">*</sup></label>
                                                                 <select name="id_barangs[]" id="id_barang"
                                                                     class="id-barang" data-placeholder="Pilih Barang...">
                                                                 </select>
                                                             </div>
                                                         </div>
-                                                        <div class="col-3">
-                                                            <div class="form-group">
-                                                                <label for="jml_item" class="form-control-label">Jumlah
-                                                                    Item<sup style="color: red">*</sup></label>
+                                                        <div class="col-md-3 col-6">
+                                                            <div class="form-group mb-2">
+                                                                <label for="jml_item" class="form-control-label">
+                                                                    <i class="fa fa-cubes text-success mr-1"></i>Jumlah Item<sup class="text-danger">*</sup></label>
                                                                 <input type="number" id="jml_item" min="1"
                                                                     name="qty[]" placeholder="Contoh: 16"
                                                                     class="form-control jumlah-item">
                                                             </div>
                                                         </div>
-                                                        <div class="col-3">
-                                                            <div class="form-group">
-                                                                <label for="harga_barang" class="form-control-label">Harga
-                                                                    Barang<sup style="color: red">*</sup></label>
+                                                        <div class="col-md-3 col-6">
+                                                            <div class="form-group mb-2">
+                                                                <label for="harga_barang" class="form-control-label">
+                                                                    <i class="fa fa-tag text-success mr-1"></i>Harga Barang<sup class="text-danger">*</sup></label>
                                                                 <input type="text" id="harga_barang" min="1"
                                                                     name="harga_barang[]" placeholder="Contoh: 16000"
                                                                     class="form-control harga-barang rupiah">
@@ -506,92 +669,102 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <br>
                                             <div class="row mb-0">
-                                                <div class="col-6">
-                                                    <div class="row">
-                                                        <div class="col-12">
-                                                            <div class="card border border-primary mb-1">
-                                                                <div class="card-body">
-                                                                    <p class="font-weight-bold">
-                                                                        Detail Stok
-                                                                    </p>
-                                                                    <p class="card-text">Stok :<strong
-                                                                            class="stock">0</strong></p>
-                                                                    <p class="card-text">Hpp Awal : <strong
-                                                                            class="hpp-awal">Rp 0</strong></p>
-                                                                    <p class="card-text">Hpp Baru : <strong
-                                                                            class="hpp-baru">Rp 0</strong></p>
-                                                                </div>
-                                                                <button type="button" id="reset"
-                                                                    style="float: right"
-                                                                    class="btn btn-secondary">Reset</button>
+                                                <div class="col-md-5 mb-2 mb-md-0">
+                                                    <div class="pb-stok-card">
+                                                        <div class="pb-stok-head">
+                                                            <span><i class="fa fa-warehouse text-success mr-1"></i>Detail Stok</span>
+                                                            <button type="button" id="reset"
+                                                                class="btn btn-sm btn-outline-secondary"
+                                                                style="height: 26px; padding: 0 0.6rem; font-size: 0.72rem; border-radius: 6px; font-weight: 600;">
+                                                                <i class="fa fa-rotate mr-1"></i>Reset
+                                                            </button>
+                                                        </div>
+                                                        <div class="pb-stok-body">
+                                                            <div class="pb-stok-row">
+                                                                <span class="text-muted">Stok Saat Ini</span>
+                                                                <strong class="stock">0</strong>
+                                                            </div>
+                                                            <div class="pb-stok-row">
+                                                                <span class="text-muted">HPP Awal</span>
+                                                                <strong class="hpp-awal">Rp 0</strong>
+                                                            </div>
+                                                            <div class="pb-stok-row is-highlight">
+                                                                <span class="font-weight-bold">HPP Baru</span>
+                                                                <strong class="hpp-baru">Rp 0</strong>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="col-6">
-                                                    @foreach ($LevelHarga as $index => $level)
-                                                        <div class="input-group mb-2">
-                                                            <div class="input-group-prepend">
-                                                                <span
-                                                                    class="input-group-text">{{ $level->nama_level_harga }}</span>
-                                                            </div>
-                                                            <input type="hidden" name="level_nama[]"
-                                                                value="{{ $level->nama_level_harga }}">
-                                                            <div class="custom-file">
-                                                                <input type="text"
-                                                                    class="form-control level-harga rupiah"
-                                                                    name="level_harga[]" placeholder="0"
-                                                                    id="level_harga_{{ $index }}"
-                                                                    data-index="{{ $index }}" data-hpp-baru="0">
-                                                                <label class="input-group-text"
-                                                                    id="persen_{{ $index }}">0%</label>
-                                                            </div>
+                                                <div class="col-md-7">
+                                                    <div class="pb-level-card">
+                                                        <div class="pb-level-head">
+                                                            <span><i class="fa fa-layer-group text-success mr-1"></i>Level Harga Jual</span>
+                                                            <button type="button" id="add-item-detail"
+                                                                class="btn btn-sm btn-success"
+                                                                style="height: 26px; padding: 0 0.75rem; font-size: 0.74rem; border-radius: 6px; font-weight: 700;">
+                                                                <i class="fa fa-circle-plus mr-1"></i>Tambah Item
+                                                            </button>
                                                         </div>
-                                                    @endforeach
-                                                    <button type="button" id="add-item-detail" style="float: right"
-                                                        class="btn btn-outline-success"><i
-                                                            class="fa fa-circle-plus mr-1"></i>Add</button>
+                                                        <div class="pb-level-grid">
+                                                            @foreach ($LevelHarga as $index => $level)
+                                                                <div class="input-group pb-level-group">
+                                                                    <div class="input-group-prepend">
+                                                                        <span class="input-group-text pb-level-name">{{ $level->nama_level_harga }}</span>
+                                                                    </div>
+                                                                    <input type="hidden" name="level_nama[]"
+                                                                        value="{{ $level->nama_level_harga }}">
+                                                                    <input type="text"
+                                                                        class="form-control level-harga rupiah"
+                                                                        name="level_harga[]" placeholder="0"
+                                                                        id="level_harga_{{ $index }}"
+                                                                        data-index="{{ $index }}" data-hpp-baru="0">
+                                                                    <div class="input-group-append">
+                                                                        <span class="input-group-text pb-level-pct"
+                                                                            id="persen_{{ $index }}">0%</span>
+                                                                    </div>
+                                                                </div>
+                                                            @endforeach
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </div>
-                                            <hr>
-                                            <div class="row">
-                                                <div class="col-12">
-                                                    <table class="table table-bordered">
+                                            <div class="pb-temp-wrap">
+                                                <div class="table-responsive">
+                                                    <table class="table table-hover pb-temp-table">
                                                         <thead>
                                                             <tr>
-                                                                <th class="text-center">Action</th>
-                                                                <th class="text-center" scope="col">No</th>
+                                                                <th class="text-center" style="width: 70px;">Action</th>
+                                                                <th class="text-center" style="width: 50px;" scope="col">No</th>
                                                                 <th scope="col">Nama Barang</th>
-                                                                <th class="text-right" scope="col">Qty</th>
-                                                                <th class="text-right" scope="col">Harga</th>
-                                                                <th class="text-right" scope="col">Total Harga</th>
+                                                                <th class="text-right" style="width: 80px;" scope="col">Qty</th>
+                                                                <th class="text-right" style="width: 130px;" scope="col">Harga</th>
+                                                                <th class="text-right" style="width: 140px;" scope="col">Total Harga</th>
                                                             </tr>
                                                         </thead>
                                                         <tbody id="tempData">
                                                         </tbody>
                                                         <tfoot>
                                                             <tr>
-                                                                <th scope="col" colspan="5"
-                                                                    style="text-align:right">SubTotal</th>
-                                                                <th class="text-right" scope="col" id="subtotal">
-                                                                    Rp </th>
+                                                                <th scope="col" colspan="5" class="text-right">SubTotal</th>
+                                                                <th class="text-right" scope="col" id="subtotal">Rp 0</th>
                                                             </tr>
                                                         </tfoot>
                                                     </table>
-                                                    <div class="form-group text-right">
-                                                        <button type="button" id="cancel-button"
-                                                            class="btn btn-secondary mr-1 btn-close"
-                                                            data-bs-dismiss="modal" aria-label="Close">
-                                                            <i class="fa fa-times"></i> Cancel
-                                                        </button>
-                                                        <button type="button" id="btn-submit"
-                                                            class="btn btn-primary ml-1">
-                                                            <i class="fa fa-save"></i> Simpan
-                                                        </button>
-                                                    </div>
                                                 </div>
+                                            </div>
+                                            <div class="d-flex justify-content-end mt-3" style="gap: 0.5rem;">
+                                                <button type="button" id="cancel-button"
+                                                    class="btn btn-secondary btn-close"
+                                                    data-bs-dismiss="modal" aria-label="Close"
+                                                    style="height: 36px; border-radius: 7px; font-weight: 600;">
+                                                    <i class="fa fa-times mr-1"></i>Cancel
+                                                </button>
+                                                <button type="button" id="btn-submit"
+                                                    class="btn btn-primary"
+                                                    style="height: 36px; border-radius: 7px; font-weight: 700;">
+                                                    <i class="fa fa-save mr-1"></i>Simpan
+                                                </button>
                                             </div>
                                         </div>
                                     </div>

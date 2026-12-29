@@ -818,9 +818,10 @@
         .kasir-filter-drawer .form-control,
         .kasir-filter-drawer .input-group-text,
         .kasir-filter-drawer .btn {
-            height: 34px !important;
+            height: 38px !important;
+            min-height: 38px !important;
             font-size: 0.82rem !important;
-            border-radius: 6px !important;
+            border-radius: 7px !important;
             display: inline-flex;
             align-items: center;
         }
@@ -828,7 +829,7 @@
         .kasir-filter-drawer .input-group > .input-group-prepend > .input-group-text {
             border-top-right-radius: 0 !important;
             border-bottom-right-radius: 0 !important;
-            padding: 0 0.65rem;
+            padding: 0 0.7rem;
             background: #f1f5f9;
             border-color: #cbd5e1;
             color: #475569;
@@ -849,8 +850,8 @@
 
         .kasir-select-trigger {
             width: 100%;
-            height: 34px;
-            padding: 0 0.65rem;
+            height: 38px;
+            padding: 0 0.7rem;
             background: #ffffff;
             border: 1px solid #cbd5e1;
             border-radius: 6px;

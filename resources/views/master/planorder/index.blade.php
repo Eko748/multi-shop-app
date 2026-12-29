@@ -462,7 +462,8 @@
         .po-filter-form .form-control,
         .po-filter-form .input-group-text,
         .po-filter-form .btn {
-            height: 36px !important;
+            height: 38px !important;
+            min-height: 38px !important;
             font-size: 0.82rem !important;
             border-radius: 7px !important;
             display: inline-flex;
@@ -473,7 +474,7 @@
             width: 250px;
             flex-wrap: nowrap;
             margin: 0 !important;
-            height: 36px !important;
+            height: 38px !important;
             align-items: stretch;
         }
 

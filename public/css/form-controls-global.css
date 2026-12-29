@@ -170,3 +170,75 @@ label.form-control-label,
     background-color: #059669 !important;
     border-radius: 6px;
 }
+
+/* ==========================================================================
+ * Global Filter Bar Alignment (#custom-filter, #daterange, #tb-filter, #tb-reset)
+ * Ensures identical 38px height and baseline alignment across all pages
+ * ========================================================================== */
+#custom-filter .input-group {
+    display: inline-flex;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    height: 38px !important;
+    margin-bottom: 0;
+    vertical-align: middle;
+}
+
+#custom-filter .input-group > .input-group-prepend,
+#custom-filter .input-group > .input-group-append {
+    display: flex;
+    align-items: stretch;
+    margin: 0 !important;
+}
+
+#custom-filter .input-group > .input-group-prepend > .input-group-text,
+#custom-filter .input-group > .input-group-append > .input-group-text {
+    height: 38px !important;
+    min-height: 38px !important;
+    line-height: 1 !important;
+    padding: 0 0.7rem !important;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#custom-filter .input-group > .form-control,
+#custom-filter .input-group > input#daterange,
+#custom-filter .input-group > input[name="daterange"] {
+    height: 38px !important;
+    min-height: 38px !important;
+    line-height: 1.4 !important;
+    box-sizing: border-box;
+    margin: 0 !important;
+}
+
+#custom-filter #tb-filter,
+#custom-filter #tb-reset,
+#tb-filter,
+#tb-reset {
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 0.9rem !important;
+    font-size: 0.82rem !important;
+    font-weight: 600;
+    line-height: 1 !important;
+    border-radius: 7px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.3rem;
+    white-space: nowrap;
+    margin: 0 !important;
+    vertical-align: middle;
+    box-sizing: border-box;
+}
+
+#custom-filter #tb-filter i,
+#custom-filter #tb-reset i,
+#tb-filter i,
+#tb-reset i {
+    margin: 0 !important;
+    line-height: 1 !important;
+    font-size: 0.8rem;
+}

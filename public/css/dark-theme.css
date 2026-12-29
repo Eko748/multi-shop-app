@@ -1606,6 +1606,51 @@ html.gss-dark .pbd-act-del {
     color: #fca5a5 !important;
 }
 
+/* Modal Tambah Pembelian Barang (Dark Mode) */
+html.gss-dark .pb-modal-panel {
+    background-color: #0f1b29 !important;
+    border-color: #243447 !important;
+}
+
+html.gss-dark .pb-stok-card,
+html.gss-dark .pb-level-card,
+html.gss-dark .pb-temp-wrap {
+    background-color: #111c2b !important;
+    border-color: #243447 !important;
+}
+
+html.gss-dark .pb-stok-head,
+html.gss-dark .pb-level-head,
+html.gss-dark .pb-temp-table thead th {
+    background-color: #162231 !important;
+    border-color: #243447 !important;
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .pb-stok-row {
+    background-color: #0f1b29 !important;
+    border-color: #1f2e40 !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .pb-stok-row.is-highlight {
+    background-color: rgba(16, 185, 129, 0.14) !important;
+    border-color: rgba(46, 205, 123, 0.35) !important;
+    color: #6ee7b7 !important;
+}
+
+html.gss-dark .pb-level-group .pb-level-pct {
+    background-color: rgba(16, 185, 129, 0.14) !important;
+    color: #6ee7b7 !important;
+    border-color: #2c3e52 !important;
+}
+
+html.gss-dark .pb-temp-table tfoot th {
+    background-color: rgba(16, 185, 129, 0.14) !important;
+    color: #6ee7b7 !important;
+    border-top-color: rgba(46, 205, 123, 0.35) !important;
+}
+
 /* ==========================================================================
    SHARED SHIMMER SKELETON (Dark Mode)
    ========================================================================== */

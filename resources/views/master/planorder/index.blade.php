@@ -518,17 +518,30 @@
             box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12) !important;
         }
 
+        .po-toko-wrap .select2-container--default .select2-selection--multiple {
+            position: relative;
+            padding: 3px 28px 3px 6px !important;
+        }
+
         .po-toko-wrap .select2-container--default .select2-selection--multiple .select2-selection__rendered {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 3px;
+            gap: 4px;
             padding: 0 !important;
+            margin: 0 !important;
+            list-style: none;
+        }
+
+        .po-toko-wrap .select2-container--default .select2-selection--multiple .select2-search--inline {
+            display: inline-flex;
+            align-items: center;
             margin: 0 !important;
         }
 
         .po-toko-wrap .select2-container--default .select2-selection--multiple .select2-search__field {
             margin: 0 !important;
+            padding: 0 2px !important;
             height: 24px !important;
             line-height: 24px !important;
             font-size: 0.82rem !important;
@@ -536,20 +549,76 @@
         }
 
         .po-toko-wrap .select2-container--default .select2-selection--multiple .select2-selection__choice {
+            position: relative !important;
+            display: inline-flex !important;
+            align-items: center !important;
             background: #ecfdf5 !important;
             border: 1px solid #a7f3d0 !important;
             color: #065f46 !important;
             border-radius: 5px !important;
-            font-size: 0.74rem !important;
-            font-weight: 600;
-            padding: 1px 6px !important;
+            font-size: 0.75rem !important;
+            font-weight: 600 !important;
+            line-height: 1.2 !important;
+            padding: 3px 7px 3px 22px !important;
             margin: 0 !important;
         }
 
+        .po-toko-wrap .select2-container--default .select2-selection--multiple .select2-selection__choice__display {
+            padding: 0 !important;
+            margin: 0 !important;
+            cursor: default;
+        }
+
         .po-toko-wrap .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+            position: absolute !important;
+            left: 0 !important;
+            top: 0 !important;
+            bottom: 0 !important;
+            width: 18px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
             color: #059669 !important;
-            margin-right: 4px !important;
-            font-weight: 700;
+            border: none !important;
+            border-right: 1px solid #a7f3d0 !important;
+            border-top-left-radius: 4px !important;
+            border-bottom-left-radius: 4px !important;
+            background: transparent !important;
+            font-size: 0.85rem !important;
+            font-weight: 700 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            cursor: pointer !important;
+        }
+
+        .po-toko-wrap .select2-container--default .select2-selection--multiple .select2-selection__choice__remove:hover {
+            background: #d1fae5 !important;
+            color: #065f46 !important;
+        }
+
+        .po-toko-wrap .select2-container--default .select2-selection--multiple .select2-selection__clear {
+            position: absolute !important;
+            right: 8px !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 18px !important;
+            height: 18px !important;
+            border-radius: 50% !important;
+            background: #e2e8f0 !important;
+            color: #475569 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            font-size: 13px !important;
+            line-height: 1 !important;
+            cursor: pointer !important;
+        }
+
+        .po-toko-wrap .select2-container--default .select2-selection--multiple .select2-selection__clear:hover {
+            background: #cbd5e1 !important;
+            color: #0f172a !important;
         }
 
         .po-footer {

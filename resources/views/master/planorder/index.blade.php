@@ -1195,6 +1195,16 @@
             );
         }
 
+        // Auto-focus langsung ke input search setiap Select2 dibuka
+        $(document).on('select2:open', function() {
+            setTimeout(() => {
+                const searchField = document.querySelector('.select2-container--open .select2-search__field');
+                if (searchField) {
+                    searchField.focus();
+                }
+            }, 0);
+        });
+
         async function initPageLoad() {
             await Promise.all([
                 setDynamicButton(),

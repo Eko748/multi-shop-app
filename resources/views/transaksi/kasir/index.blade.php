@@ -1445,6 +1445,16 @@
             initKasirUserSelect();
         });
 
+        // Auto-focus langsung ke input search setiap Select2 dibuka
+        $(document).on('select2:open', function() {
+            setTimeout(() => {
+                const searchField = document.querySelector('.select2-container--open .select2-search__field');
+                if (searchField) {
+                    searchField.focus();
+                }
+            }, 0);
+        });
+
         function toggleKasirFocus() {
             const isActive = document.body.classList.toggle('kasir-focus-mode');
             const btn = $('#btn-kasir-focus');

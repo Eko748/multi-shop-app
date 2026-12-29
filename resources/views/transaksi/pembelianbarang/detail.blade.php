@@ -486,7 +486,7 @@
                                 }
 
                                 body {
-                                    font-family: Arial, sans-serif;
+                                    font-family: 'Consolas', 'Courier New', monospace;
                                 }
 
                                 .label-container {
@@ -506,16 +506,19 @@
                                     margin-top: 0.5mm;
                                     margin-bottom: 0.5mm;
                                     margin-left: 2.5mm;
+                                    overflow: hidden;
                                 }
 
                                 .label-left {
                                     display: flex;
                                     flex-direction: column;
                                     align-items: center;
+                                    flex-shrink: 0;
                                 }
 
                                 .qr-text {
-                                    font-size: 5px;
+                                    font-family: 'Consolas', 'Courier New', monospace;
+                                    font-size: 4.5px;
                                     max-width: 16mm;
                                     white-space: nowrap;
                                     overflow: hidden;
@@ -535,18 +538,26 @@
                                     flex-direction: column;
                                     justify-content: space-between;
                                     height: 100%;
+                                    width: 17mm;
+                                    overflow: hidden;
                                     margin-top: 0.5mm;
+                                    font-family: 'Consolas', 'Courier New', monospace;
                                 }
 
                                 .label-name {
-                                    font-size: 10px;
-                                    line-height: 1.2;
+                                    font-family: 'Consolas', 'Courier New', monospace;
+                                    font-size: 7px;
+                                    line-height: 1.15;
                                     font-weight: bold;
+                                    word-break: break-word;
+                                    overflow-wrap: anywhere;
                                 }
 
                                 .label-date {
-                                    font-size: 8px;
-                                    max-width: 16mm;
+                                    font-family: 'Consolas', 'Courier New', monospace;
+                                    font-size: 6.5px;
+                                    line-height: 1.1;
+                                    max-width: 17mm;
                                     white-space: nowrap;
                                     overflow: hidden;
                                     text-overflow: ellipsis;
@@ -764,7 +775,7 @@
                                 }
 
                                 body {
-                                    font-family: Arial, sans-serif;
+                                    font-family: 'Consolas', 'Courier New', monospace;
                                 }
 
                                 .label-container {
@@ -784,16 +795,19 @@
                                     margin-top: 0.5mm;
                                     margin-bottom: 0.5mm;
                                     margin-left: 2.5mm;
+                                    overflow: hidden;
                                 }
 
                                 .label-left {
                                     display: flex;
                                     flex-direction: column;
                                     align-items: center;
+                                    flex-shrink: 0;
                                 }
 
                                 .qr-text {
-                                    font-size: 5px;
+                                    font-family: 'Consolas', 'Courier New', monospace;
+                                    font-size: 4.5px;
                                     max-width: 16mm;
                                     white-space: nowrap;
                                     overflow: hidden;
@@ -813,18 +827,26 @@
                                     flex-direction: column;
                                     justify-content: space-between;
                                     height: 100%;
+                                    width: 17mm;
+                                    overflow: hidden;
                                     margin-top: 0.5mm;
+                                    font-family: 'Consolas', 'Courier New', monospace;
                                 }
 
                                 .label-name {
-                                    font-size: 10px;
-                                    line-height: 1.2;
+                                    font-family: 'Consolas', 'Courier New', monospace;
+                                    font-size: 7px;
+                                    line-height: 1.15;
                                     font-weight: bold;
+                                    word-break: break-word;
+                                    overflow-wrap: anywhere;
                                 }
 
                                 .label-date {
-                                    font-size: 8px;
-                                    max-width: 16mm;
+                                    font-family: 'Consolas', 'Courier New', monospace;
+                                    font-size: 6.5px;
+                                    line-height: 1.1;
+                                    max-width: 17mm;
                                     white-space: nowrap;
                                     overflow: hidden;
                                     text-overflow: ellipsis;

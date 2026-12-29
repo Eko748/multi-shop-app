@@ -1107,6 +1107,7 @@
                                 <select name="limitPage" id="limitPage" class="form-control kasir-limit-select"
                                     title="Jumlah data per halaman">
                                     <option value="10" selected>10</option>
+                                    <option value="15">15</option>
                                     <option value="20">20</option>
                                     <option value="30">30</option>
                                     <option value="50">50</option>

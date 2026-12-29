@@ -101,40 +101,139 @@
     gap: 0.25rem;
 }
 
-/* Compact Action Buttons inside Jurnal Tables */
+/* Compact Modern Action Buttons inside Jurnal Tables
+   (neutralizes legacy button-action.css absolute positioning & red ::after bar) */
 .jurnal-page .action_button {
+    width: auto !important;
+    min-width: 0 !important;
     height: 28px !important;
-    padding: 0 0.55rem !important;
+    padding: 0 0.6rem !important;
+    margin: 0 !important;
     border-radius: 6px !important;
+    border: 1px solid #cbd5e1 !important;
+    background-color: #f8fafc !important;
     font-size: 0.72rem !important;
     font-weight: 600 !important;
     display: inline-flex !important;
+    flex-direction: row-reverse !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 0.35rem !important;
     line-height: 1 !important;
     box-shadow: none !important;
+    position: relative !important;
+    overflow: visible !important;
+    white-space: nowrap !important;
+    transition: all 0.15s ease !important;
 }
 
-.jurnal-page .action_button > span,
-.jurnal-page .action_button > .icon {
+.jurnal-page .action_button span,
+.jurnal-page .action_button .icon {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    left: auto !important;
+    right: auto !important;
+    top: auto !important;
+    opacity: 1 !important;
+    transform: none !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     line-height: 1 !important;
     margin: 0 !important;
     padding: 0 !important;
-    height: auto !important;
+    text-transform: none !important;
+    font-size: 0.73rem !important;
+    transition: none !important;
 }
 
-.jurnal-page .action_button > .icon::before {
+.jurnal-page .action_button span::after,
+.jurnal-page .action_button span::before,
+.jurnal-page .action_button .icon::after,
+.jurnal-page .action_button .icon::before {
     display: none !important;
+    content: none !important;
 }
 
-.jurnal-page .action_button .icon i {
+.jurnal-page .action_button .icon i,
+.jurnal-page .action_button .icon .fa {
     font-size: 0.76rem !important;
     line-height: 1 !important;
     margin: 0 !important;
+    vertical-align: middle !important;
+}
+
+.jurnal-page .action_button:hover span {
+    left: auto !important;
+    opacity: 1 !important;
+}
+
+.jurnal-page .action_button:hover .icon {
+    width: auto !important;
+}
+
+.jurnal-page .action_button:hover .icon .fa {
+    font-size: 0.76rem !important;
+}
+
+/* Color-coded button variants for Jurnal tables */
+.jurnal-page .action_button.detail-data {
+    background-color: #f0f9ff !important;
+    border-color: #bae6fd !important;
+    color: #0369a1 !important;
+}
+.jurnal-page .action_button.detail-data:hover {
+    background-color: #0284c7 !important;
+    border-color: #0284c7 !important;
+    color: #ffffff !important;
+}
+.jurnal-page .action_button.detail-data:hover span,
+.jurnal-page .action_button.detail-data:hover .icon,
+.jurnal-page .action_button.detail-data:hover .icon i {
+    color: #ffffff !important;
+}
+
+.jurnal-page .action_button.hapus-data {
+    background-color: #fef2f2 !important;
+    border-color: #fecaca !important;
+    color: #b91c1c !important;
+}
+.jurnal-page .action_button.hapus-data:hover {
+    background-color: #dc2626 !important;
+    border-color: #dc2626 !important;
+    color: #ffffff !important;
+}
+.jurnal-page .action_button.hapus-data:hover span,
+.jurnal-page .action_button.hapus-data:hover .icon,
+.jurnal-page .action_button.hapus-data:hover .icon i {
+    color: #ffffff !important;
+}
+
+.jurnal-page .action_button.edit-data,
+.jurnal-page .action_button.bayar-data {
+    background-color: #fffbeb !important;
+    border-color: #fde68a !important;
+    color: #b45309 !important;
+}
+.jurnal-page .action_button.edit-data:hover,
+.jurnal-page .action_button.bayar-data:hover {
+    background-color: #d97706 !important;
+    border-color: #d97706 !important;
+    color: #ffffff !important;
+}
+.jurnal-page .action_button.edit-data:hover span,
+.jurnal-page .action_button.edit-data:hover .icon,
+.jurnal-page .action_button.edit-data:hover .icon i,
+.jurnal-page .action_button.bayar-data:hover span,
+.jurnal-page .action_button.bayar-data:hover .icon,
+.jurnal-page .action_button.bayar-data:hover .icon i {
+    color: #ffffff !important;
+}
+
+.jurnal-page .action_button:not(.detail-data):not(.hapus-data):not(.edit-data):not(.bayar-data):hover {
+    background-color: #e2e8f0 !important;
+    border-color: #94a3b8 !important;
 }
 
 /* Modals across Jurnal Keuangan pages */

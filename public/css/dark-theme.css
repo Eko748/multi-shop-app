@@ -1816,6 +1816,72 @@ html.gss-dark .rm-act-del {
 }
 
 /* ==========================================================================
+   LAPORAN KEUANGAN: NERACA, ARUS KAS, LABA RUGI (.lk-*, .ak-*, .labarugi-*)
+   ========================================================================== */
+html.gss-dark .lk-card,
+html.gss-dark .labarugi-card {
+    background-color: #111c2b !important;
+    border-color: #1f2e40 !important;
+}
+
+html.gss-dark .lk-toolbar {
+    background-color: #111c2b !important;
+    border-bottom-color: #1f2e40 !important;
+}
+
+html.gss-dark .lk-period-badge {
+    background-color: #162231 !important;
+    border-color: #2c3e52 !important;
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .lk-period-badge .text-primary {
+    color: #34d399 !important;
+}
+
+html.gss-dark .lk-filter-drawer {
+    background-color: #0e1824 !important;
+    border-bottom-color: #1f2e40 !important;
+}
+
+html.gss-dark #listData td,
+html.gss-dark #listData th,
+html.gss-dark .ak-table tbody td,
+html.gss-dark .labarugi-table td,
+html.gss-dark .labarugi-table th {
+    border-color: #1f2e40 !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark #listData .kategori-data td:nth-child(4) {
+    background-color: #0e1824 !important;
+    border-color: #2c3e52 !important;
+}
+
+html.gss-dark #listData tr:hover td:nth-child(1),
+html.gss-dark #listData tr:hover td:nth-child(2),
+html.gss-dark #listData tr:hover td:nth-child(3),
+html.gss-dark #listData tr:hover td:nth-child(5),
+html.gss-dark #listData tr:hover td:nth-child(6),
+html.gss-dark #listData tr:hover td:nth-child(7),
+html.gss-dark .ak-table tbody tr:hover td,
+html.gss-dark .labarugi-table tbody tr:hover td {
+    background-color: #172738 !important;
+}
+
+html.gss-dark .table-neraca .toggle-child {
+    background-color: #162231 !important;
+    border-color: #2c3e52 !important;
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .table-neraca .toggle-child:hover {
+    background-color: rgba(16, 185, 129, 0.16) !important;
+    border-color: #2ecd7b !important;
+    color: #6ee7b7 !important;
+}
+
+/* ==========================================================================
    SHARED SHIMMER SKELETON (Dark Mode)
    ========================================================================== */
 html.gss-dark .kasir-skel,
@@ -1823,7 +1889,8 @@ html.gss-dark .po-skel,
 html.gss-dark .pb-skel,
 html.gss-dark .pbd-skel,
 html.gss-dark .pg-skel,
-html.gss-dark .rm-skel {
+html.gss-dark .rm-skel,
+html.gss-dark .lk-skel {
     background: linear-gradient(90deg, #1b2a3c 25%, #263950 50%, #1b2a3c 75%) !important;
     background-size: 200% 100% !important;
 }

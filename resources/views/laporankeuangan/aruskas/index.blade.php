@@ -11,17 +11,76 @@
     <link rel="stylesheet" href="{{ asset('css/flatpickr.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/month-select.css') }}">
     <style>
-        .th-data {
-            width: 160px;
+        .lk-page > .pcoded-content { padding-top: 10px !important; }
+        .lk-page .page-header { margin-top: 6px !important; margin-bottom: 10px !important; padding: 4px 0 !important; }
+
+        .lk-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
         }
 
-        .td-data {
-            width: 100px;
+        .lk-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.7rem 1rem;
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            flex-wrap: wrap;
         }
 
-        .data-total {
-            min-width: 140px;
+        .lk-toolbar-left,
+        .lk-toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
         }
+
+        .lk-period-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.38rem 0.75rem;
+            border-radius: 7px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            font-size: 0.82rem;
+            color: #334155;
+            line-height: 1.2;
+        }
+
+        .lk-period-badge .text-primary { color: #059669 !important; font-weight: 700; }
+
+        .lk-search-wrap {
+            position: relative;
+            width: 230px;
+        }
+
+        .lk-search-wrap i {
+            position: absolute;
+            left: 0.7rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 0.78rem;
+            pointer-events: none;
+        }
+
+        .lk-search-wrap .form-control { padding-left: 2rem !important; width: 100%; }
+
+        .lk-filter-drawer {
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0.65rem 1rem;
+        }
+
+        .th-data { min-width: 128px; }
+        .td-data { width: 100px; }
+        .data-total { min-width: 128px; }
 
         .table-responsive {
             max-height: none !important;
@@ -29,91 +88,112 @@
             overflow-x: auto;
         }
 
+        .ak-table {
+            font-size: 0.8rem;
+            font-variant-numeric: tabular-nums;
+            margin: 0 !important;
+        }
+
+        .ak-table thead th {
+            padding: 0.42rem 0.55rem !important;
+            font-size: 0.72rem;
+            letter-spacing: 0.02em;
+            vertical-align: middle !important;
+        }
+
+        .ak-table tbody td {
+            padding: 0.42rem 0.55rem !important;
+            vertical-align: middle !important;
+            border-color: #e2e8f0;
+        }
+
+        .ak-table tbody tr:hover td {
+            background-color: #f0fdf4 !important;
+        }
+
+        /* Softer, easier-to-read semantic header tones */
+        .ak-table thead th.bg-info { background-color: #0284c7 !important; border-color: #0369a1 !important; }
+        .ak-table thead th.bg-success { background-color: #059669 !important; border-color: #047857 !important; }
+        .ak-table thead th.bg-warning { background-color: #d97706 !important; border-color: #b45309 !important; color: #ffffff !important; }
+        .ak-table thead th.bg-danger { background-color: #dc2626 !important; border-color: #b91c1c !important; }
+
         #bulan_tahun[readonly] {
-            background-color: white !important;
-            cursor: pointer !important;
-            color: inherit !important;
+            background-color: #ffffff;
+            cursor: pointer;
+            color: inherit;
+        }
+
+        .lk-skel {
+            display: inline-block;
+            height: 14px;
+            border-radius: 5px;
+            background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+            background-size: 200% 100%;
+            animation: lk-shimmer 1.2s ease-in-out infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes lk-shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
         }
     </style>
 @endsection
 
 @section('content')
-    <div class="pcoded-main-container">
+    <div class="pcoded-main-container lk-page">
         <div class="pcoded-content pt-1 mt-1">
             @include('components.breadcrumbs')
             <div class="row">
                 <div class="col-xl-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <div class="row">
-                                <div class="col-12 col-xl-6 col-lg-8">
-                                    <div class="row align-items-center">
-                                        <div class="col-12 col-xl-3 col-lg-4 mb-2">
-                                            <button class="btn-dynamic btn btn-outline-primary w-100" type="button"
-                                                data-toggle="collapse" data-target="#filter-collapse" aria-expanded="false"
-                                                aria-controls="filter-collapse">
-                                                <i class="fa fa-filter"></i> Filter
-                                            </button>
-                                        </div>
-                                        <div class="col-12 col-xl-9 col-lg-8 mb-2">
-                                            <span id="time-report" class="font-weight-bold"></span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-12 col-xl-6 col-lg-4">
-                                    <div class="row justify-content-end">
-                                        <div class="col-12 col-xl-4 col-lg-6">
-                                            <input id="tb-search" class="tb-search form-control mb-2 mb-lg-0" type="search"
-                                                name="search" placeholder="Cari Data" aria-label="search">
-                                        </div>
-                                    </div>
+                    <div class="card lk-card m-0">
+                        <div class="lk-toolbar">
+                            <div class="lk-toolbar-left">
+                                <button class="btn-dynamic btn btn-outline-primary font-weight-bold" type="button"
+                                    data-toggle="collapse" data-target="#filter-collapse" aria-expanded="false"
+                                    aria-controls="filter-collapse" style="height: 38px; border-radius: 7px; display: inline-flex; align-items: center; gap: 0.35rem;">
+                                    <i class="fa fa-filter"></i> Filter
+                                </button>
+                                <span id="time-report" class="lk-period-badge font-weight-bold"></span>
+                            </div>
+                            <div class="lk-toolbar-right">
+                                <div class="lk-search-wrap">
+                                    <i class="fa fa-search"></i>
+                                    <input id="tb-search" class="tb-search form-control" type="search"
+                                        name="search" placeholder="Cari kategori / item..." aria-label="search">
                                 </div>
                             </div>
                         </div>
                         <div class="content">
                             <div class="card-body p-0">
-                                <div class="collapse mt-2" id="filter-collapse">
-                                    <form id="custom-filter">
-                                        <div class="row">
-                                            <div class="col-12 col-xl-8 col-lg-8">
-                                                <div class="row mx-2">
-                                                    <div class="col-12 col-xl-4 col-lg-4 mb-2">
-                                                        <input type="text" id="bulan_tahun" class="form-control"
-                                                            placeholder="Pilih Bulan & Tahun" readonly>
-                                                    </div>
-                                                    <div class="col-12 col-xl-4 col-lg-4 mb-2">
-                                                        <select name="f_toko" id="f_toko" class="form-control"
-                                                            data-placeholder="Pilih Toko"></select>
-                                                    </div>
-                                                    <!-- FILTER KATEGORI BARU -->
-                                                    <div class="col-12 col-xl-4 col-lg-4 mb-2">
-                                                        <select name="f_kategori" id="f_kategori" class="form-control"
-                                                            data-placeholder="Pilih Kategori">
-                                                        </select>
-                                                    </div>
-                                                </div>
+                                <div class="collapse" id="filter-collapse">
+                                    <div class="lk-filter-drawer">
+                                        <form id="custom-filter" class="d-flex flex-wrap align-items-center" style="gap: 0.5rem;">
+                                            <div style="width: 210px;">
+                                                <input type="text" id="bulan_tahun" class="form-control"
+                                                    placeholder="Pilih Bulan & Tahun" readonly>
                                             </div>
-                                            <div class="col-12 col-xl-4 col-lg-4">
-                                                <div class="row mx-2 justify-content-end">
-                                                    <div class="col-6 col-xl-6 col-lg-6 mb-2 text-end">
-                                                        <button form="custom-filter" class="btn btn-info w-100"
-                                                            id="tb-filter" type="submit">
-                                                            <i class="fa fa-magnifying-glass mr-2"></i>Cari
-                                                        </button>
-                                                    </div>
-                                                    <div class="col-6 col-xl-6 col-lg-6 mb-2 text-end">
-                                                        <button type="button" class="btn btn-secondary w-100"
-                                                            id="tb-reset">
-                                                            <i class="fa fa-rotate mr-2"></i>Reset
-                                                        </button>
-                                                    </div>
-                                                </div>
+                                            <div style="width: 210px;">
+                                                <select name="f_toko" id="f_toko" class="form-control"
+                                                    data-placeholder="Pilih Toko"></select>
                                             </div>
-                                        </div>
-                                    </form>
+                                            <div style="width: 210px;">
+                                                <select name="f_kategori" id="f_kategori" class="form-control"
+                                                    data-placeholder="Pilih Kategori"></select>
+                                            </div>
+                                            <div class="d-flex align-items-center">
+                                                <button form="custom-filter" class="btn btn-info" id="tb-filter" type="submit">
+                                                    <i class="fa fa-magnifying-glass"></i>Cari
+                                                </button>
+                                                <button type="button" class="btn btn-secondary" id="tb-reset">
+                                                    <i class="fa fa-rotate"></i>Reset
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
                                 </div>
                                 <div class="table-responsive">
-                                    <table class="table table-bordered table-striped m-0">
+                                    <table class="table table-bordered table-striped ak-table m-0">
                                         <thead>
                                             <tr class="tb-head" id="head-table">
                                                 <th class="text-center text-nowrap align-middle" rowspan="5">No</th>
@@ -274,7 +354,27 @@
             if (!isAppend) {
                 // Jika render/filter baru, hitung skip berdasarkan page (atau reset ke 0 jika page 1)
                 skipCount = (page - 1) * limit;
-                $('#listData').html(loadingData());
+                let skelRows = '';
+                for (let i = 0; i < 8; i++) {
+                    skelRows += `
+                        <tr>
+                            <td class="text-center"><span class="lk-skel" style="width:18px;"></span></td>
+                            <td><span class="lk-skel" style="width:92px;"></span></td>
+                            <td><span class="lk-skel" style="width:42px;"></span></td>
+                            <td><span class="lk-skel" style="width:86px;"></span></td>
+                            <td><span class="lk-skel" style="width:76px;"></span></td>
+                            <td class="text-right"><span class="lk-skel" style="width:74px;"></span></td>
+                            <td class="text-right"><span class="lk-skel" style="width:68px;"></span></td>
+                            <td class="text-right"><span class="lk-skel" style="width:68px;"></span></td>
+                            <td class="text-right"><span class="lk-skel" style="width:68px;"></span></td>
+                            <td class="text-right"><span class="lk-skel" style="width:68px;"></span></td>
+                            <td class="text-right"><span class="lk-skel" style="width:68px;"></span></td>
+                            <td class="text-right"><span class="lk-skel" style="width:68px;"></span></td>
+                            <td class="text-right"><span class="lk-skel" style="width:68px;"></span></td>
+                            <td class="text-right"><span class="lk-skel" style="width:68px;"></span></td>
+                        </tr>`;
+                }
+                $('#listData').html(skelRows);
             } else {
                 // Jika scroll (isAppend = true), loader di-append di bawah tabel
                 $('#listData').append(`

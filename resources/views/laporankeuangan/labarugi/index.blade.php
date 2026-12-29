@@ -10,25 +10,73 @@
     <link rel="stylesheet" href="{{ asset('css/flatpickr.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/month-select.css') }}">
     <style>
+        .lk-page > .pcoded-content { padding-top: 10px !important; }
+        .lk-page .page-header { margin-top: 6px !important; margin-bottom: 10px !important; padding: 4px 0 !important; }
+
+        .lk-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+        }
+
+        .lk-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.7rem 1rem;
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+        }
+
+        .lk-period-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.38rem 0.75rem;
+            border-radius: 7px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            font-size: 0.82rem;
+            color: #334155;
+            line-height: 1.2;
+        }
+
+        .lk-period-badge .text-primary { color: #059669 !important; font-weight: 700; }
+
         #bulan_tahun[readonly] {
-            background-color: white !important;
-            cursor: pointer !important;
-            color: inherit !important;
+            background-color: #ffffff;
+            cursor: pointer;
+            color: inherit;
         }
 
         .labarugi-card {
             width: 100%;
-            max-width: 780px;
+            max-width: 820px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
         }
 
         .labarugi-table {
             width: 100%;
             table-layout: auto;
+            font-size: 0.85rem;
+            font-variant-numeric: tabular-nums;
+            margin: 0 !important;
         }
 
-        .labarugi-table .space-blank {
-            width: 24px;
+        .labarugi-table td,
+        .labarugi-table th {
+            padding: 0.52rem 0.75rem;
+            border-color: #e2e8f0;
+            vertical-align: middle;
         }
+
+        .labarugi-table .space-blank { width: 24px; }
 
         .labarugi-table td:nth-child(2) {
             word-break: break-word;
@@ -37,68 +85,67 @@
 
         .labarugi-table td:nth-child(3) {
             white-space: nowrap;
-            min-width: 110px;
+            min-width: 130px;
+            font-weight: 600;
+        }
+
+        .labarugi-table tbody tr:hover td {
+            background-color: #f0fdf4;
+        }
+
+        .lk-skel {
+            display: inline-block;
+            height: 14px;
+            border-radius: 5px;
+            background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+            background-size: 200% 100%;
+            animation: lk-shimmer 1.2s ease-in-out infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes lk-shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
         }
 
         @media (max-width: 575.98px) {
             .labarugi-table td,
-            .labarugi-table th {
-                padding: 0.45rem 0.5rem;
-                font-size: 0.875rem;
-            }
-
-            .labarugi-table .space-blank {
-                width: 12px;
-                padding-left: 4px;
-                padding-right: 4px;
-            }
+            .labarugi-table th { padding: 0.45rem 0.5rem; font-size: 0.82rem; }
+            .labarugi-table .space-blank { width: 12px; padding-left: 4px; padding-right: 4px; }
         }
     </style>
 @endsection
 
 @section('content')
-    <div class="pcoded-main-container">
+    <div class="pcoded-main-container lk-page">
         <div class="pcoded-content pt-1 mt-1">
             @include('components.breadcrumbs')
             <div class="row">
                 <div class="col-xl-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <div class="row">
-                                <div class="col-12 col-xl-6 col-lg-4 mb-2">
-                                    <span id="time-report" class="font-weight-bold"></span>
+                    <div class="card lk-card m-0">
+                        <div class="lk-toolbar">
+                            <span id="time-report" class="lk-period-badge font-weight-bold"></span>
+                            <form id="custom-filter" class="d-flex align-items-center flex-wrap" style="gap: 0.45rem;">
+                                <input type="text" id="bulan_tahun" class="form-control" style="width: 200px;"
+                                    placeholder="Pilih Bulan & Tahun" readonly>
+                                <div class="d-flex align-items-center">
+                                    <button form="custom-filter" class="btn btn-info" id="tb-filter" type="submit">
+                                        <i class="fa fa-magnifying-glass"></i>Cari
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" id="tb-reset">
+                                        <i class="fa fa-rotate"></i>Reset
+                                    </button>
                                 </div>
-                                <div class="col-12 col-xl-6 col-lg-8 mb-2">
-                                    <form id="custom-filter" class="row justify-content-end">
-                                        <div class="col-12 col-xl-6 col-lg-6 mb-2">
-                                            <input type="text" id="bulan_tahun" class="form-control"
-                                                placeholder="Pilih Bulan & Tahun" readonly>
-                                        </div>
-                                        <div class="col-6 col-xl-3 col-lg-3">
-                                            <button form="custom-filter" class="btn btn-info w-100" id="tb-filter"
-                                                type="submit">
-                                                <i class="fa fa-magnifying-glass mr-2"></i>Cari
-                                            </button>
-                                        </div>
-                                        <div class="col-6 col-xl-3 col-lg-3">
-                                            <button type="button" class="btn btn-secondary w-100" id="tb-reset">
-                                                <i class="fa fa-rotate mr-2"></i>Reset
-                                            </button>
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
+                            </form>
                         </div>
-                        <div class="content">
+                        <div class="content py-3 px-2">
                             <div class="d-flex justify-content-center">
-                                <div class="card labarugi-card">
-                                    <div class="card-body p-2">
-                                        <div class="table-responsive">
-                                            <table class="table table-bordered table-striped m-0 labarugi-table">
-                                                <tbody id="listData">
-                                                </tbody>
-                                            </table>
-                                        </div>
+                                <div class="card labarugi-card m-0">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered labarugi-table">
+                                            <tbody id="listData">
+                                            </tbody>
+                                        </table>
                                     </div>
                                 </div>
                             </div>
@@ -192,7 +239,16 @@
         }
 
         async function getListData(limit = 10, page = 1, ascending = 0, search = '', customFilter = {}) {
-            $('#listData').html(loadingData());
+            let skelRows = '';
+            for (let i = 0; i < 8; i++) {
+                skelRows += `
+                    <tr>
+                        <td class="space-blank"></td>
+                        <td><span class="lk-skel" style="width:${160 + (i % 3) * 45}px;"></span></td>
+                        <td class="text-right"><span class="lk-skel" style="width:96px;"></span></td>
+                    </tr>`;
+            }
+            $('#listData').html(skelRows);
 
             let filterParams = {};
 

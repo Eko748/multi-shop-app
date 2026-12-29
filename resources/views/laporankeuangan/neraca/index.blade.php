@@ -10,34 +10,94 @@
     <link rel="stylesheet" href="{{ asset('css/flatpickr.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/month-select.css') }}">
     <style>
-        #bulan_tahun[readonly] {
-            background-color: white !important;
-            cursor: pointer !important;
-            color: inherit !important;
+        .lk-page > .pcoded-content { padding-top: 10px !important; }
+        .lk-page .page-header { margin-top: 6px !important; margin-bottom: 10px !important; padding: 4px 0 !important; }
+
+        .lk-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
         }
 
-        .space-blank {
-            width: 30px;
+        .lk-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.7rem 1rem;
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            flex-wrap: wrap;
         }
+
+        .lk-toolbar-left,
+        .lk-toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .lk-period-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.38rem 0.75rem;
+            border-radius: 7px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            font-size: 0.82rem;
+            color: #334155;
+            line-height: 1.2;
+        }
+
+        .lk-period-badge .text-primary { color: #059669 !important; font-weight: 700; }
+
+        .lk-toolbar .btn {
+            height: 38px;
+            border-radius: 7px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0 0.85rem;
+            margin: 0 !important;
+        }
+
+        #bulan_tahun[readonly] {
+            background-color: #ffffff;
+            cursor: pointer;
+            color: inherit;
+        }
+
+        .space-blank { width: 28px; }
 
         #listData {
             width: 100%;
             min-width: 860px;
             table-layout: fixed;
-            border-collapse: collapse;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 0.84rem;
+            font-variant-numeric: tabular-nums;
         }
 
         #listData td,
         #listData th {
-            padding: 8px;
-            border: 1px solid #dee2e6;
-            vertical-align: top;
+            padding: 0.5rem 0.65rem;
+            border-right: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: middle;
         }
 
         #listData .kategori-data td:nth-child(1),
         #listData .kategori-data td:nth-child(5) {
             width: 5%;
             white-space: nowrap;
+            color: #64748b;
+            font-weight: 600;
         }
 
         #listData .kategori-data td:nth-child(2),
@@ -52,111 +112,124 @@
             width: 14%;
             white-space: nowrap;
             text-align: right;
+            font-weight: 600;
         }
 
         #listData .kategori-data td:nth-child(4) {
             width: 4%;
+            background: #f8fafc;
+            border-left: 1px solid #cbd5e1;
+            border-right: 1px solid #cbd5e1;
+        }
+
+        #listData tr:hover td:nth-child(1),
+        #listData tr:hover td:nth-child(2),
+        #listData tr:hover td:nth-child(3),
+        #listData tr:hover td:nth-child(5),
+        #listData tr:hover td:nth-child(6),
+        #listData tr:hover td:nth-child(7) {
+            background-color: #f0fdf4;
+        }
+
+        .table-neraca td { vertical-align: middle; }
+        .table-neraca .cell-wrap.invisible { visibility: hidden; }
+        .table-neraca .child-code { font-weight: 600; opacity: .7; margin-right: .35rem; }
+
+        .table-neraca .toggle-child {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            background: #f8fafc;
+            color: #334155;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .table-neraca .toggle-child:hover {
+            background: #ecfdf5;
+            border-color: #059669;
+            color: #059669;
+        }
+
+        .table-neraca .toggle-child .chev { font-size: .78rem; line-height: 1; }
+        .table-neraca .indent { padding-left: 1.25rem; }
+
+        .lk-skel {
+            display: inline-block;
+            height: 14px;
+            border-radius: 5px;
+            background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+            background-size: 200% 100%;
+            animation: lk-shimmer 1.2s ease-in-out infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes lk-shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
         }
 
         @media (max-width: 991.98px) {
             #listData td,
-            #listData th {
-                padding: 6px;
-                font-size: 0.875rem;
-            }
+            #listData th { padding: 6px; font-size: 0.82rem; }
         }
-
-        /* ===== Neraca table helpers ===== */
-        .table-neraca td {
-            vertical-align: middle;
-        }
-
-        .table-neraca .cell-wrap.invisible {
-            visibility: hidden;
-        }
-
-        /* sembunyikan konten tanpa mengubah layout */
-        .table-neraca .child-code {
-            font-weight: 600;
-            opacity: .7;
-            margin-right: .35rem;
-        }
-
-        .table-neraca .toggle-child {
-            border: 0;
-            background: transparent;
-            cursor: pointer;
-        }
-
-        .table-neraca .toggle-child .chev {
-            font-size: .9rem;
-        }
-
-        .table-neraca .indent {
-            padding-left: 1.25rem;
-        }
-
-        /* geser turunan */
     </style>
 @endsection
 
 @section('content')
-    <div class="pcoded-main-container">
+    <div class="pcoded-main-container lk-page">
         <div class="pcoded-content pt-1 mt-1">
             @include('components.breadcrumbs')
             <div class="row">
                 <div class="col-xl-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <div class="row align-items-center">
-                                <div class="col-12 col-xl-6 col-lg-4 mb-2">
-                                    <span id="time-report" class="font-weight-bold"></span>
-                                    <br>
-                                    <a href="{{ route('laporankeuangan.neraca.penyesuaian.index') }}"
-                                        class="btn btn-primary btn-md mt-2" title="Tambah Data Penyesuaian Neraca">
-                                        <i class="fa fa-circle-plus"></i>
-                                        <span class="d-none d-sm-inline">Penyesuaian Neraca</span>
-                                    </a>
-                                </div>
-                                <div class="col-12 col-xl-6 col-lg-8 mb-2">
-                                    <form id="custom-filter" class="d-flex justify-content-end align-items-center flex-wrap"
-                                        style="gap:0.5rem">
-                                        <input type="text" id="bulan_tahun" class="form-control flex-grow-1 flex-lg-grow-0" style="min-width:180px;max-width:240px"
-                                            placeholder="Pilih Bulan & Tahun" readonly>
+                    <div class="card lk-card m-0">
+                        <div class="lk-toolbar">
+                            <div class="lk-toolbar-left">
+                                <span id="time-report" class="lk-period-badge font-weight-bold"></span>
+                                <a href="{{ route('laporankeuangan.neraca.penyesuaian.index') }}"
+                                    class="btn btn-primary" title="Tambah Data Penyesuaian Neraca">
+                                    <i class="fa fa-circle-plus"></i>
+                                    <span class="d-none d-sm-inline">Penyesuaian</span>
+                                </a>
+                            </div>
+                            <div class="lk-toolbar-right">
+                                <form id="custom-filter" class="d-flex justify-content-end align-items-center flex-wrap"
+                                    style="gap:0.45rem">
+                                    <input type="text" id="bulan_tahun" class="form-control" style="width:190px;"
+                                        placeholder="Pilih Bulan & Tahun" readonly>
 
-                                        <button class="btn btn-info" id="tb-filter" type="submit">
-                                            <i class="fa fa-magnifying-glass mr-2"></i>Cari
-                                        </button>
+                                    <button class="btn btn-info" id="tb-filter" type="submit">
+                                        <i class="fa fa-magnifying-glass"></i>Cari
+                                    </button>
 
-                                        <button type="button" class="btn btn-secondary" id="tb-reset">
-                                            <i class="fa fa-rotate mr-2"></i>Reset
-                                        </button>
+                                    <button type="button" class="btn btn-secondary" id="tb-reset">
+                                        <i class="fa fa-rotate"></i>Reset
+                                    </button>
 
-                                        <button type="button" class="btn btn-danger" onclick="exportPDF()">
-                                            <i class="fa fa-file-pdf mr-2"></i>PDF
-                                        </button>
+                                    <button type="button" class="btn btn-danger" onclick="exportPDF()">
+                                        <i class="fa fa-file-pdf"></i>PDF
+                                    </button>
 
-                                        <button type="button" class="btn btn-success" onclick="exportExcel()">
-                                            <i class="fa fa-file-excel mr-2"></i>Excel
-                                        </button>
-                                    </form>
-                                </div>
+                                    <button type="button" class="btn btn-success" onclick="exportExcel()">
+                                        <i class="fa fa-file-excel"></i>Excel
+                                    </button>
+                                </form>
                             </div>
                         </div>
                         <div class="content">
-                            <div class="d-flex justify-content-center">
-                                <div class="card w-100">
-                                    <div class="card-body p-2">
-                                        <div class="table-responsive">
-                                            <table class="table table-bordered table-striped m-0">
-                                                <tbody id="listData" class="container-fluid">
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
+                            <div class="p-3">
+                                <div class="table-responsive" style="border: 1px solid #cbd5e1; border-radius: 10px; overflow-x: auto;">
+                                    <table class="table table-neraca m-0">
+                                        <tbody id="listData">
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
-                            <div class="d-flex justify-content-center" id="note">
+                            <div class="d-flex justify-content-center px-3 pb-3" id="note">
                             </div>
                         </div>
                     </div>
@@ -253,7 +326,20 @@
         }
 
         async function getListData(limit = 10, page = 1, ascending = 0, search = '', customFilter = {}) {
-            $('#listData').html(loadingData());
+            let skelRows = '';
+            for (let i = 0; i < 8; i++) {
+                skelRows += `
+                    <tr class="kategori-data">
+                        <td><span class="lk-skel" style="width:28px;"></span></td>
+                        <td><span class="lk-skel" style="width:${120 + (i % 3) * 35}px;"></span></td>
+                        <td class="text-right"><span class="lk-skel" style="width:88px;"></span></td>
+                        <td></td>
+                        <td><span class="lk-skel" style="width:28px;"></span></td>
+                        <td><span class="lk-skel" style="width:${110 + ((i + 1) % 3) * 40}px;"></span></td>
+                        <td class="text-right"><span class="lk-skel" style="width:88px;"></span></td>
+                    </tr>`;
+            }
+            $('#listData').html(skelRows);
 
             let filterParams = {};
 

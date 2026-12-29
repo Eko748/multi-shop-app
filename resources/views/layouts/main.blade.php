@@ -24,6 +24,8 @@
     <link rel="stylesheet" href="{{ asset('css/flatpickr.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/sweetalert2.css') }}">
     <link rel="stylesheet" href="{{ asset('css/main.css') }}?v={{ filemtime(public_path('css/main.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/select2-custom.css') }}?v={{ filemtime(public_path('css/select2-custom.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/form-controls-global.css') }}?v={{ filemtime(public_path('css/form-controls-global.css')) }}">
     @include('layouts.css.style_css')
     @stack('styles')
     @yield('css')
@@ -224,6 +226,16 @@
         $(document).ready(function() {
             const activeToko = window.activeTokoId || 'ALL';
             handleGlobalAddButtonState(activeToko);
+        });
+
+        // Global: auto-focus ke input pencarian setiap Select2 dibuka
+        $(document).on('select2:open', function() {
+            setTimeout(() => {
+                const searchField = document.querySelector('.select2-container--open .select2-search__field');
+                if (searchField) {
+                    searchField.focus();
+                }
+            }, 0);
         });
     </script>
 </body>

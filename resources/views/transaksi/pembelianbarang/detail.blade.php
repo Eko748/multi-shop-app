@@ -826,7 +826,7 @@
 
                                 .label-name {
                                     font-family: 'Consolas', 'Courier New', monospace;
-                                    font-size: 7px;
+                                    font-size: 12px;
                                     line-height: 1.15;
                                     font-weight: bold;
                                     word-break: break-word;

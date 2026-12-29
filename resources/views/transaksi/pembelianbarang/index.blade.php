@@ -11,74 +11,310 @@
     <link rel="stylesheet" href="{{ asset('css/daterange-picker.css') }}">
     <link rel="stylesheet" href="{{ asset('css/sweetalert2.css') }}">
     @include('transaksi.pembelianbarang.css')
+    <style>
+        .pb-page > .pcoded-content {
+            padding-top: 10px !important;
+        }
+
+        .pb-page .page-header {
+            margin-top: 6px !important;
+            margin-bottom: 10px !important;
+            padding-top: 4px !important;
+            padding-bottom: 4px !important;
+        }
+
+        .pb-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+        }
+
+        .pb-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.65rem;
+            padding: 0.65rem 1rem;
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+        }
+
+        .pb-toolbar-left,
+        .pb-toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .pb-toolbar .btn {
+            height: 36px;
+            font-size: 0.82rem;
+            border-radius: 7px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0 0.8rem;
+            font-weight: 600;
+            margin: 0 !important;
+        }
+
+        .pb-limit-select {
+            width: 72px !important;
+            min-width: 72px;
+            height: 36px !important;
+            font-weight: 600;
+            padding: 0 0.45rem !important;
+        }
+
+        .pb-search-wrap {
+            position: relative;
+            width: 230px;
+        }
+
+        .pb-search-wrap i {
+            position: absolute;
+            left: 0.7rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 0.78rem;
+            pointer-events: none;
+        }
+
+        .pb-search-wrap .form-control {
+            height: 36px !important;
+            padding-left: 2rem !important;
+            width: 100%;
+        }
+
+        .pb-filter-drawer {
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0.65rem 1rem;
+        }
+
+        .pb-table {
+            margin: 0 !important;
+            font-size: 0.83rem;
+        }
+
+        .pb-table thead th {
+            background: #f1f5f9 !important;
+            color: #334155;
+            font-size: 0.73rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            padding: 0.55rem 0.6rem !important;
+            border-bottom: 1px solid #cbd5e1 !important;
+            white-space: nowrap;
+            vertical-align: middle !important;
+        }
+
+        .pb-table tbody td {
+            padding: 0.45rem 0.6rem !important;
+            vertical-align: middle !important;
+            border-bottom: 1px solid #e2e8f0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pb-table tbody tr:hover td {
+            background-color: #f0fdf4 !important;
+        }
+
+        .pb-table tfoot tr td {
+            background: #ecfdf5 !important;
+            color: #065f46 !important;
+            border-top: 2px solid #a7f3d0 !important;
+            padding: 0.55rem 0.6rem !important;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Modern Action Buttons */
+        .pb-act-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            height: 28px;
+            padding: 0 0.6rem;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            font-size: 0.73rem;
+            font-weight: 600;
+            line-height: 1;
+            text-decoration: none !important;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .pb-act-btn i { font-size: 0.75rem; line-height: 1; }
+
+        .pb-act-detail { background: #f0f9ff; border-color: #bae6fd; color: #0369a1 !important; }
+        .pb-act-detail:hover { background: #0284c7; border-color: #0284c7; color: #ffffff !important; }
+
+        .pb-act-pay { background: #ecfdf5; border-color: #a7f3d0; color: #047857 !important; }
+        .pb-act-pay:hover { background: #059669; border-color: #059669; color: #ffffff !important; }
+
+        .pb-act-edit { background: #fffbeb; border-color: #fde68a; color: #b45309 !important; }
+        .pb-act-edit:hover { background: #d97706; border-color: #d97706; color: #ffffff !important; }
+
+        .pb-act-delete { background: #fef2f2; border-color: #fecaca; color: #b91c1c !important; }
+        .pb-act-delete:hover { background: #dc2626; border-color: #dc2626; color: #ffffff !important; }
+
+        /* Shimmer Skeleton */
+        .pb-skel {
+            display: inline-block;
+            height: 14px;
+            border-radius: 5px;
+            background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+            background-size: 200% 100%;
+            animation: pb-shimmer 1.2s ease-in-out infinite;
+            vertical-align: middle;
+        }
+
+        .pb-skel-btn { height: 26px; width: 60px; border-radius: 6px; }
+
+        @keyframes pb-shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Modal Tambah Polish */
+        #modal-form .modal-content {
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        #modal-form .modal-header {
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0.85rem 1.2rem;
+        }
+
+        #modal-form .nav-tabs {
+            border-bottom: 1px solid #cbd5e1;
+        }
+
+        #modal-form .nav-tabs .nav-link {
+            font-weight: 600;
+            font-size: 0.84rem;
+            color: #64748b;
+            border: none;
+            border-bottom: 2px solid transparent;
+            padding: 0.55rem 1rem;
+        }
+
+        #modal-form .nav-tabs .nav-link.active {
+            color: #059669;
+            background: transparent;
+            border-bottom-color: #059669;
+        }
+
+        #modal-form .tab-content {
+            padding: 1rem 0.25rem 0.25rem !important;
+        }
+
+        #modal-form .list-group-item {
+            background: #f8fafc;
+            border-color: #e2e8f0 !important;
+            padding: 0.6rem 0.85rem !important;
+        }
+
+        #modal-form .list-group-item h5 {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .pb-footer {
+            padding: 0.55rem 1rem;
+            border-top: 1px solid #e2e8f0;
+            background: #ffffff;
+            font-size: 0.8rem;
+            color: #475569;
+        }
+    </style>
 @endsection
 
 @section('content')
-    <div class="pcoded-main-container">
+    <div class="pcoded-main-container pb-page">
         <div class="pcoded-content pt-1 mt-1">
             @include('components.breadcrumbs')
             <div class="row">
                 <div class="col-xl-12">
-                    <div class="card">
-                        <div class="card-header custom-header">
-                            <div class="custom-left">
+                    <div class="card pb-card m-0">
+                        <div class="pb-toolbar">
+                            <div class="pb-toolbar-left">
                                 @if (hasAnyPermission(['PUT /transaksi-barang/pembelian/put']))
                                     <button onclick="openAddModal()"
-                                        class="btn btn-primary mb-2 mb-lg-0 text-white add-data custom-btn-tambah"
+                                        class="btn btn-primary text-white add-data"
                                         data-container="body" data-toggle="tooltip" data-placement="top"
                                         title="Tambah Data Pembelian Barang">
                                         <i class="fa fa-plus-circle"></i> Tambah
                                     </button>
                                 @endif
-                                <button class="btn-dynamic btn btn-outline-primary custom-btn-tambah" type="button"
+                                <button class="btn-dynamic btn btn-outline-secondary" type="button"
                                     data-toggle="collapse" data-target="#filter-collapse" aria-expanded="false"
-                                    aria-controls="filter-collapse" data-container="body" data-toggle="tooltip"
+                                    aria-controls="filter-collapse" data-container="body"
                                     data-placement="top" title="Filter Pembelian Barang">
                                     <i class="fa fa-filter"></i> Filter
                                 </button>
                             </div>
-                            <div class="custom-right">
-                                <div class="custom-limit-page">
-                                    <select name="limitPage" id="limitPage" class="form-control">
-                                        <option value="10">10</option>
-                                        <option value="20">20</option>
-                                        <option value="30">30</option>
-                                    </select>
-                                </div>
-                                <div class="custom-search">
+                            <div class="pb-toolbar-right">
+                                <select name="limitPage" id="limitPage" class="form-control pb-limit-select"
+                                    title="Jumlah baris per halaman">
+                                    <option value="10">10</option>
+                                    <option value="20">20</option>
+                                    <option value="30">30</option>
+                                </select>
+                                <div class="pb-search-wrap">
+                                    <i class="fa fa-search"></i>
                                     <input id="tb-search" class="tb-search form-control" type="search" name="search"
-                                        placeholder="Cari Data" aria-label="search">
+                                        placeholder="Cari nota / barang..." aria-label="search">
                                 </div>
                             </div>
                         </div>
                         <div class="content">
-                            <div class="collapse mt-2 pl-4" id="filter-collapse">
-                                <form id="custom-filter" class="d-flex justify-content-start align-items-center">
-                                    <input class="form-control w-25 mb-2" type="text" id="daterange" name="daterange"
-                                        placeholder="Pilih rentang tanggal">
-                                    <button class="btn btn-info mr-2 h-100 mb-2 mx-2" id="tb-filter" type="submit">
-                                        <i class="fa fa-magnifying-glass mr-2"></i>Cari
-                                    </button>
-                                    <button type="button" class="btn btn-secondary mr-2 h-100 mb-2" id="tb-reset">
-                                        <i class="fa fa-rotate mr-2"></i>Reset
-                                    </button>
-                                </form>
+                            <div class="collapse" id="filter-collapse">
+                                <div class="pb-filter-drawer">
+                                    <form id="custom-filter" class="d-flex flex-wrap align-items-center" style="gap: 0.5rem;">
+                                        <div class="input-group" style="width: 260px;">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                            </div>
+                                            <input class="form-control" type="text" id="daterange" name="daterange"
+                                                placeholder="Pilih rentang tanggal">
+                                        </div>
+                                        <button class="btn btn-info px-3 font-weight-bold" id="tb-filter" type="submit" style="height: 38px;">
+                                            <i class="fa fa-magnifying-glass mr-1"></i>Cari
+                                        </button>
+                                        <button type="button" class="btn btn-secondary px-3 font-weight-bold" id="tb-reset" style="height: 38px;">
+                                            <i class="fa fa-rotate mr-1"></i>Reset
+                                        </button>
+                                    </form>
+                                </div>
                             </div>
                             <div class="card-body p-0">
                                 <div class="table-responsive table-scroll-wrapper">
-                                    <table class="table table-striped m-0">
+                                    <table class="table table-hover pb-table m-0">
                                         <thead>
                                             <tr class="tb-head">
-                                                <th class="text-center text-wrap align-top">No</th>
-                                                <th class="text-wrap align-top">ID Pembelian</th>
-                                                <th class="text-wrap align-top">Status</th>
-                                                <th class="text-wrap align-top">Nota</th>
-                                                <th class="text-wrap align-top">Tanggal</th>
-                                                <th class="text-wrap align-top">Sumber Dana</th>
-                                                <th class="text-wrap align-top">Suplier</th>
-                                                <th class="text-wrap align-top text-right">Total Qty</th>
-                                                <th class="text-wrap align-top text-right">Total Harga</th>
-                                                <th class="text-wrap align-top text-center">Action</th>
+                                                <th class="text-center text-wrap align-middle">No</th>
+                                                <th class="text-center text-wrap align-middle">ID</th>
+                                                <th class="text-wrap align-middle">Status</th>
+                                                <th class="text-wrap align-middle">Nota</th>
+                                                <th class="text-wrap align-middle">Tanggal</th>
+                                                <th class="text-wrap align-middle">Sumber Dana</th>
+                                                <th class="text-wrap align-middle">Suplier</th>
+                                                <th class="text-wrap align-middle text-right">Qty</th>
+                                                <th class="text-wrap align-middle text-right">Total Harga</th>
+                                                <th class="text-wrap align-middle text-center">Action</th>
                                             </tr>
                                         </thead>
                                         <tbody id="listData">
@@ -86,15 +322,13 @@
                                         <tfoot></tfoot>
                                     </table>
                                 </div>
-                                <div class="d-flex flex-column flex-md-row justify-content-between align-items-center p-3">
+                                <div class="pb-footer d-flex flex-column flex-md-row justify-content-between align-items-center">
                                     <div class="text-center text-md-start mb-2 mb-md-0">
-                                        <div class="pagination">
-                                            <div>Menampilkan <span id="countPage">0</span> dari <span
-                                                    id="totalPage">0</span> data</div>
-                                        </div>
+                                        Menampilkan <strong class="text-dark" id="countPage">0</strong> dari <strong
+                                            class="text-dark" id="totalPage">0</strong> data
                                     </div>
                                     <nav class="text-center text-md-end">
-                                        <ul class="pagination justify-content-center justify-content-md-end"
+                                        <ul class="pagination justify-content-center justify-content-md-end m-0"
                                             id="pagination-js">
                                         </ul>
                                     </nav>
@@ -441,8 +675,34 @@
             },
         ];
 
+        function renderSkeletonRows(rowCount = 10) {
+            const count = Math.min(Math.max(parseInt(rowCount, 10) || 10, 5), 15);
+            let rows = '';
+            for (let i = 0; i < count; i++) {
+                rows += `
+                    <tr>
+                        <td class="text-center"><span class="pb-skel" style="width:18px;"></span></td>
+                        <td class="text-center"><span class="pb-skel" style="width:36px;"></span></td>
+                        <td><span class="pb-skel" style="width:68px;height:20px;border-radius:999px;"></span></td>
+                        <td><span class="pb-skel" style="width:72px;"></span></td>
+                        <td><span class="pb-skel" style="width:118px;"></span></td>
+                        <td><span class="pb-skel" style="width:112px;"></span></td>
+                        <td><span class="pb-skel" style="width:64px;"></span></td>
+                        <td class="text-right"><span class="pb-skel" style="width:28px;"></span></td>
+                        <td class="text-right"><span class="pb-skel" style="width:78px;"></span></td>
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center align-items-center" style="gap: 0.35rem;">
+                                <span class="pb-skel pb-skel-btn"></span>
+                                <span class="pb-skel pb-skel-btn"></span>
+                            </div>
+                        </td>
+                    </tr>`;
+            }
+            return rows;
+        }
+
         async function getListData(limit = 10, page = 1, ascending = 0, search = '', customFilter = {}) {
-            $('#listData').html(loadingData());
+            $('#listData').html(renderSkeletonRows(limit));
 
             let filterParams = {};
 
@@ -498,96 +758,82 @@
                 status =
                     `<span class="badge badge-success custom-badge"><i class="mx-1 fa fa-circle-check"></i>${data.status}</span>`;
                 detail_button = `
-                    <a href="{{ route('transaksi.pembelianbarang.detail') }}?r=${data.id}" class="p-1 btn detail-data action_button"
+                    <a href="{{ route('transaksi.pembelianbarang.detail') }}?r=${data.id}" class="pb-act-btn pb-act-detail detail-data"
                         data-container="body" data-toggle="tooltip" data-placement="top"
                         title="Detail Data Nomor Nota: ${data.nota}"
                         data-id='${data.id}'>
-                        <span class="text-dark">Detail</span>
-                        <div class="icon text-info">
-                            <i class="fa fa-eye"></i>
-                        </div>
+                        <i class="fa fa-eye"></i>
+                        <span>Detail</span>
                     </a>`;
                 delete_button = `
-                <a class="p-1 btn hapus-data action_button"
+                <button type="button" class="pb-act-btn pb-act-delete hapus-data"
                     data-container="body" data-toggle="tooltip" data-placement="top"
                     onclick="deleteData('${encodeURIComponent(JSON.stringify(data))}')"
                     title="Hapus ${title}: ${data.nota}"
                     data-id='${data.id}'
                     data-name='${data.nota}'>
-                    <span class="text-dark">Hapus</span>
-                    <div class="icon text-danger">
-                        <i class="fa fa-trash"></i>
-                    </div>
-                </a>`;
+                    <i class="fa fa-trash"></i>
+                    <span>Hapus</span>
+                </button>`;
             } else if (data?.status === 'Sukses - Hutang') {
                 status =
                     `<span class="badge badge-warning custom-badge"><i class="mx-1 fa fa-circle-info"></i>${data.status}</span>`;
                 detail_button = `
-                    <a href="{{ route('transaksi.pembelianbarang.detail') }}?r=${data.id}" class="p-1 btn detail-data action_button"
+                    <a href="{{ route('transaksi.pembelianbarang.detail') }}?r=${data.id}" class="pb-act-btn pb-act-detail detail-data"
                         data-container="body" data-toggle="tooltip" data-placement="top"
                         title="Detail Data Nomor Nota: ${data.nota}"
                         data-id='${data.id}'>
-                        <span class="text-dark">Detail</span>
-                        <div class="icon text-info">
-                            <i class="fa fa-eye"></i>
-                        </div>
+                        <i class="fa fa-eye"></i>
+                        <span>Detail</span>
                     </a>`;
                 edit_button = `
-                <a href="{{ route('keuangan.hutang.index') }}" button class="p-1 btn action_button"
-                    data-container="body" data-toggle="tooltip" data-placement="top" class="p-1 btn action_button"
+                <a href="{{ route('keuangan.hutang.index') }}" class="pb-act-btn pb-act-pay"
+                    data-container="body" data-toggle="tooltip" data-placement="top"
                     title="Bayar Nota ${data.nota} ke Halaman Hutang"
                     data-id='${data.id}' data-name='${data.nama_supplier}' data-nota='${data.nota}' data-tanggal='${data.tgl_nota}' data-tipe='${data.tipe}'>
-                    <span class="text-dark">Bayar</span>
-                    <div class="icon text-success">
-                        <i class="fa fa-coins"></i>
-                    </div>
+                    <i class="fa fa-coins"></i>
+                    <span>Bayar</span>
                 </a>`;
                 delete_button = `
-                <a class="p-1 btn hapus-data action_button"
+                <button type="button" class="pb-act-btn pb-act-delete hapus-data"
                     data-container="body" data-toggle="tooltip" data-placement="top"
                     onclick="deleteData('${encodeURIComponent(JSON.stringify(data))}')"
                     title="Hapus ${title}: ${data.nota}"
                     data-id='${data.id}'
                     data-name='${data.nota}'>
-                    <span class="text-dark">Hapus</span>
-                    <div class="icon text-danger">
-                        <i class="fa fa-trash"></i>
-                    </div>
-                </a>`;
+                    <i class="fa fa-trash"></i>
+                    <span>Hapus</span>
+                </button>`;
             } else {
                 status =
                     `<span class="badge badge-info custom-badge"><i class="mx-1 fa fa-spinner"></i>${data.status}</span>`;
                 edit_button = `
-                <a button class="p-1 btn edit-data action_button" onclick="openEditModal(${data.id})"
-                    data-container="body" data-toggle="tooltip" data-placement="top" class="p-1 btn edit-data action_button"
+                <button type="button" class="pb-act-btn pb-act-edit edit-data" onclick="openEditModal(${data.id})"
+                    data-container="body" data-toggle="tooltip" data-placement="top"
                     title="Edit Data Nomor Nota: ${data.nota}"
                     data-id='${data.id}' data-name='${data.nama_supplier}' data-nota='${data.nota}' data-tanggal='${data.tgl_nota}' data-tipe='${data.tipe}'>
-                    <span class="text-dark">Edit</span>
-                    <div class="icon text-warning">
-                        <i class="fa fa-edit"></i>
-                    </div>
-                </a>`;
+                    <i class="fa fa-edit"></i>
+                    <span>Edit</span>
+                </button>`;
                 delete_button = `
-                <a class="p-1 btn hapus-data action_button"
+                <button type="button" class="pb-act-btn pb-act-delete hapus-data"
                     data-container="body" data-toggle="tooltip" data-placement="top"
                     onclick="deleteData('${encodeURIComponent(JSON.stringify(data))}')"
                     title="Hapus ${title}: ${data.nota}"
                     data-id='${data.id}'
                     data-name='${data.nota}'>
-                    <span class="text-dark">Hapus</span>
-                    <div class="icon text-danger">
-                        <i class="fa fa-trash"></i>
-                    </div>
-                </a>`;
+                    <i class="fa fa-trash"></i>
+                    <span>Hapus</span>
+                </button>`;
             }
 
             let action_buttons = '';
             if (edit_button || detail_button || delete_button) {
                 action_buttons = `
-                <div class="d-flex justify-content-center">
-                    ${detail_button ? `<div class="hovering p-1">${detail_button}</div>` : ''}
-                    ${edit_button ? `<div class="hovering p-1">${edit_button}</div>` : ''}
-                    ${delete_button ? `<div class="hovering p-1">${delete_button}</div>` : ''}
+                <div class="d-flex justify-content-center align-items-center" style="gap: 0.35rem;">
+                    ${detail_button || ''}
+                    ${edit_button || ''}
+                    ${delete_button || ''}
                 </div>`;
             } else {
                 action_buttons = `
@@ -635,12 +881,12 @@
             });
 
             let totalRow = `
-            <tr class="bg-primary">
-                <td class="${classCol}" colspan="6"></td>
-                <td class="${classCol}" style="font-size: 1rem;"><strong class="text-white fw-bold">Total Sukses</strong></td>
-                <td class="${classCol} text-right"><strong class="text-white" id="totalQty">${total.qty}</strong></td>
-                <td class="${classCol} text-right"><strong class="text-white" id="totalNominal">${total.nominal}</strong></td>
-                <td class="${classCol}" colspan="3"></td>
+            <tr>
+                <td colspan="6"></td>
+                <td class="text-right font-weight-bold" style="font-size: 0.85rem;">Total Sukses</td>
+                <td class="text-right font-weight-bold" style="font-size: 0.9rem;"><span id="totalQty">${total.qty}</span></td>
+                <td class="text-right font-weight-bold" style="font-size: 0.95rem;"><span id="totalNominal">${total.nominal}</span></td>
+                <td></td>
             </tr>`;
 
             $('#listData').html(getDataTable);

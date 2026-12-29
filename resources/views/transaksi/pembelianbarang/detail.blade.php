@@ -12,143 +12,304 @@
             display: none;
         }
 
-        .table tbody tr {
-            height: 20px;
-            line-height: 1.2;
+        .pbd-page > .pcoded-content {
+            padding-top: 10px !important;
         }
 
-        .table tbody tr td {
-            padding: 8px;
+        .pbd-page .page-header {
+            margin-top: 6px !important;
+            margin-bottom: 10px !important;
+            padding-top: 4px !important;
+            padding-bottom: 4px !important;
         }
 
-        .btn-small {
-            padding: 4px 8px;
-            font-size: 12px;
-            line-height: 1.2;
+        .pbd-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
         }
 
-        .status-select-small {
-            height: 30px;
-            font-size: 12px;
-            padding: 4px 8px;
+        .pbd-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.7rem 1rem;
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+        }
+
+        .pbd-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.7rem;
+            margin-bottom: 1rem;
+        }
+
+        .pbd-kpi-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            padding: 0.65rem 0.85rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pbd-kpi-box.is-main {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+        }
+
+        .pbd-kpi-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .pbd-kpi-label i {
+            color: #059669;
+        }
+
+        .pbd-kpi-val {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-top: 0.2rem;
+            word-break: break-word;
+        }
+
+        .pbd-kpi-box.is-main .pbd-kpi-val {
+            color: #047857;
+            font-size: 1.1rem;
+        }
+
+        .pbd-controls {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .pbd-limit-select {
+            width: 78px !important;
+            min-width: 78px;
+            font-weight: 600;
+            padding: 0 0.45rem !important;
+        }
+
+        .pbd-search-wrap {
+            position: relative;
+            width: 240px;
+        }
+
+        .pbd-search-wrap i {
+            position: absolute;
+            left: 0.7rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 0.78rem;
+            pointer-events: none;
+        }
+
+        .pbd-search-wrap .form-control {
+            padding-left: 2rem !important;
+            width: 100%;
+        }
+
+        .pbd-table-wrap {
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .pbd-table {
+            margin: 0 !important;
+            font-size: 0.83rem;
+        }
+
+        .pbd-table thead th {
+            background: #f1f5f9 !important;
+            color: #334155;
+            font-size: 0.73rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            padding: 0.55rem 0.6rem !important;
+            border-bottom: 1px solid #cbd5e1 !important;
+            border-right: 1px solid #e2e8f0;
+            white-space: nowrap;
+            vertical-align: middle !important;
+        }
+
+        .pbd-table tbody td {
+            padding: 0.5rem 0.6rem !important;
+            border-bottom: 1px solid #e2e8f0;
+            border-right: 1px solid #f1f5f9;
+            vertical-align: middle !important;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pbd-table tbody tr:hover td {
+            background-color: #f0fdf4 !important;
+        }
+
+        /* Compact Modern Action Buttons */
+        .pbd-act-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+            height: 28px;
+            padding: 0 0.55rem;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            font-size: 0.72rem;
+            font-weight: 600;
+            line-height: 1;
+            text-decoration: none !important;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .pbd-act-edit { background: #fffbeb; border-color: #fde68a; color: #b45309 !important; }
+        .pbd-act-edit:hover { background: #d97706; border-color: #d97706; color: #ffffff !important; }
+
+        .pbd-act-dl { background: #ecfdf5; border-color: #a7f3d0; color: #047857 !important; }
+        .pbd-act-dl:hover { background: #059669; border-color: #059669; color: #ffffff !important; }
+
+        .pbd-act-print { background: #f0f9ff; border-color: #bae6fd; color: #0369a1 !important; }
+        .pbd-act-print:hover { background: #0284c7; border-color: #0284c7; color: #ffffff !important; }
+
+        .pbd-act-del { background: #fef2f2; border-color: #fecaca; color: #b91c1c !important; }
+        .pbd-act-del:hover { background: #dc2626; border-color: #dc2626; color: #ffffff !important; }
+
+        /* Shimmer Skeleton */
+        .pbd-skel {
+            display: inline-block;
+            height: 14px;
+            border-radius: 5px;
+            background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+            background-size: 200% 100%;
+            animation: pbd-shimmer 1.2s ease-in-out infinite;
+            vertical-align: middle;
+        }
+
+        .pbd-skel-btn { height: 26px; width: 54px; border-radius: 6px; }
+
+        @keyframes pbd-shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .pbd-footer {
+            padding: 0.55rem 0.25rem 0;
+            font-size: 0.8rem;
+            color: #475569;
+        }
+
+        @media (max-width: 991.98px) {
+            .pbd-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 575.98px) {
+            .pbd-kpi-grid { grid-template-columns: 1fr; }
+            .pbd-search-wrap { width: 100%; }
         }
     </style>
 @endsection
 
 @section('content')
-    <div class="pcoded-main-container">
+    <div class="pcoded-main-container pbd-page">
         <div class="pcoded-content pt-1 mt-1">
             @include('components.breadcrumbs')
             <div class="row">
                 <div class="col-12">
-                    <div class="card">
-                        <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
-                            <a href="{{ url()->previous() }}" class="btn btn-danger mb-2">Kembali</a>
-                        </div>
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <ul class="list-group list-group-flush">
-                                        <li class="list-group-item">
-                                            <div class="d-flex">
-                                                <div class="mr-2">
-                                                    <h5 class="mb-0"><i class="fa fa-barcode"></i> Nomor Nota</h5>
-                                                </div>
-                                                <span id="no_nota"
-                                                    class="badge badge-pill badge-primary ml-auto align-self-center"></span>
-                                            </div>
-                                        </li>
-                                        <li class="list-group-item">
-                                            <div class="d-flex">
-                                                <div class="mr-2">
-                                                    <h5 class="mb-0"><i class="fa fa-user"></i> Nama Supplier</h5>
-                                                </div>
-                                                <span id="nama_supplier"
-                                                    class="badge badge-pill badge-secondary ml-auto align-self-center"></span>
-                                            </div>
-                                        </li>
-                                    </ul>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <ul class="list-group list-group-flush">
-                                        <li class="list-group-item">
-                                            <div class="d-flex">
-                                                <div class="mr-2">
-                                                    <h5 class="mb-0"><i class="fa fa-calendar-day"></i> Tanggal Nota</h5>
-                                                </div>
-                                                <span id="tgl_nota"
-                                                    class="badge badge-pill badge-secondary ml-auto align-self-center"></span>
-                                            </div>
-                                        </li>
-                                        <li class="list-group-item">
-                                            <div class="d-flex">
-                                                <div class="mr-2">
-                                                    <h5 class="mb-0"><i class="fa fa-wallet"></i> Total Transaksi</h5>
-                                                </div>
-                                                <span id="total_transaksi"
-                                                    class="badge badge-pill badge-secondary ml-auto align-self-center"></span>
-                                            </div>
-                                        </li>
-                                    </ul>
+                    <div class="card pbd-card m-0">
+                        <div class="pbd-header">
+                            <a href="{{ url()->previous() }}" class="btn btn-outline-danger font-weight-bold" style="height: 36px; display: inline-flex; align-items: center; gap: 0.35rem; border-radius: 7px;">
+                                <i class="fa fa-arrow-left"></i> Kembali
+                            </a>
+                            <div class="pbd-controls m-0">
+                                <select name="limitPage" id="limitPage" class="form-control pbd-limit-select" title="Jumlah baris">
+                                    <option value="10">10</option>
+                                    <option value="20">20</option>
+                                    <option value="30">30</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                    <option value="200">200</option>
+                                    <option value="300">300</option>
+                                </select>
+                                <div class="pbd-search-wrap">
+                                    <i class="fa fa-search"></i>
+                                    <input id="tb-search" class="tb-search form-control" type="search" name="search"
+                                        placeholder="Cari nama barang..." aria-label="search">
                                 </div>
                             </div>
-                            <hr class="mt-0">
-                            <div class="row">
-                                <div class="col-12 d-flex justify-content-end" style="gap: 10px;">
-                                    <div class="mb-2" style="width: 100%; max-width: 200px;">
-                                        <select name="limitPage" id="limitPage" class="form-control">
-                                            <option value="10">10</option>
-                                            <option value="20">20</option>
-                                            <option value="30">30</option>
-                                            <option value="50">50</option>
-                                            <option value="100">100</option>
-                                            <option value="200">200</option>
-                                            <option value="300">300</option>
-                                        </select>
-                                    </div>
-                                    <div class="mb-2" style="width: 100%; max-width: 300px;">
-                                        <input id="tb-search" class="tb-search form-control" type="search" name="search"
-                                            placeholder="Cari Data" aria-label="search">
-                                    </div>
+                        </div>
+                        <div class="card-body p-3">
+                            <div class="pbd-kpi-grid">
+                                <div class="pbd-kpi-box">
+                                    <div class="pbd-kpi-label"><i class="fa fa-barcode"></i> Nomor Nota</div>
+                                    <div class="pbd-kpi-val" id="no_nota"><span class="pbd-skel" style="width:90px;"></span></div>
                                 </div>
-                                <div class="col-12">
-                                    <div class="table-responsive">
-                                        <table class="table table-bordered">
-                                            <thead>
-                                                <tr class="tb-head">
-                                                    <th style="width: 40px;" class="text-center">No</th>
-                                                    <th style="min-width: 200px;">QR Code</th>
-                                                    <th style="min-width: 200px;">Barang</th>
-                                                    <th class="text-right">Qty IN</th>
-                                                    <th class="text-right">Harga</th>
-                                                    <th class="text-right">Total</th>
-                                                    <th class="text-right">Qty OUT</th>
-                                                    <th class="text-right">Qty Sisa</th>
-                                                    <th class="text-center">Aksi</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody id="listData">
-                                            </tbody>
-                                            <tfoot id="detail-footer">
-                                            </tfoot>
-                                        </table>
-                                    </div>
-                                    <div
-                                        class="d-flex flex-column flex-md-row justify-content-between align-items-center p-3">
-                                        <div class="text-center text-md-start mb-2 mb-md-0">
-                                            <div class="pagination">
-                                                <div>Menampilkan <span id="countPage">0</span> dari <span
-                                                        id="totalPage">0</span> data</div>
-                                            </div>
-                                        </div>
-                                        <nav class="text-center text-md-end">
-                                            <ul class="pagination justify-content-center justify-content-md-end"
-                                                id="pagination-js">
-                                            </ul>
-                                        </nav>
-                                    </div>
+                                <div class="pbd-kpi-box">
+                                    <div class="pbd-kpi-label"><i class="fa fa-user"></i> Nama Supplier</div>
+                                    <div class="pbd-kpi-val" id="nama_supplier"><span class="pbd-skel" style="width:110px;"></span></div>
                                 </div>
+                                <div class="pbd-kpi-box">
+                                    <div class="pbd-kpi-label"><i class="fa fa-calendar-day"></i> Tanggal Nota</div>
+                                    <div class="pbd-kpi-val" id="tgl_nota"><span class="pbd-skel" style="width:120px;"></span></div>
+                                </div>
+                                <div class="pbd-kpi-box is-main">
+                                    <div class="pbd-kpi-label"><i class="fa fa-wallet"></i> Total Transaksi</div>
+                                    <div class="pbd-kpi-val" id="total_transaksi"><span class="pbd-skel" style="width:110px;"></span></div>
+                                </div>
+                            </div>
+
+                            <div class="pbd-table-wrap">
+                                <div class="table-responsive">
+                                    <table class="table table-hover pbd-table">
+                                        <thead>
+                                            <tr class="tb-head">
+                                                <th style="width: 44px;" class="text-center">No</th>
+                                                <th style="min-width: 180px;">QR Code</th>
+                                                <th style="min-width: 200px;">Barang</th>
+                                                <th class="text-right">Qty IN</th>
+                                                <th class="text-right">Harga</th>
+                                                <th class="text-right">Total</th>
+                                                <th class="text-right">Qty OUT</th>
+                                                <th class="text-right">Qty Sisa</th>
+                                                <th class="text-center" style="min-width: 260px;">Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="listData">
+                                        </tbody>
+                                        <tfoot id="detail-footer">
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="pbd-footer d-flex flex-column flex-md-row justify-content-between align-items-center">
+                                <div class="text-center text-md-start mb-2 mb-md-0">
+                                    Menampilkan <strong class="text-dark" id="countPage">0</strong> dari <strong
+                                        class="text-dark" id="totalPage">0</strong> data
+                                </div>
+                                <nav class="text-center text-md-end">
+                                    <ul class="pagination justify-content-center justify-content-md-end m-0"
+                                        id="pagination-js">
+                                    </ul>
+                                </nav>
                             </div>
                         </div>
                     </div>
@@ -702,15 +863,30 @@
             const detailFooter = document.getElementById('detail-footer');
             let filterParams = {};
 
-            detailBody.innerHTML = `
-        <tr id="loading-spinner">
-            <td colspan="10" class="text-center py-4">
-                <div class="spinner-border text-primary" role="status">
-                    <span class="sr-only">Loading...</span>
-                </div>
-            </td>
-        </tr>
-    `;
+            let skelRows = '';
+            const skelCount = Math.min(Math.max(parseInt(limit, 10) || 10, 5), 12);
+            for (let i = 0; i < skelCount; i++) {
+                skelRows += `
+                    <tr>
+                        <td class="text-center"><span class="pbd-skel" style="width:18px;"></span></td>
+                        <td><span class="pbd-skel" style="width:130px;"></span></td>
+                        <td><span class="pbd-skel" style="width:155px;"></span></td>
+                        <td class="text-right"><span class="pbd-skel" style="width:28px;"></span></td>
+                        <td class="text-right"><span class="pbd-skel" style="width:70px;"></span></td>
+                        <td class="text-right"><span class="pbd-skel" style="width:78px;"></span></td>
+                        <td class="text-right"><span class="pbd-skel" style="width:28px;"></span></td>
+                        <td class="text-right"><span class="pbd-skel" style="width:28px;"></span></td>
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center" style="gap:0.3rem;">
+                                <span class="pbd-skel pbd-skel-btn"></span>
+                                <span class="pbd-skel pbd-skel-btn"></span>
+                                <span class="pbd-skel pbd-skel-btn"></span>
+                                <span class="pbd-skel pbd-skel-btn"></span>
+                            </div>
+                        </td>
+                    </tr>`;
+            }
+            detailBody.innerHTML = skelRows;
             detailFooter.innerHTML = '';
 
             try {
@@ -757,10 +933,10 @@
 
                         // if (hasPermission(['PUT /pembelianbarang/edit/detail-pembelian-barang'])) {
                         buttons.push(`
-                        <button type="button" class="btn btn-outline-warning btn-sm" style="min-width: 120px;" data-container="body" data-toggle="tooltip" data-placement="top"
+                        <button type="button" class="pbd-act-btn pbd-act-edit" data-container="body" data-toggle="tooltip" data-placement="top"
                             title="Edit Barang" onClick="openModalEdit('${btoa(JSON.stringify(item))}')">
                             <i class="fa fa-edit"></i>
-                            <span class="d-none d-md-inline"> Edit</span>
+                            <span class="d-none d-md-inline">Edit</span>
                         </button>
                     `);
                         // }
@@ -768,34 +944,33 @@
                         buttons.push(`
                     <a href="${item.qrcode_path}"
                     download="${item.qrcode}.png"
-                    class="btn btn-outline-success btn-sm"
-                    style="min-width: 120px;"
+                    class="pbd-act-btn pbd-act-dl"
                     data-container="body"
                     data-toggle="tooltip"
                     data-placement="top"
                     title="Unduh QR Code">
                         <i class="fa fa-download"></i>
-                        <span class="d-none d-md-inline"> Unduh</span>
+                        <span class="d-none d-md-inline">Unduh</span>
                     </a>
                 `);
 
                         buttons.push(`
-                    <button type="button" class="btn btn-outline-info btn-sm open-modal-print" style="min-width: 120px;" data-container="body" data-toggle="tooltip" data-placement="top"
+                    <button type="button" class="pbd-act-btn pbd-act-print open-modal-print" data-container="body" data-toggle="tooltip" data-placement="top"
                         title="Atur print QR Code"
                         data-text="${item.qrcode}" data-tanggal="${item.tanggal}" data-qty="${item.qty}" data-barang="${item.nama_barang}" data-qrcode="${item.qrcode_path}">
                         <i class="fa fa-print"></i>
-                        <span class="d-none d-md-inline"> Print</span>
+                        <span class="d-none d-md-inline">Print</span>
                     </button>
                 `);
 
                         buttons.push(`
-                <button type="button" class="btn btn-outline-danger btn-sm" style="min-width: 120px;" data-container="body" data-toggle="tooltip" data-placement="top"
+                <button type="button" class="pbd-act-btn pbd-act-del" data-container="body" data-toggle="tooltip" data-placement="top"
                     onclick="deleteData('${encodeURIComponent(JSON.stringify(item))}')"
                     title="Hapus ${title}: ${item.nama_barang}"
                     data-id='${item.id}'
                     data-name='${item.nama_barang}'>
                     <i class="fa fa-trash-alt"></i>
-                    <span class="d-none d-md-inline"> Hapus</span>
+                    <span class="d-none d-md-inline">Hapus</span>
                 </button>`);
 
                         detailBody.innerHTML += `

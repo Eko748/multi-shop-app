@@ -810,3 +810,711 @@ html.gss-dark .toggle-child {
     color: #cbd5e1 !important;
     border: 0 !important;
 }
+
+/* ==========================================================================
+   GLOBAL FORM CONTROLS, SELECT2 & DATERANGEPICKER (Dark Mode)
+   ========================================================================== */
+html.gss-dark .form-control,
+html.gss-dark .form-select,
+html.gss-dark input#daterange,
+html.gss-dark input#daterange[readonly],
+html.gss-dark input[name="daterange"],
+html.gss-dark input[name="daterange"][readonly] {
+    background-color: #0f1b29 !important;
+    border-color: #2c3e52 !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .form-control::placeholder,
+html.gss-dark .form-select::placeholder {
+    color: #64748b !important;
+}
+
+html.gss-dark .form-control:hover:not(:disabled):not([readonly]),
+html.gss-dark .form-select:hover:not(:disabled) {
+    border-color: #3f556e !important;
+}
+
+html.gss-dark .form-control:focus,
+html.gss-dark .form-select:focus {
+    background-color: #0f1b29 !important;
+    border-color: #2ecd7b !important;
+    box-shadow: 0 0 0 3px rgba(46, 205, 123, 0.16) !important;
+    color: #f1f5f9 !important;
+}
+
+html.gss-dark .form-control:disabled,
+html.gss-dark .form-select:disabled {
+    background-color: #162231 !important;
+    border-color: #243244 !important;
+    color: #64748b !important;
+}
+
+html.gss-dark .input-group-text {
+    background-color: #162231 !important;
+    border-color: #2c3e52 !important;
+    color: #94a3b8 !important;
+}
+
+html.gss-dark label.form-control-label,
+html.gss-dark .form-group > label {
+    color: #cbd5e1 !important;
+}
+
+/* Select2 Dark Mode */
+html.gss-dark .select2-container--default .select2-selection--single,
+html.gss-dark .select2-container--default .select2-selection--multiple {
+    background-color: #0f1b29 !important;
+    border-color: #2c3e52 !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .select2-container--default .select2-selection--single:hover,
+html.gss-dark .select2-container--default .select2-selection--multiple:hover {
+    border-color: #3f556e !important;
+}
+
+html.gss-dark .select2-container--default.select2-container--open .select2-selection--single,
+html.gss-dark .select2-container--default.select2-container--focus .select2-selection--single,
+html.gss-dark .select2-container--default.select2-container--open .select2-selection--multiple,
+html.gss-dark .select2-container--default.select2-container--focus .select2-selection--multiple {
+    border-color: #2ecd7b !important;
+    box-shadow: 0 0 0 3px rgba(46, 205, 123, 0.16) !important;
+}
+
+html.gss-dark .select2-container--default .select2-selection--single .select2-selection__rendered,
+html.gss-dark .select2-container--default .select2-selection--multiple .select2-search__field {
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .select2-container--default .select2-selection--single .select2-selection__placeholder,
+html.gss-dark .select2-container--default .select2-selection--multiple .select2-search__field::placeholder {
+    color: #64748b !important;
+}
+
+html.gss-dark .select2-container--default .select2-selection--single .select2-selection__clear,
+html.gss-dark .select2-container--default .select2-selection--multiple .select2-selection__clear {
+    background: #1e2d3f !important;
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .select2-container--default .select2-selection--single .select2-selection__clear:hover,
+html.gss-dark .select2-container--default .select2-selection--multiple .select2-selection__clear:hover {
+    background: #334155 !important;
+    color: #ffffff !important;
+}
+
+html.gss-dark .select2-container--default .select2-selection--multiple .select2-selection__choice {
+    background-color: rgba(16, 185, 129, 0.16) !important;
+    border-color: rgba(46, 205, 123, 0.4) !important;
+    color: #6ee7b7 !important;
+}
+
+html.gss-dark .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+    color: #34d399 !important;
+    border-right-color: rgba(46, 205, 123, 0.3) !important;
+}
+
+html.gss-dark .select2-container--default .select2-selection--multiple .select2-selection__choice__remove:hover {
+    background-color: rgba(16, 185, 129, 0.28) !important;
+    color: #a7f3d0 !important;
+}
+
+html.gss-dark .select2-dropdown {
+    background-color: #111c2b !important;
+    border-color: #2c3e52 !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55) !important;
+}
+
+html.gss-dark .select2-search--dropdown {
+    background-color: #111c2b !important;
+    border-bottom-color: #1e2d3f !important;
+}
+
+html.gss-dark .select2-search--dropdown .select2-search__field {
+    background-color: #0f1b29 !important;
+    border-color: #2c3e52 !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .select2-results__option {
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .select2-container--default .select2-results__option--highlighted[aria-selected],
+html.gss-dark .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+    background-color: #1c2c3f !important;
+    color: #f8fafc !important;
+}
+
+html.gss-dark .select2-container--default .select2-results__option[aria-selected="true"],
+html.gss-dark .select2-container--default .select2-results__option--selected {
+    background-color: rgba(16, 185, 129, 0.16) !important;
+    color: #6ee7b7 !important;
+}
+
+html.gss-dark .select2-container--default .select2-results__option[aria-selected="true"]::after,
+html.gss-dark .select2-container--default .select2-results__option--selected::after {
+    color: #34d399 !important;
+}
+
+html.gss-dark .select2-container--default .select2-results__option--highlighted[aria-selected="true"],
+html.gss-dark .select2-container--default .select2-results__option--highlighted.select2-results__option--selected {
+    background-color: rgba(16, 185, 129, 0.25) !important;
+    color: #a7f3d0 !important;
+}
+
+/* ==========================================================================
+   TRANSAKSI KASIR (.kasir-*, .kd-*, #form-data) — Dark Mode
+   ========================================================================== */
+html.gss-dark .kasir-toolbar,
+html.gss-dark .kasir-footer-bar {
+    background-color: #111c2b !important;
+    border-color: #1f2e40 !important;
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .kasir-filter-drawer {
+    background-color: #0e1824 !important;
+    border-bottom-color: #1f2e40 !important;
+}
+
+html.gss-dark .kasir-page-indicator {
+    background-color: #162231 !important;
+    border-color: #2c3e52 !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .kasir-stat-pill.stat-data {
+    background-color: #162231 !important;
+    border-color: #2c3e52 !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .kasir-stat-pill.stat-qty {
+    background-color: rgba(16, 185, 129, 0.14) !important;
+    border-color: rgba(46, 205, 123, 0.35) !important;
+    color: #6ee7b7 !important;
+}
+
+html.gss-dark .kasir-focus-btn {
+    background-color: #162231 !important;
+    border-color: #2ecd7b !important;
+    color: #6ee7b7 !important;
+}
+
+html.gss-dark .kasir-focus-btn:hover {
+    background-color: rgba(16, 185, 129, 0.18) !important;
+}
+
+html.gss-dark .kasir-focus-btn.active {
+    background-color: #059669 !important;
+    border-color: #059669 !important;
+    color: #ffffff !important;
+}
+
+html.gss-dark .kasir-table thead th {
+    background-color: #162231 !important;
+    color: #cbd5e1 !important;
+    border-bottom-color: #243447 !important;
+}
+
+html.gss-dark .kasir-table tbody td {
+    background-color: transparent !important;
+    color: #e2e8f0 !important;
+    border-bottom-color: #1c2938 !important;
+}
+
+html.gss-dark .kasir-table tbody tr:hover td {
+    background-color: #172738 !important;
+}
+
+html.gss-dark .nota-copy {
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .nota-copy:hover,
+html.gss-dark .nota-copy .copy-hint {
+    color: #34d399 !important;
+}
+
+html.gss-dark .sortable-th:hover {
+    background-color: #1c2f42 !important;
+    color: #6ee7b7 !important;
+}
+
+html.gss-dark .sort-badge {
+    background-color: rgba(16, 185, 129, 0.18) !important;
+    color: #6ee7b7 !important;
+}
+
+html.gss-dark .kasir-act-print {
+    background: rgba(16, 185, 129, 0.14) !important;
+    border-color: rgba(46, 205, 123, 0.35) !important;
+    color: #6ee7b7 !important;
+}
+html.gss-dark .kasir-act-print:hover {
+    background: #059669 !important;
+    border-color: #059669 !important;
+    color: #ffffff !important;
+}
+
+html.gss-dark .kasir-act-detail {
+    background: rgba(14, 165, 233, 0.14) !important;
+    border-color: rgba(56, 189, 248, 0.35) !important;
+    color: #7dd3fc !important;
+}
+html.gss-dark .kasir-act-detail:hover {
+    background: #0284c7 !important;
+    border-color: #0284c7 !important;
+    color: #ffffff !important;
+}
+
+html.gss-dark .kasir-act-delete {
+    background: rgba(239, 68, 68, 0.14) !important;
+    border-color: rgba(248, 113, 113, 0.35) !important;
+    color: #fca5a5 !important;
+}
+html.gss-dark .kasir-act-delete:hover {
+    background: #dc2626 !important;
+    border-color: #dc2626 !important;
+    color: #ffffff !important;
+}
+
+/* Custom Searchable Kasir Select */
+html.gss-dark .kasir-select-trigger {
+    background-color: #0f1b29 !important;
+    border-color: #2c3e52 !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .kasir-select.open .kasir-select-trigger {
+    border-color: #2ecd7b !important;
+    box-shadow: 0 0 0 3px rgba(46, 205, 123, 0.16) !important;
+}
+
+html.gss-dark .kasir-select-text.is-placeholder {
+    color: #64748b !important;
+}
+
+html.gss-dark .kasir-select-clear {
+    background: #1e2d3f !important;
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .kasir-select-menu {
+    background-color: #111c2b !important;
+    border-color: #2c3e52 !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55) !important;
+}
+
+html.gss-dark .kasir-select-search-wrap {
+    border-bottom-color: #1e2d3f !important;
+}
+
+html.gss-dark .kasir-select-search {
+    background-color: #0f1b29 !important;
+    border-color: #2c3e52 !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .kasir-select-option {
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .kasir-select-option:hover {
+    background-color: #1c2c3f !important;
+}
+
+html.gss-dark .kasir-select-option.selected {
+    background-color: rgba(16, 185, 129, 0.16) !important;
+    color: #6ee7b7 !important;
+}
+
+/* Modal Form Transaksi Kasir */
+html.gss-dark #form-data .kf-panel {
+    background-color: #0f1b29 !important;
+    border-color: #243447 !important;
+}
+
+html.gss-dark #form-data label {
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark #form-data .kf-or-pill {
+    background-color: #1e2d3f !important;
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark #form-data .kf-table-card {
+    background-color: #111c2b !important;
+    border-color: #243447 !important;
+}
+
+html.gss-dark #tableItems thead th {
+    background-color: #162231 !important;
+    color: #cbd5e1 !important;
+    border-color: #243447 !important;
+}
+
+html.gss-dark #tableItems tbody td {
+    border-color: #1c2938 !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark #tableItems tfoot td {
+    background-color: #0f1b29 !important;
+    border-top-color: #243447 !important;
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark #tableItems #total_harga {
+    color: #34d399 !important;
+}
+
+html.gss-dark #tableItems #kembalian {
+    color: #f1f5f9 !important;
+}
+
+html.gss-dark #tableItems .kf-bayar-group .input-group-text {
+    background-color: rgba(16, 185, 129, 0.14) !important;
+    border-color: #2c3e52 !important;
+    color: #6ee7b7 !important;
+}
+
+/* Detail Transaksi Modal (.kd-*) */
+html.gss-dark .kd-meta-card,
+html.gss-dark .kd-kpi-box {
+    background-color: #0f1b29 !important;
+    border-color: #243447 !important;
+}
+
+html.gss-dark .kd-kpi-box.is-main {
+    background-color: rgba(16, 185, 129, 0.14) !important;
+    border-color: rgba(46, 205, 123, 0.35) !important;
+}
+
+html.gss-dark .kd-meta-item .kd-value,
+html.gss-dark .kd-kpi-val {
+    color: #f1f5f9 !important;
+}
+
+html.gss-dark .kd-kpi-box.is-main .kd-kpi-val {
+    color: #6ee7b7 !important;
+}
+
+html.gss-dark .kd-table-wrap {
+    background-color: #111c2b !important;
+    border-color: #243447 !important;
+}
+
+html.gss-dark .kd-table thead th {
+    background-color: #162231 !important;
+    color: #cbd5e1 !important;
+    border-color: #243447 !important;
+}
+
+html.gss-dark .kd-table tbody td {
+    border-color: #1c2938 !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .kd-table tbody tr:hover td {
+    background-color: #172738 !important;
+}
+
+html.gss-dark .kd-copy-btn {
+    background-color: #162231 !important;
+    border-color: #2c3e52 !important;
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .kd-del-btn {
+    background-color: rgba(239, 68, 68, 0.14) !important;
+    border-color: rgba(248, 113, 113, 0.35) !important;
+    color: #fca5a5 !important;
+}
+
+html.gss-dark .kd-receipt-col {
+    background-color: #0e1824 !important;
+    border-left-color: #1f2e40 !important;
+}
+
+html.gss-dark .kd-receipt-paper {
+    background-color: #111c2b !important;
+    border-color: #243447 !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .kd-receipt-head h6,
+html.gss-dark .kd-receipt-kv .v {
+    color: #f1f5f9 !important;
+}
+
+html.gss-dark .kd-receipt-head,
+html.gss-dark .kd-receipt-meta,
+html.gss-dark .kd-receipt-totals {
+    border-color: #2c3e52 !important;
+}
+
+html.gss-dark .kd-total-row.is-grand {
+    background-color: #162231 !important;
+    color: #f1f5f9 !important;
+}
+
+html.gss-dark .kd-total-row.is-paid {
+    background-color: rgba(16, 185, 129, 0.16) !important;
+    color: #6ee7b7 !important;
+}
+
+html.gss-dark .kd-total-row.is-change {
+    background-color: rgba(14, 165, 233, 0.16) !important;
+    color: #7dd3fc !important;
+}
+
+/* ==========================================================================
+   LOKASI & RIWAYAT BARANG (.po-*, .planorder-table) — Dark Mode
+   ========================================================================== */
+html.gss-dark .po-card {
+    background-color: #111c2b !important;
+    border-color: #1f2e40 !important;
+}
+
+html.gss-dark .po-toolbar,
+html.gss-dark .po-footer {
+    background-color: #111c2b !important;
+    border-color: #1f2e40 !important;
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .po-time-badge {
+    background-color: #162231 !important;
+    border-color: #2c3e52 !important;
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .po-time-badge .text-primary {
+    color: #34d399 !important;
+}
+
+html.gss-dark .po-info-drawer {
+    background-color: rgba(16, 185, 129, 0.1) !important;
+    border-bottom-color: rgba(46, 205, 123, 0.25) !important;
+}
+
+html.gss-dark .po-info-grid {
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .po-filter-drawer {
+    background-color: #0e1824 !important;
+    border-bottom-color: #1f2e40 !important;
+}
+
+html.gss-dark .planorder-table {
+    border-top-color: #243447 !important;
+}
+
+html.gss-dark .planorder-table th,
+html.gss-dark .planorder-table td {
+    border-right-color: #1f2e40 !important;
+    border-bottom-color: #1f2e40 !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .planorder-table th:first-child,
+html.gss-dark .planorder-table td:first-child {
+    border-left-color: #243447 !important;
+}
+
+html.gss-dark .planorder-table .toko-group-start {
+    border-left: 2px solid #334860 !important;
+}
+
+html.gss-dark .table-scroll-wrapper thead tr.tb-head th {
+    background-color: #162231 !important;
+    color: #e2e8f0 !important;
+    border-color: #243447 !important;
+}
+
+html.gss-dark .table-scroll-wrapper thead tr.tb-subhead th {
+    background-color: #121d2b !important;
+    border-bottom-color: #334860 !important;
+}
+
+html.gss-dark .planorder-table tr.tb-head th.toko-alt-head {
+    background-color: #1c2c3f !important;
+}
+
+html.gss-dark .planorder-table tbody td {
+    background-color: #0f1b29 !important;
+}
+
+html.gss-dark .planorder-table td.toko-alt-cell {
+    background-color: #132132 !important;
+}
+
+html.gss-dark .planorder-table th.col-all-head {
+    background-color: #0f3a2e !important;
+    color: #6ee7b7 !important;
+}
+
+html.gss-dark .planorder-table th.col-all-sub {
+    background-color: #0d2f25 !important;
+    color: #6ee7b7 !important;
+}
+
+html.gss-dark .planorder-table td.col-all-cell {
+    background-color: #0d261f !important;
+}
+
+html.gss-dark .planorder-table tbody tr:hover td {
+    background-color: #1a3044 !important;
+}
+
+html.gss-dark .planorder-table tbody tr:hover td.col-all-cell {
+    background-color: #123c2f !important;
+}
+
+html.gss-dark .planorder-table thead th.sticky-col-no,
+html.gss-dark .planorder-table thead th.sticky-col-nama {
+    background-color: #162231 !important;
+}
+
+html.gss-dark .planorder-table thead tr.tb-subhead th.sticky-col-sub {
+    background-color: #121d2b !important;
+}
+
+html.gss-dark .planorder-table tbody td.sticky-col-no,
+html.gss-dark .planorder-table tbody td.sticky-col-nama {
+    background-color: #0f1b29 !important;
+}
+
+html.gss-dark .po-stock-val,
+html.gss-dark .po-nama-barang {
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .po-stock-val.is-zero,
+html.gss-dark .po-slash,
+html.gss-dark .po-sold-val.is-zero,
+html.gss-dark .po-otw-val.is-zero {
+    color: #475569 !important;
+}
+
+html.gss-dark .po-sold-val {
+    color: #f87171 !important;
+}
+
+html.gss-dark .po-otw-val:not(.is-zero) {
+    background-color: rgba(245, 158, 11, 0.2) !important;
+    color: #fcd34d !important;
+}
+
+/* ==========================================================================
+   PEMBELIAN BARANG (.pb-*, .pbd-*) — Dark Mode
+   ========================================================================== */
+html.gss-dark .pb-card,
+html.gss-dark .pbd-card {
+    background-color: #111c2b !important;
+    border-color: #1f2e40 !important;
+}
+
+html.gss-dark .pb-toolbar,
+html.gss-dark .pb-footer,
+html.gss-dark .pbd-header {
+    background-color: #111c2b !important;
+    border-color: #1f2e40 !important;
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .pb-filter-drawer {
+    background-color: #0e1824 !important;
+    border-bottom-color: #1f2e40 !important;
+}
+
+html.gss-dark .pb-table thead th,
+html.gss-dark .pbd-table thead th {
+    background-color: #162231 !important;
+    color: #cbd5e1 !important;
+    border-color: #243447 !important;
+}
+
+html.gss-dark .pb-table tbody td,
+html.gss-dark .pbd-table tbody td {
+    background-color: transparent !important;
+    color: #e2e8f0 !important;
+    border-color: #1c2938 !important;
+}
+
+html.gss-dark .pb-table tbody tr:hover td,
+html.gss-dark .pbd-table tbody tr:hover td {
+    background-color: #172738 !important;
+}
+
+html.gss-dark .pb-table tfoot tr td {
+    background-color: rgba(16, 185, 129, 0.14) !important;
+    color: #6ee7b7 !important;
+    border-top-color: rgba(46, 205, 123, 0.35) !important;
+}
+
+html.gss-dark .pbd-kpi-box {
+    background-color: #0f1b29 !important;
+    border-color: #243447 !important;
+}
+
+html.gss-dark .pbd-kpi-box.is-main {
+    background-color: rgba(16, 185, 129, 0.14) !important;
+    border-color: rgba(46, 205, 123, 0.35) !important;
+}
+
+html.gss-dark .pbd-kpi-val {
+    color: #f1f5f9 !important;
+}
+
+html.gss-dark .pbd-kpi-box.is-main .pbd-kpi-val {
+    color: #6ee7b7 !important;
+}
+
+html.gss-dark .pbd-table-wrap {
+    border-color: #243447 !important;
+}
+
+html.gss-dark .pb-act-detail,
+html.gss-dark .pbd-act-print {
+    background: rgba(14, 165, 233, 0.14) !important;
+    border-color: rgba(56, 189, 248, 0.35) !important;
+    color: #7dd3fc !important;
+}
+
+html.gss-dark .pb-act-pay,
+html.gss-dark .pbd-act-dl {
+    background: rgba(16, 185, 129, 0.14) !important;
+    border-color: rgba(46, 205, 123, 0.35) !important;
+    color: #6ee7b7 !important;
+}
+
+html.gss-dark .pb-act-edit,
+html.gss-dark .pbd-act-edit {
+    background: rgba(245, 158, 11, 0.14) !important;
+    border-color: rgba(251, 191, 36, 0.35) !important;
+    color: #fcd34d !important;
+}
+
+html.gss-dark .pb-act-delete,
+html.gss-dark .pbd-act-del {
+    background: rgba(239, 68, 68, 0.14) !important;
+    border-color: rgba(248, 113, 113, 0.35) !important;
+    color: #fca5a5 !important;
+}
+
+/* ==========================================================================
+   SHARED SHIMMER SKELETON (Dark Mode)
+   ========================================================================== */
+html.gss-dark .kasir-skel,
+html.gss-dark .po-skel,
+html.gss-dark .pb-skel,
+html.gss-dark .pbd-skel {
+    background: linear-gradient(90deg, #1b2a3c 25%, #263950 50%, #1b2a3c 75%) !important;
+    background-size: 200% 100% !important;
+}

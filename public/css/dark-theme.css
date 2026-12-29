@@ -1745,13 +1745,85 @@ html.gss-dark .pg-act-del {
 }
 
 /* ==========================================================================
+   RETUR MEMBER (.rm-*, .rmd-*) — Dark Mode
+   ========================================================================== */
+html.gss-dark .rm-card,
+html.gss-dark .rm-table-wrap {
+    background-color: #111c2b !important;
+    border-color: #1f2e40 !important;
+}
+
+html.gss-dark .rm-toolbar,
+html.gss-dark .rm-footer {
+    background-color: #111c2b !important;
+    border-color: #1f2e40 !important;
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .rm-filter-drawer,
+html.gss-dark .rmd-head-card {
+    background-color: #0e1824 !important;
+    border-color: #1f2e40 !important;
+}
+
+html.gss-dark .rmd-meta-item {
+    background-color: #111c2b !important;
+    border-color: #243447 !important;
+}
+
+html.gss-dark .rmd-value {
+    color: #f1f5f9 !important;
+}
+
+html.gss-dark .rm-stat-pill.stat-hpp {
+    background-color: rgba(14, 165, 233, 0.14) !important;
+    border-color: rgba(56, 189, 248, 0.35) !important;
+    color: #7dd3fc !important;
+}
+
+html.gss-dark .rm-table thead th {
+    background-color: #162231 !important;
+    color: #cbd5e1 !important;
+    border-color: #243447 !important;
+}
+
+html.gss-dark .rm-table tbody td {
+    background-color: transparent !important;
+    color: #e2e8f0 !important;
+    border-color: #1c2938 !important;
+}
+
+html.gss-dark .rm-table tbody tr:hover td {
+    background-color: #172738 !important;
+}
+
+html.gss-dark .rm-act-detail {
+    background: rgba(14, 165, 233, 0.14) !important;
+    border-color: rgba(56, 189, 248, 0.35) !important;
+    color: #7dd3fc !important;
+}
+
+html.gss-dark .rm-act-print {
+    background: rgba(16, 185, 129, 0.14) !important;
+    border-color: rgba(46, 205, 123, 0.35) !important;
+    color: #6ee7b7 !important;
+}
+
+html.gss-dark .rm-act-del {
+    background: rgba(239, 68, 68, 0.14) !important;
+    border-color: rgba(248, 113, 113, 0.35) !important;
+    color: #fca5a5 !important;
+}
+
+/* ==========================================================================
    SHARED SHIMMER SKELETON (Dark Mode)
    ========================================================================== */
 html.gss-dark .kasir-skel,
 html.gss-dark .po-skel,
 html.gss-dark .pb-skel,
 html.gss-dark .pbd-skel,
-html.gss-dark .pg-skel {
+html.gss-dark .pg-skel,
+html.gss-dark .rm-skel {
     background: linear-gradient(90deg, #1b2a3c 25%, #263950 50%, #1b2a3c 75%) !important;
     background-size: 200% 100% !important;
 }

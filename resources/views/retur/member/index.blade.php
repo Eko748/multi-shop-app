@@ -11,129 +11,366 @@
     <link rel="stylesheet" href="{{ asset('css/sweetalert2.css') }}">
     <link rel="stylesheet" href="{{ asset('css/glossy.css') }}">
     <style>
-        #daterange[readonly] {
-            background-color: white !important;
-            cursor: pointer !important;
-            color: inherit !important;
+        .rm-page > .pcoded-content {
+            padding-top: 10px !important;
         }
 
-        @media (max-width: 767.98px) {
-            .filter-input {
-                max-width: 100% !important;
-            }
+        .rm-page .page-header {
+            margin-top: 6px !important;
+            margin-bottom: 10px !important;
+            padding-top: 4px !important;
+            padding-bottom: 4px !important;
         }
 
-        @media (min-width: 768px) {
-            .filter-input {
-                max-width: 300px;
-            }
+        .rm-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
         }
 
-        .tooltip {
-            z-index: 1080 !important;
+        .rm-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.65rem;
+            padding: 0.6rem 1rem;
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+        }
+
+        .rm-summary-hero {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .rm-stat-pill {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 0.4rem;
+            padding: 0.28rem 0.7rem;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            line-height: 1.15;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .rm-stat-pill.stat-hpp {
+            background: #f0f9ff;
+            border-color: #bae6fd;
+            color: #0369a1;
+        }
+
+        .rm-stat-pill.stat-refund {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            border-color: #047857;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.22);
+        }
+
+        .rm-stat-label {
+            font-size: 0.66rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            opacity: 0.85;
+        }
+
+        .rm-stat-value {
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+        }
+
+        .rm-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+        }
+
+        .rm-limit-select {
+            width: 72px !important;
+            min-width: 72px;
+            font-weight: 600;
+            padding: 0 0.45rem !important;
+        }
+
+        .rm-search-wrap {
+            position: relative;
+            width: 220px;
+        }
+
+        .rm-search-wrap i {
+            position: absolute;
+            left: 0.7rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 0.78rem;
+            pointer-events: none;
+        }
+
+        .rm-search-wrap .form-control {
+            padding-left: 2rem !important;
+            width: 100%;
+        }
+
+        .rm-controls .btn {
+            height: 38px;
+            border-radius: 7px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0 0.8rem;
+            margin: 0 !important;
+        }
+
+        .rm-filter-drawer {
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0.65rem 1rem;
+        }
+
+        .rm-table {
+            margin: 0 !important;
+            font-size: 0.82rem;
+        }
+
+        .rm-table thead th {
+            background: #f1f5f9 !important;
+            color: #334155;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            padding: 0.55rem 0.55rem !important;
+            border-bottom: 1px solid #cbd5e1 !important;
+            white-space: nowrap;
+            vertical-align: middle !important;
+        }
+
+        .rm-table tbody td {
+            padding: 0.45rem 0.55rem !important;
+            vertical-align: middle !important;
+            border-bottom: 1px solid #e2e8f0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .rm-table tbody tr:hover td {
+            background-color: #f0fdf4 !important;
+        }
+
+        /* Modern Action Buttons */
+        .rm-act-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+            height: 28px;
+            padding: 0 0.55rem;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            font-size: 0.72rem;
+            font-weight: 600;
+            line-height: 1;
+            text-decoration: none !important;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .rm-act-btn i { font-size: 0.74rem; line-height: 1; }
+
+        .rm-act-detail { background: #f0f9ff; border-color: #bae6fd; color: #0369a1 !important; }
+        .rm-act-detail:hover { background: #0284c7; border-color: #0284c7; color: #ffffff !important; }
+
+        .rm-act-print { background: #ecfdf5; border-color: #a7f3d0; color: #047857 !important; }
+        .rm-act-print:hover { background: #059669; border-color: #059669; color: #ffffff !important; }
+
+        .rm-act-del { background: #fef2f2; border-color: #fecaca; color: #b91c1c !important; }
+        .rm-act-del:hover { background: #dc2626; border-color: #dc2626; color: #ffffff !important; }
+
+        /* Shimmer Skeleton */
+        .rm-skel {
+            display: inline-block;
+            height: 14px;
+            border-radius: 5px;
+            background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+            background-size: 200% 100%;
+            animation: rm-shimmer 1.2s ease-in-out infinite;
+            vertical-align: middle;
+        }
+
+        .rm-skel-btn { height: 26px; width: 54px; border-radius: 6px; }
+
+        @keyframes rm-shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Modal Detail Card & Meta Grid */
+        .rmd-head-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .rmd-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.6rem;
+        }
+
+        .rmd-meta-item {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 0.5rem 0.7rem;
+        }
+
+        .rmd-label {
+            font-size: 0.67rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .rmd-label i { color: #059669; }
+
+        .rmd-value {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 0.15rem;
+            font-variant-numeric: tabular-nums;
+            word-break: break-word;
+        }
+
+        .rm-table-wrap {
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #ffffff;
+        }
+
+        .rm-footer {
+            padding: 0.55rem 1rem;
+            border-top: 1px solid #e2e8f0;
+            background: #ffffff;
+            font-size: 0.8rem;
+            color: #475569;
+        }
+
+        .tooltip { z-index: 1080 !important; }
+
+        @media (max-width: 991.98px) {
+            .rmd-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 575.98px) {
+            .rmd-meta-grid { grid-template-columns: 1fr; }
+            .rm-search-wrap { width: 100%; }
         }
     </style>
 @endsection
 
 @section('content')
-    <div class="pcoded-main-container">
+    <div class="pcoded-main-container rm-page">
         <div class="pcoded-content pt-1 mt-1">
             @include('components.breadcrumbs')
             <div class="row">
-                <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 mb-2">
-                    <div class="row" id="tambahData">
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                            <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                                <div class="d-flex flex-row justify-content-between align-items-center p-3 flex-wrap">
-                                    <h5 class="m-0"><i class="fa fa-undo mr-1"></i> Retur dari Transaksi Member</h5>
-                                    <div class="d-flex align-items-center" style="gap: 0.5rem;">
-                                        <button
-                                            class="btn-dynamic btn btn-md btn-outline-secondary d-flex align-items-center justify-content-center"
-                                            type="button" data-toggle="collapse" data-target="#filter-collapse"
-                                            aria-expanded="false" aria-controls="filter-collapse" data-container="body"
-                                            data-toggle="tooltip" data-placement="top"
-                                            style="flex: 0 0 45px; max-width: 45px;" title="Filter Data">
-                                            <i class="fa fa-filter my-1"></i>
-                                        </button>
-                                        <button type="button"
-                                            class="btn btn-md btn-outline-primary d-flex align-items-center justify-content-center"
-                                            id="btn-add-data" onclick="openAddModal()" data-container="body"
-                                            data-toggle="tooltip" data-placement="top"
-                                            style="flex: 1 1 45px; max-width: 150px;"
-                                            title="Tambah Data {{ $menu[0] }}">
-                                            <i class="fa fa-circle-plus my-1"></i>
-                                            <span class="d-none d-sm-inline ml-1">Tambah Data</span>
-                                        </button>
-                                    </div>
-                                </div>
-                                <hr class="m-0">
-                                <div class="collapse" id="filter-collapse">
-                                    <form id="custom-filter" class="p-3">
-                                        <div class="d-flex flex-column flex-md-row justify-content-md-end align-items-md-center"
-                                            style="gap: 0.5rem;">
-                                            <div class="input-group w-100 w-md-auto filter-input">
-                                                <div class="input-group-prepend">
-                                                    <span class="input-group-text">
-                                                        <i class="fa fa-calendar"></i>
-                                                    </span>
-                                                </div>
-                                                <input class="form-control" type="text" id="daterange" name="daterange"
-                                                    placeholder="Pilih rentang tanggal">
-                                            </div>
-                                            <div class="d-flex justify-content-end" style="gap: 0.5rem;">
-                                                <button class="btn btn-info" id="tb-filter" type="submit">
-                                                    <i class="fa fa-magnifying-glass mr-1"></i>Cari
-                                                </button>
-                                                <button type="button" class="btn btn-secondary" id="tb-reset">
-                                                    <i class="fa fa-rotate mr-1"></i>Reset
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </form>
-                                    <hr class="m-0">
-                                </div>
+                <div class="col-12">
+                    <div class="card rm-card m-0">
+                        <div class="rm-toolbar">
+                            <div class="rm-summary-hero" title="Ringkasan Total HPP & Refund sesuai filter aktif">
+                                <span class="rm-stat-pill stat-hpp">
+                                    <span class="rm-stat-label">Total HPP</span>
+                                    <span class="rm-stat-value" id="summary-total-hpp">Rp 0</span>
+                                </span>
+                                <span class="rm-stat-pill stat-refund">
+                                    <span class="rm-stat-label">Total Refund</span>
+                                    <span class="rm-stat-value" id="summary-total-refund">Rp 0</span>
+                                </span>
+                            </div>
 
-                                <div class="d-flex flex-row justify-content-between align-items-center p-3 flex-wrap"
-                                    style="gap: 0.5rem;">
-                                    <select name="limitPage" id="limitPage" class="form-control"
-                                        style="flex: 1 1 80px; max-width: 80px;">
-                                        <option value="30">30</option>
-                                        <option value="50">50</option>
-                                        <option value="100">100</option>
-                                        <option value="200">200</option>
-                                        <option value="300">300</option>
-                                    </select>
-                                    <input class="tb-search form-control ms-auto" type="search" name="search"
-                                        placeholder="Cari Data" aria-label="search"
-                                        style="flex: 1 1 100px; max-width: 200px;">
+                            <div class="rm-controls">
+                                <select name="limitPage" id="limitPage" class="form-control rm-limit-select"
+                                    title="Jumlah baris per halaman">
+                                    <option value="10">10</option>
+                                    <option value="20">20</option>
+                                    <option value="30" selected>30</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                    <option value="200">200</option>
+                                    <option value="300">300</option>
+                                </select>
+                                <div class="rm-search-wrap">
+                                    <i class="fa fa-search"></i>
+                                    <input class="tb-search form-control" type="search" name="search"
+                                        placeholder="Cari nota / member..." aria-label="search">
                                 </div>
+                                <button class="btn-dynamic btn btn-outline-secondary" type="button"
+                                    data-toggle="collapse" data-target="#filter-collapse"
+                                    aria-expanded="false" aria-controls="filter-collapse"
+                                    title="Filter Tanggal" style="width: 38px; padding: 0; justify-content: center;">
+                                    <i class="fa fa-filter"></i>
+                                </button>
+                                <button type="button" class="btn btn-primary text-white"
+                                    id="btn-add-data" onclick="openAddModal()"
+                                    title="Tambah Data {{ $menu[0] }}">
+                                    <i class="fa fa-circle-plus"></i>
+                                    <span class="d-none d-sm-inline">Tambah</span>
+                                </button>
                             </div>
                         </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                            <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                                <div class="row overflow-auto" id="listData" style="max-height: 50vh;"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row" id="paginateData">
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                            <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                                <div class="d-flex flex-column flex-md-row justify-content-between align-items-center p-3">
-                                    <div class="text-center text-md-start mb-2 mb-md-0">
-                                        <div class="pagination">
-                                            <div>Menampilkan <span id="countPage">0</span> dari <span
-                                                    id="totalPage">0</span> data</div>
+
+                        <div class="collapse" id="filter-collapse">
+                            <div class="rm-filter-drawer">
+                                <form id="custom-filter" class="d-flex flex-wrap align-items-center justify-content-md-end" style="gap: 0.5rem;">
+                                    <div class="input-group filter-input" style="width: 260px;">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
                                         </div>
+                                        <input class="form-control" type="text" id="daterange" name="daterange"
+                                            placeholder="Pilih rentang tanggal">
                                     </div>
-                                    <nav class="text-center text-md-end">
-                                        <ul class="pagination justify-content-center justify-content-md-end"
-                                            id="pagination-js">
-                                        </ul>
-                                    </nav>
-                                </div>
+                                    <div class="d-flex align-items-center">
+                                        <button class="btn btn-info" id="tb-filter" type="submit">
+                                            <i class="fa fa-magnifying-glass"></i>Cari
+                                        </button>
+                                        <button type="button" class="btn btn-secondary" id="tb-reset">
+                                            <i class="fa fa-rotate"></i>Reset
+                                        </button>
+                                    </div>
+                                </form>
                             </div>
+                        </div>
+
+                        <div id="listData" class="w-100"></div>
+
+                        <div id="paginateData" class="rm-footer d-flex flex-column flex-md-row justify-content-between align-items-center">
+                            <div class="text-center text-md-start mb-2 mb-md-0">
+                                Menampilkan <strong class="text-dark" id="countPage">0</strong> dari <strong
+                                    class="text-dark" id="totalPage">0</strong> data
+                            </div>
+                            <nav class="text-center text-md-end">
+                                <ul class="pagination justify-content-center justify-content-md-end m-0"
+                                    id="pagination-js">
+                                </ul>
+                            </nav>
                         </div>
                     </div>
                 </div>

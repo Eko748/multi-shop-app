@@ -3,19 +3,44 @@
     let currentReturHeader = null;
 
     async function getListData2(limit = 10, page = 1, ascending = 0, search = '', customFilter = {}) {
-        const loadingCard = `
-            <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                    <div class="d-flex justify-content-center align-items-center py-5">
-                        <div class="spinner-border text-primary" role="status">
-                            <span class="sr-only">Loading...</span>
-                        </div>
-                    </div>
+        let skelRows = '';
+        for (let i = 0; i < 4; i++) {
+            skelRows += `
+                <tr>
+                    <td class="text-center"><span class="rm-skel" style="width:18px;"></span></td>
+                    <td><span class="rm-skel" style="width:180px;"></span></td>
+                    <td><span class="rm-skel" style="width:60px;"></span></td>
+                    <td><span class="rm-skel" style="width:40px;"></span></td>
+                    <td class="text-right"><span class="rm-skel" style="width:72px;"></span></td>
+                    <td class="text-right"><span class="rm-skel" style="width:72px;"></span></td>
+                    <td class="text-right"><span class="rm-skel" style="width:72px;"></span></td>
+                    <td class="text-right"><span class="rm-skel" style="width:32px;"></span></td>
+                    <td class="text-center"><span class="rm-skel" style="width:32px;height:26px;"></span></td>
+                </tr>`;
+        }
+        const loadingTable = `
+            <div class="rm-table-wrap w-100">
+                <div class="table-responsive">
+                    <table class="table rm-table w-100">
+                        <thead>
+                            <tr>
+                                <th class="text-center" style="width:5%">No</th>
+                                <th style="width:28%">Barang</th>
+                                <th style="width:11%">Kompensasi</th>
+                                <th style="width:11%">Qty Retur</th>
+                                <th class="text-right" style="width:10%">Harga Jual</th>
+                                <th class="text-right" style="width:10%">HPP</th>
+                                <th class="text-right" style="width:10%">Refund</th>
+                                <th class="text-right" style="width:8%">Qty ke Suplier</th>
+                                <th class="text-center" style="width:7%">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>${skelRows}</tbody>
+                    </table>
                 </div>
-            </div>
-        `;
+            </div>`;
 
-        $('#detailData2, #listData2').html(loadingCard);
+        $('#listData2').html(loadingTable);
 
         let filterParams = {
             ...customFilter
@@ -78,50 +103,40 @@
         currentReturHeader = data;
 
         let itemContent = `
-        <div class="col-12">
-            <div class="row">
-                <div class="col-lg-8">
-                    <table class="table table-borderless table-sm mb-2">
-                        <tbody>
-                            <tr>
-                                <td><strong>No. Nota</strong></td>
-                                <td>: ${data.nota ?? '-'}</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Member</strong></td>
-                                <td>: ${data.member}</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Toko</strong></td>
-                                <td>: ${data.nama_toko}</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Status</strong></td>
-                                <td>: ${data.status}</td>
-                            </tr>
-                        </tbody>
-                    </table>
+        <div class="rmd-head-card w-100">
+            <div class="rmd-meta-grid mb-2">
+                <div class="rmd-meta-item">
+                    <div class="rmd-label"><i class="fa fa-barcode"></i>No. Nota</div>
+                    <div class="rmd-value">${data.nota ?? '-'}</div>
                 </div>
-
-                <div class="col-lg-4 text-right small text-muted">
-                    <div><strong>${data.created_by}</strong></div>
-                    <div>${data.tanggal}</div>
-
-                    <div class="mt-2 d-flex justify-content-end" style="gap: 0.5rem;">
-                        <button type="button" class="btn btn-sm btn-primary" onclick="cetakNotaRetur('${data.id}')">
-                            <i class="fa fa-print mr-1"></i>Cetak Nota
-                        </button>
-                    </div>
-
-                    <div class="mt-2">
-                        <input
-                            type="text"
-                            id="scanQrcode"
-                            class="form-control form-control-sm text-center"
-                            placeholder="Cek Barang dengan Scan QR Code..."
-                            autocomplete="off"
-                        >
-                    </div>
+                <div class="rmd-meta-item">
+                    <div class="rmd-label"><i class="fa fa-user"></i>Member</div>
+                    <div class="rmd-value">${data.member ?? '-'}</div>
+                </div>
+                <div class="rmd-meta-item">
+                    <div class="rmd-label"><i class="fa fa-store"></i>Toko</div>
+                    <div class="rmd-value">${data.nama_toko ?? '-'}</div>
+                </div>
+                <div class="rmd-meta-item">
+                    <div class="rmd-label"><i class="fa fa-tag"></i>Status & Petugas</div>
+                    <div class="rmd-value text-capitalize">${data.status ?? '-'} <span class="text-muted font-weight-normal" style="font-size:0.74rem;">• ${data.created_by ?? '-'}</span></div>
+                </div>
+            </div>
+            <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between" style="gap: 0.5rem;">
+                <div class="flex-grow-1" style="max-width: 420px;">
+                    <input
+                        type="text"
+                        id="scanQrcode"
+                        class="form-control"
+                        placeholder="Cek Barang dengan Scan QR Code..."
+                        autocomplete="off"
+                    >
+                </div>
+                <div class="d-flex align-items-center justify-content-end" style="gap: 0.5rem;">
+                    <span class="text-muted small mr-1"><i class="fa fa-clock mr-1"></i>${data.tanggal ?? '-'}</span>
+                    <button type="button" class="btn btn-sm btn-primary font-weight-bold" onclick="cetakNotaRetur('${data.id}')" style="height: 36px; border-radius: 7px; padding: 0 0.85rem;">
+                        <i class="fa fa-print mr-1"></i>Cetak Nota
+                    </button>
                 </div>
             </div>
         </div>
@@ -216,25 +231,23 @@
         let display_to = Math.min(display_from + dataList.length - 1, pagination.total);
         let tdClass = 'text-wrap align-top';
         let getDataTable = `
-        <div class="col-12">
-            <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light">
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-hover m-0">
-                            <thead class="glossy-thead">
-                                <tr>
-                                    <th scope="col" class="${tdClass} text-center" style="width:5%">No</th>
-                                    <th scope="col" class="${tdClass}" style="width:28%">Barang</th>
-                                    <th scope="col" class="${tdClass}" style="width:12%">Kompensasi</th>
-                                    <th scope="col" class="${tdClass}" style="width:13%">Qty Retur</th>
-                                    <th scope="col" class="${tdClass} text-right" style="width:10%">Harga Jual</th>
-                                    <th scope="col" class="${tdClass} text-right" style="width:10%">Hpp</th>
-                                    <th scope="col" class="${tdClass} text-right" style="width:10%">Refund</th>
-                                    <th scope="col" class="${tdClass} text-right" style="width:7%">Qty ke Suplier</th>
-                                    <th scope="col" class="${tdClass} text-center" style="width:5%">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody>`;
+        <div class="rm-table-wrap w-100">
+            <div class="table-responsive">
+                <table class="table table-hover rm-table w-100">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="text-center" style="width:4%">No</th>
+                            <th scope="col" style="width:28%">Barang</th>
+                            <th scope="col" style="width:11%">Kompensasi</th>
+                            <th scope="col" style="width:11%">Qty Retur</th>
+                            <th scope="col" class="text-right" style="width:10%">Harga Jual</th>
+                            <th scope="col" class="text-right" style="width:10%">HPP</th>
+                            <th scope="col" class="text-right" style="width:10%">Refund</th>
+                            <th scope="col" class="text-right" style="width:9%">Qty ke Suplier</th>
+                            <th scope="col" class="text-center" style="width:7%">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>`;
 
         dataList.forEach((element, index) => {
             if (element.stock && element.stock.length) {
@@ -313,10 +326,8 @@
         });
 
         getDataTable += `
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+                    </tbody>
+                </table>
             </div>
         </div>`;
 
@@ -425,76 +436,30 @@
         $('#modalLabel').html(modalTitle);
 
         const htmlContent = `
-            <div class="row">
-                <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 mb-2">
-                    <div class="row">
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                            <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                                <div class="d-flex flex-row justify-content-between align-items-center p-3 flex-wrap">
-                                    <h5 class="m-0">Data Item <span id="detail-data"></span></h5>
-                                </div>
-                                <hr class="m-0">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row mb-0">
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                            <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                                <div class="row overflow-auto mb-0" id="detailData2" style="max-height: 50vh;"></div>
-                            </div>
-                        </div>
+            <div id="detailData2" class="w-100"></div>
+            <div class="d-flex justify-content-between align-items-center flex-wrap mb-2" style="gap: 0.5rem;">
+                <h6 class="m-0 font-weight-bold text-secondary">Detail Item <span class="text-muted font-weight-normal" id="detail-data"></span></h6>
+                <div class="d-flex align-items-center" style="gap: 0.5rem;">
+                    <select name="limitPage" id="limitPage3" class="form-control rm-limit-select" style="width: 72px;">
+                        <option value="10">10</option>
+                        <option value="20">20</option>
+                        <option value="30">30</option>
+                    </select>
+                    <div class="rm-search-wrap" style="width: 220px;">
+                        <i class="fa fa-search"></i>
+                        <input class="tb-search3 form-control" type="search" name="search"
+                            placeholder="Cari barang..." aria-label="search">
                     </div>
                 </div>
-                <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 mb-2">
-                    <div class="row">
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                            <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                                <div class="d-flex flex-row justify-content-between align-items-center p-3 flex-wrap">
-                                    <h5 class="m-0">Detail Item</h5>
-                                </div>
-                                <hr class="m-0">
-                                <div class="d-flex flex-row justify-content-between align-items-center p-3 flex-wrap"
-                                    style="gap: 0.5rem;">
-                                    <select name="limitPage" id="limitPage3" class="form-control"
-                                        style="flex: 1 1 80px; max-width: 80px;">
-                                        <option value="10">10</option>
-                                        <option value="20">20</option>
-                                        <option value="30">30</option>
-                                    </select>
-                                    <input class="tb-search3 form-control ms-auto" type="search" name="search"
-                                        placeholder="Cari Data" aria-label="search"
-                                        style="flex: 1 1 100px; max-width: 200px;">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                            <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                                <div class="row overflow-auto" id="listData2" style="max-height: 50vh;"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                            <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                                <div class="d-flex flex-column flex-md-row justify-content-between align-items-center p-3">
-                                    <div class="text-center text-md-start mb-2 mb-md-0">
-                                        <div class="pagination">
-                                            <div>Menampilkan <span id="countPage2">0</span> dari <span
-                                                    id="totalPage2">0</span> data</div>
-                                        </div>
-                                    </div>
-                                    <nav class="text-center text-md-end">
-                                        <ul class="pagination justify-content-center justify-content-md-end"
-                                            id="pagination-js3">
-                                        </ul>
-                                    </nav>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+            </div>
+            <div id="listData2" class="w-100" style="max-height: 48vh; overflow-y: auto;"></div>
+            <div class="rm-footer d-flex flex-column flex-md-row justify-content-between align-items-center mt-2 rounded">
+                <div class="text-center text-md-start mb-1 mb-md-0">
+                    Menampilkan <strong class="text-dark" id="countPage2">0</strong> dari <strong class="text-dark" id="totalPage2">0</strong> data
                 </div>
+                <nav class="text-center text-md-end">
+                    <ul class="pagination justify-content-center justify-content-md-end m-0" id="pagination-js2"></ul>
+                </nav>
             </div>`;
 
         $('#modal-data').html(htmlContent);

@@ -1,16 +1,54 @@
 <script>
-    async function getListData(limit = 10, page = 1, ascending = 0, search = '', customFilter = {}) {
-        $('#listData').html(`
-                <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                    <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                        <div class="d-flex justify-content-center align-items-center py-5">
-                            <div class="spinner-border text-primary" role="status">
-                                <span class="sr-only">Loading...</span>
-                            </div>
+    function renderSkeletonReturTable(rowCount = 10) {
+        const count = Math.min(Math.max(parseInt(rowCount, 10) || 10, 5), 12);
+        let rows = '';
+        for (let i = 0; i < count; i++) {
+            rows += `
+                <tr>
+                    <td class="text-center"><span class="rm-skel" style="width:18px;"></span></td>
+                    <td><span class="rm-skel" style="width:92px;"></span></td>
+                    <td><span class="rm-skel" style="width:130px;"></span></td>
+                    <td><span class="rm-skel" style="width:82px;"></span></td>
+                    <td><span class="rm-skel" style="width:68px;height:20px;border-radius:999px;"></span></td>
+                    <td><span class="rm-skel" style="width:36px;"></span></td>
+                    <td><span class="rm-skel" style="width:90px;"></span></td>
+                    <td><span class="rm-skel" style="width:72px;"></span></td>
+                    <td class="text-right"><span class="rm-skel" style="width:72px;"></span></td>
+                    <td class="text-right"><span class="rm-skel" style="width:72px;"></span></td>
+                    <td class="text-center">
+                        <div class="d-flex justify-content-center" style="gap:0.3rem;">
+                            <span class="rm-skel rm-skel-btn"></span>
+                            <span class="rm-skel rm-skel-btn"></span>
+                            <span class="rm-skel rm-skel-btn"></span>
                         </div>
-                    </div>
-                </div>
-            `);
+                    </td>
+                </tr>`;
+        }
+        return `
+            <div class="table-responsive">
+                <table class="table rm-table w-100">
+                    <thead>
+                        <tr>
+                            <th class="text-center">No</th>
+                            <th>Tanggal</th>
+                            <th>No. Nota</th>
+                            <th>Informasi</th>
+                            <th>Status</th>
+                            <th>Toko</th>
+                            <th>Member</th>
+                            <th>Keterangan Qty</th>
+                            <th class="text-right">Total HPP</th>
+                            <th class="text-right">Total Refund</th>
+                            <th class="text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            </div>`;
+    }
+
+    async function getListData(limit = 10, page = 1, ascending = 0, search = '', customFilter = {}) {
+        $('#listData').html(renderSkeletonReturTable(limit));
 
         let filterParams = {
             ...customFilter
@@ -73,38 +111,32 @@
 
     async function handleData(data) {
         const detail_button = `
-            <button onClick="openDetailModal('${encodeURIComponent(JSON.stringify(data))}')"
-                class="action_button btn btn-outline-secondary btn-md"
+            <button type="button" onClick="openDetailModal('${encodeURIComponent(JSON.stringify(data))}')"
+                class="rm-act-btn rm-act-detail"
                 title="Detail retur ${data.tanggal}"
                 data-id="${data?.id}" data-container="body" data-toggle="tooltip" data-placement="top">
-                <span class="text-dark">Detail</span>
-                <div class="icon text-info">
-                    <i class="mb-1 fa fa-book"></i>
-                </div>
+                <i class="fa fa-book"></i>
+                <span>Detail</span>
             </button>
         `;
 
         const print_button = `
-            <button onClick="cetakNotaRetur('${data?.id}')"
-                class="action_button btn btn-outline-secondary btn-md"
+            <button type="button" onClick="cetakNotaRetur('${data?.id}')"
+                class="rm-act-btn rm-act-print"
                 title="Cetak Nota Retur ${data.nota || ''}"
                 data-id="${data?.id}" data-container="body" data-toggle="tooltip" data-placement="top">
-                <span class="text-dark">Cetak</span>
-                <div class="icon text-primary">
-                    <i class="mb-1 fa fa-print"></i>
-                </div>
+                <i class="fa fa-print"></i>
+                <span>Cetak</span>
             </button>
         `;
 
         const delete_button = `
-            <button onClick="deleteData('${encodeURIComponent(JSON.stringify(data))}')"
-                class="action_button btn btn-outline-secondary btn-md"
+            <button type="button" onClick="deleteData('${encodeURIComponent(JSON.stringify(data))}')"
+                class="rm-act-btn rm-act-del"
                 title="Delete retur ${data.tanggal}"
                 data-id="${data?.id}" data-container="body" data-toggle="tooltip" data-placement="top">
-                <span class="text-dark">Hapus</span>
-                <div class="icon text-danger">
-                    <i class="mb-1 fa fa-trash"></i>
-                </div>
+                <i class="fa fa-trash"></i>
+                <span>Hapus</span>
             </button>
         `;
 
@@ -159,55 +191,46 @@
         currentPage = pagination.current_page;
         let display_from = ((defaultLimitPage * (currentPage - 1)) + 1);
         let display_to = Math.min(display_from + dataList.length - 1, pagination.total);
-        let tdClass = 'text-wrap align-top';
+
+        $('#summary-total-hpp').text(total?.hpp?.format || 'Rp 0');
+        $('#summary-total-refund').text(total?.refund?.format || 'Rp 0');
 
         let getDataTable = `
-        <div class="col-12">
-            <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light">
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-hover m-0">
-                            <thead class="glossy-thead">
-                                <tr>
-                                    <th scope="col" class="${tdClass} text-center" style="width:5%">No</th>
-                                    <th scope="col" class="${tdClass}" style="width:10%">Tanggal</th>
-                                    <th scope="col" class="${tdClass}" style="width:12%">No. Nota</th>
-                                    <th scope="col" class="${tdClass}" style="width:10%">Informasi</th>
-                                    <th scope="col" class="${tdClass}" style="width:8%">Status</th>
-                                    <th scope="col" class="${tdClass}" style="width:5%">Toko</th>
-                                    <th scope="col" class="${tdClass}" style="width:10%">Member</th>
-                                    <th scope="col" class="${tdClass}" style="width:10%">Keterangan Qty</th>
-                                    <th scope="col" class="${tdClass} text-right" style="width:10%">Total Hpp</th>
-                                    <th scope="col" class="${tdClass} text-right" style="width:10%">Total Refund</th>
-                                    <th scope="col" class="${tdClass} text-center" style="width:10%">Aksi</th>
-                                </tr>
-                            </thead>
-                            <thead>
-                                <tr>
-                                    <th colspan="8"></th>
-                                    <th colspan="1" class="${tdClass} text-right"><span class="badge badge-primary">${total.hpp.format || 0}</span></th>
-                                    <th colspan="1" class="${tdClass} text-right"><span class="badge badge-primary">${total.refund.format || 0}</span></th>
-                                    <th colspan="1"></th>
-                                </tr>
-                            </thead>
-                            <tbody>`;
+        <div class="table-responsive">
+            <table class="table table-hover rm-table w-100">
+                <thead>
+                    <tr>
+                        <th scope="col" class="text-center" style="width:4%">No</th>
+                        <th scope="col" style="width:10%">Tanggal</th>
+                        <th scope="col" style="width:14%">No. Nota</th>
+                        <th scope="col" style="width:10%">Informasi</th>
+                        <th scope="col" style="width:8%">Status</th>
+                        <th scope="col" style="width:5%">Toko</th>
+                        <th scope="col" style="width:11%">Member</th>
+                        <th scope="col" style="width:9%">Ket. Qty</th>
+                        <th scope="col" class="text-right" style="width:9%">Total HPP</th>
+                        <th scope="col" class="text-right" style="width:9%">Total Refund</th>
+                        <th scope="col" class="text-center" style="width:11%">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>`;
 
         dataList.forEach((element, index) => {
             const number = display_from + index;
             getDataTable += `
-                <tr class="glossy-tr">
-                    <td class="${tdClass} text-center">${number}</td>
-                    <td class="${tdClass}">${element.tanggal}</td>
-                    <td class="${tdClass}"><span class="font-weight-bold">${element.nota}</span></td>
-                    <td class="${tdClass}">${element.info}</td>
-                    <td class="${tdClass}">${element.status}</td>
-                    <td class="${tdClass}">${element.toko}</td>
-                    <td class="${tdClass}">${element.member}</td>
-                    <td class="${tdClass}">${element.keterangan}</td>
-                    <td class="${tdClass} text-right">${element.total_hpp_barang}</td>
-                    <td class="${tdClass} text-right">${element.total_refund}</td>
-                    <td class="${tdClass}">
-                        <div class="d-flex justify-content-center flex-column flex-sm-row align-items-center align-items-sm-start mx-3" style="gap: 0.5rem;">
+                <tr>
+                    <td class="text-center text-muted">${number}</td>
+                    <td class="text-nowrap">${element.tanggal}</td>
+                    <td><span class="font-weight-bold">${element.nota}</span></td>
+                    <td>${element.info}</td>
+                    <td>${element.status}</td>
+                    <td>${element.toko}</td>
+                    <td>${element.member}</td>
+                    <td>${element.keterangan}</td>
+                    <td class="text-right text-nowrap font-weight-bold">${element.total_hpp_barang}</td>
+                    <td class="text-right text-nowrap font-weight-bold">${element.total_refund}</td>
+                    <td class="text-center">
+                        <div class="d-flex justify-content-center align-items-center flex-nowrap" style="gap: 0.3rem;">
                             ${element.detail_button || ''}
                             ${element.print_button || ''}
                             ${element.delete_button || ''}
@@ -218,11 +241,8 @@
         });
 
         getDataTable += `
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
+                </tbody>
+            </table>
         </div>`;
 
         $('#listData').html(getDataTable);

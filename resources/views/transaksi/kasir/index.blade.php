@@ -221,52 +221,87 @@
             background-color: #f0fdf4 !important;
         }
 
-        .kasir-table .action_button {
-            padding: 0 0.55rem !important;
-            font-size: 0.72rem !important;
-            line-height: 1 !important;
-            border-radius: 6px !important;
-            height: 29px !important;
-            min-height: 29px !important;
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            gap: 0.35rem !important;
-            vertical-align: middle !important;
+        /* Shimmer Skeleton Loading for Table */
+        .kasir-skel {
+            display: inline-block;
+            height: 14px;
+            border-radius: 5px;
+            background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+            background-size: 200% 100%;
+            animation: kasir-shimmer 1.2s ease-in-out infinite;
+            vertical-align: middle;
         }
 
-        .kasir-table .action_button > span {
-            display: inline-flex !important;
-            align-items: center !important;
-            line-height: 1 !important;
-            margin: 0 !important;
-            padding: 0 !important;
+        .kasir-skel-btn {
+            height: 26px;
+            width: 58px;
+            border-radius: 6px;
         }
 
-        .kasir-table .action_button > .icon {
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            height: auto !important;
-            line-height: 1 !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            position: static !important;
-            transform: none !important;
+        @keyframes kasir-shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
         }
 
-        .kasir-table .action_button > .icon::before {
-            align-self: center !important;
-            margin: 0 !important;
-            position: static !important;
-            transform: none !important;
+        /* Modern Clean Action Buttons (replacing legacy action_button template) */
+        .kasir-act-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            height: 28px;
+            padding: 0 0.6rem;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            font-size: 0.73rem;
+            font-weight: 600;
+            line-height: 1;
+            text-decoration: none !important;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            vertical-align: middle;
         }
 
-        .kasir-table .action_button .icon i {
-            font-size: 0.8rem !important;
-            line-height: 1 !important;
-            display: block !important;
-            margin: 0 !important;
+        .kasir-act-btn i {
+            font-size: 0.76rem;
+            line-height: 1;
+        }
+
+        .kasir-act-print {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            color: #047857 !important;
+        }
+
+        .kasir-act-print:hover {
+            background: #059669;
+            border-color: #059669;
+            color: #ffffff !important;
+        }
+
+        .kasir-act-detail {
+            background: #f0f9ff;
+            border-color: #bae6fd;
+            color: #0369a1 !important;
+        }
+
+        .kasir-act-detail:hover {
+            background: #0284c7;
+            border-color: #0284c7;
+            color: #ffffff !important;
+        }
+
+        .kasir-act-delete {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #b91c1c !important;
+        }
+
+        .kasir-act-delete:hover {
+            background: #dc2626;
+            border-color: #dc2626;
+            color: #ffffff !important;
         }
 
         /* Sortable Tanggal Column */
@@ -685,14 +720,55 @@
             });
         }
 
+        function renderSkeletonTable(rowCount = 10) {
+            const count = Math.min(Math.max(parseInt(rowCount, 10) || 10, 5), 15);
+            const isRoleAdmin = {{ auth()->user()->role_id }} == 1;
+            const tokoTh = isRoleAdmin ? `<th scope="col" style="width:7%">Toko</th>` : '';
+            const tokoTd = isRoleAdmin ? `<td><span class="kasir-skel" style="width:38px;"></span></td>` : '';
+
+            let rows = '';
+            for (let i = 0; i < count; i++) {
+                rows += `
+                    <tr>
+                        <td class="text-center"><span class="kasir-skel" style="width:18px;"></span></td>
+                        ${tokoTd}
+                        <td><span class="kasir-skel" style="width:120px;"></span></td>
+                        <td><span class="kasir-skel" style="width:90px;"></span></td>
+                        <td><span class="kasir-skel" style="width:145px;"></span></td>
+                        <td><span class="kasir-skel" style="width:85px;"></span></td>
+                        <td class="text-center"><span class="kasir-skel" style="width:26px;"></span></td>
+                        <td class="text-right"><span class="kasir-skel" style="width:76px;"></span></td>
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center align-items-center" style="gap: 0.35rem;">
+                                <span class="kasir-skel kasir-skel-btn"></span>
+                                <span class="kasir-skel kasir-skel-btn"></span>
+                                <span class="kasir-skel kasir-skel-btn"></span>
+                            </div>
+                        </td>
+                    </tr>`;
+            }
+
+            return `
+                <table class="table kasir-table w-100">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="text-center" style="width:4%">No</th>
+                            ${tokoTh}
+                            <th scope="col" style="width:16%">Tanggal</th>
+                            <th scope="col" style="width:13%">Informasi</th>
+                            <th scope="col" style="width:18%">Nota</th>
+                            <th scope="col" style="width:12%">Member</th>
+                            <th scope="col" class="text-center" style="width:5%">Qty</th>
+                            <th scope="col" class="text-right" style="width:10%">Nominal</th>
+                            <th scope="col" class="text-center" style="width:20%">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>`;
+        }
+
         async function getListData(limit = 10, page = 1, ascending = 1, search = '', customFilter = {}) {
-            $('#listData').html(`
-                <div class="d-flex justify-content-center align-items-center py-5">
-                    <div class="spinner-border text-success" role="status">
-                        <span class="sr-only">Loading...</span>
-                    </div>
-                </div>
-            `);
+            $('#listData').html(renderSkeletonTable(limit));
 
             let filterParams = {
                 ...customFilter
@@ -747,37 +823,31 @@
 
         async function handleData(data) {
             let detail_button = `
-        <a class="p-1 btn detail-data action_button" data-toggle="modal" data-target=".kasirDetailModal"
-            onclick="openDetailKasir('${data.id}')">
-            <span class="text-dark">Detail</span>
-            <div class="icon text-info">
-                <i class="fa fa-book"></i>
-            </div>
-        </a>`;
+        <button type="button" class="kasir-act-btn kasir-act-detail" data-toggle="modal" data-target=".kasirDetailModal"
+            onclick="openDetailKasir('${data.id}')" title="Lihat Detail ${data.nota}">
+            <i class="fa fa-book"></i>
+            <span>Detail</span>
+        </button>`;
 
             let print_button = `
-        <a class="p-1 btn detail-data action_button"
-            onclick="cetakStruk('${data.id}')">
-            <span class="text-dark">Cetak</span>
-            <div class="icon text-success">
-                <i class="fa fa-print"></i>
-            </div>
-        </a>`;
+        <button type="button" class="kasir-act-btn kasir-act-print"
+            onclick="cetakStruk('${data.id}')" title="Cetak Struk ${data.nota}">
+            <i class="fa fa-print"></i>
+            <span>Cetak</span>
+        </button>`;
 
             let delete_button = '';
             if (hasPermission('DELETE /transaksi-barang/kasir/delete')) {
                 delete_button = `
-        <a class="p-1 btn hapus-data action_button"
+        <button type="button" class="kasir-act-btn kasir-act-delete"
             data-container="body" data-toggle="tooltip" data-placement="top"
             onclick="deleteData('${encodeURIComponent(JSON.stringify(data))}')"
             title="Hapus ${title}: ${data.nota}"
             data-id='${data.id}'
             data-name='${data.nota}'>
-            <span class="text-dark">Hapus</span>
-            <div class="icon text-danger">
-                <i class="fa fa-trash"></i>
-            </div>
-        </a>`;
+            <i class="fa fa-trash"></i>
+            <span>Hapus</span>
+        </button>`;
             }
             let infoText = 'Kasir:';
             let infoUser = `${data.kasir || data.created_by || '-'}`;

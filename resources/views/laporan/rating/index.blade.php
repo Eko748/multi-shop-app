@@ -36,6 +36,33 @@
             width: 100%;
         }
 
+        #planTable {
+            table-layout: fixed;
+            width: 100%;
+            font-size: 0.78rem;
+        }
+
+        #planTable th,
+        #planTable td {
+            padding: 0.35rem 0.3rem !important;
+        }
+
+        #planTable .rb-plan-nama-col {
+            width: auto !important;
+            min-width: 0 !important;
+            max-width: none !important;
+            overflow: hidden;
+        }
+
+        #planTable .qty-input {
+            width: 100% !important;
+            max-width: 54px;
+            padding: 0.2rem 0.3rem !important;
+            height: 30px !important;
+            min-height: 30px !important;
+            text-align: center;
+        }
+
         .rb-nama-wrap {
             display: flex;
             align-items: center;
@@ -212,15 +239,15 @@
                             <table class="table table-bordered rb-table mb-0" id="planTable">
                                 <thead class="thead-light">
                                     <tr>
-                                        <th class="rb-col-fit text-center">
+                                        <th class="text-center" style="width: 30px;">
                                             <input type="checkbox" id="checkAllPlan">
                                         </th>
-                                        <th class="rb-col-fit text-center">No</th>
-                                        <th class="rb-nama-col">Nama Barang</th>
-                                        <th class="rb-col-fit text-center" style="min-width: 62px;">Qty</th>
-                                        <th class="rb-col-fit text-right">HPP</th>
-                                        <th class="rb-col-fit text-right">Total HPP</th>
-                                        <th class="rb-col-fit text-center">Aksi</th>
+                                        <th class="text-center" style="width: 32px;">No</th>
+                                        <th class="rb-plan-nama-col">Nama Barang</th>
+                                        <th class="text-center" style="width: 64px;">Qty</th>
+                                        <th class="text-right" style="width: 82px;">HPP</th>
+                                        <th class="text-right" style="width: 88px;">Total HPP</th>
+                                        <th class="text-center" style="width: 44px;">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody id="planList">
@@ -562,11 +589,11 @@
 
                 tbody.append(`
             <tr>
-                <td class="rb-col-fit text-center">
+                <td class="text-center">
                     <input type="checkbox" class="plan-item-checkbox" data-index="${i}" ${isChecked}>
                 </td>
-                <td class="rb-col-fit text-center">${i + 1}</td>
-                <td class="rb-nama-col">
+                <td class="text-center">${i + 1}</td>
+                <td class="rb-plan-nama-col">
                     <div class="rb-nama-wrap">
                         <span class="rb-nama-text" title="${escapeHtmlRb(item.nama)}">${escapeHtmlRb(item.nama)}</span>
                         <button type="button" class="rb-nama-toggle" title="Tampilkan nama lengkap" aria-label="Tampilkan nama lengkap">
@@ -574,12 +601,12 @@
                         </button>
                     </div>
                 </td>
-                <td class="rb-col-fit"><input type="number" min="1" class="form-control form-control-sm qty-input" style="width: 58px;"
+                <td class="text-center"><input type="number" min="1" class="form-control form-control-sm qty-input"
                     data-index="${i}" value="${item.qty}"></td>
-                <td class="rb-col-fit text-right">${formatRupiah(item.hpp)}</td>
-                <td class="rb-col-fit text-right total-hpp" id="total-${i}">${formatRupiah(total)}</td>
-                <td class="rb-col-fit text-center">
-                    <button class="btn btn-sm btn-danger btn-remove" data-index="${i}">
+                <td class="text-right text-nowrap">${formatRupiah(item.hpp)}</td>
+                <td class="text-right text-nowrap total-hpp" id="total-${i}">${formatRupiah(total)}</td>
+                <td class="text-center">
+                    <button class="btn btn-sm btn-danger btn-remove" data-index="${i}" style="padding: 0.25rem 0.45rem;">
                         <i class="fa fa-trash"></i>
                     </button>
                 </td>

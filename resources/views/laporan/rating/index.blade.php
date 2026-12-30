@@ -209,18 +209,18 @@
                             </div>
                         </div>
                         <div class="table-responsive">
-                            <table class="table table-bordered mb-0" id="planTable">
+                            <table class="table table-bordered rb-table mb-0" id="planTable">
                                 <thead class="thead-light">
                                     <tr>
-                                        <th style="width: 40px;" class="text-center">
+                                        <th class="rb-col-fit text-center">
                                             <input type="checkbox" id="checkAllPlan">
                                         </th>
-                                        <th style="width: 50px;">No</th>
-                                        <th>Nama Barang</th>
-                                        <th>Qty</th>
-                                        <th>HPP</th>
-                                        <th>Total HPP</th>
-                                        <th>Aksi</th>
+                                        <th class="rb-col-fit text-center">No</th>
+                                        <th class="rb-nama-col">Nama Barang</th>
+                                        <th class="rb-col-fit text-center" style="min-width: 62px;">Qty</th>
+                                        <th class="rb-col-fit text-right">HPP</th>
+                                        <th class="rb-col-fit text-right">Total HPP</th>
+                                        <th class="rb-col-fit text-center">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody id="planList">
@@ -278,7 +278,7 @@
         }
 
         function syncRbNamaOverflowButtons() {
-            document.querySelectorAll('#listData .rb-nama-wrap').forEach((wrap) => {
+            document.querySelectorAll('#listData .rb-nama-wrap, #planList .rb-nama-wrap').forEach((wrap) => {
                 const textEl = wrap.querySelector('.rb-nama-text');
                 const btn = wrap.querySelector('.rb-nama-toggle');
                 if (!textEl || !btn) return;
@@ -517,7 +517,7 @@
                 },
                 contentType: 'application/json',
                 data: JSON.stringify({
-                    toko_id: {{ auth()->user()->toko_id }},
+                    toko_id: @json(session('active_toko_id', auth()->user()->toko_id)),
                     items: itemsPayload
                 }),
                 success: function(response) {
@@ -562,16 +562,23 @@
 
                 tbody.append(`
             <tr>
-                <td class="text-center">
+                <td class="rb-col-fit text-center">
                     <input type="checkbox" class="plan-item-checkbox" data-index="${i}" ${isChecked}>
                 </td>
-                <td class="text-center">${i + 1}</td>
-                <td style="white-space: normal; word-wrap: break-word; max-width: 200px;">${item.nama}</td>
-                <td><input type="number" min="1" class="form-control form-control-sm qty-input"
+                <td class="rb-col-fit text-center">${i + 1}</td>
+                <td class="rb-nama-col">
+                    <div class="rb-nama-wrap">
+                        <span class="rb-nama-text" title="${escapeHtmlRb(item.nama)}">${escapeHtmlRb(item.nama)}</span>
+                        <button type="button" class="rb-nama-toggle" title="Tampilkan nama lengkap" aria-label="Tampilkan nama lengkap">
+                            <i class="fa fa-chevron-down"></i>
+                        </button>
+                    </div>
+                </td>
+                <td class="rb-col-fit"><input type="number" min="1" class="form-control form-control-sm qty-input" style="width: 58px;"
                     data-index="${i}" value="${item.qty}"></td>
-                <td class="text-right">${formatRupiah(item.hpp)}</td>
-                <td class="text-right total-hpp" id="total-${i}">${formatRupiah(total)}</td>
-                <td class="text-center">
+                <td class="rb-col-fit text-right">${formatRupiah(item.hpp)}</td>
+                <td class="rb-col-fit text-right total-hpp" id="total-${i}">${formatRupiah(total)}</td>
+                <td class="rb-col-fit text-center">
                     <button class="btn btn-sm btn-danger btn-remove" data-index="${i}">
                         <i class="fa fa-trash"></i>
                     </button>
@@ -581,6 +588,8 @@
             });
 
             $('#grandTotal').text(formatRupiah(totalAll));
+            syncRbNamaOverflowButtons();
+            requestAnimationFrame(syncRbNamaOverflowButtons);
         }
 
         // Fungsi untuk memperbarui tampilan tombol Bulk Delete

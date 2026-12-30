@@ -75,7 +75,7 @@
         const edit_button = data.status == 'proses' ?
             `
                 <button onClick="openEditModal('${encodeURIComponent(JSON.stringify(data))}')"
-                    class="action_button btn btn-outline-secondary btn-md"
+                    class="action_button edit-data btn btn-outline-secondary btn-md"
                     title="Edit retur ${data.no_retur}"
                     data-id="${data?.id}" data-container="body" data-toggle="tooltip" data-placement="top">
                     <span class="text-dark">Edit</span>
@@ -87,7 +87,7 @@
 
         const detail_button = `
             <button onClick="openDetailModal('${encodeURIComponent(JSON.stringify(data))}')"
-                class="action_button btn btn-outline-secondary btn-md"
+                class="action_button detail-data btn btn-outline-secondary btn-md"
                 title="Detail retur ${data.no_retur}"
                 data-id="${data?.id}" data-container="body" data-toggle="tooltip" data-placement="top">
                 <span class="text-dark">Detail</span>
@@ -188,69 +188,56 @@
         currentPage = pagination.current_page;
         let display_from = ((defaultLimitPage * (currentPage - 1)) + 1);
         let display_to = Math.min(display_from + dataList.length - 1, pagination.total);
-        let tdClass = 'text-wrap align-top';
+
+        if ($('#rsTotalHpp').length) $('#rsTotalHpp').text(total?.hpp?.format || 'Rp 0');
+        if ($('#rsTotalRefund').length) $('#rsTotalRefund').text(total?.refund?.format || 'Rp 0');
 
         let getDataTable = `
-        <div class="col-12">
-            <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light">
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-hover m-0">
-                            <thead class="glossy-thead">
-                                <tr>
-                                    <th scope="col" class="${tdClass} text-center" style="width:5%">No</th>
-                                    <th scope="col" class="${tdClass}" style="width:10%">Tanggal</th>
-                                    <th scope="col" class="${tdClass}" style="width:10%">Informasi</th>
-                                    <th scope="col" class="${tdClass}" style="width:7%">Status</th>
-                                    <th scope="col" class="${tdClass}" style="width:7%">Suplier</th>
-                                    <th scope="col" class="${tdClass}" style="width:10%">Tipe</th>
-                                    <th scope="col" class="${tdClass} text-right" style="width:7%">Qty</th>
-                                    <th scope="col" class="${tdClass} text-right" style="width:12%">Total Hpp</th>
-                                    <th scope="col" class="${tdClass} text-right" style="width:12%">Total Refund</th>
-                                    <th scope="col" class="${tdClass} text-center" style="width:10%">Aksi</th>
-                                </tr>
-                            </thead>
-                            <thead>
-                                <tr>
-                                    <th colspan="7"></th>
-                                    <th colspan="1" class="${tdClass} text-right"><span class="badge badge-primary">${total.hpp.format || 0}</span></th>
-                                    <th colspan="1" class="${tdClass} text-right"><span class="badge badge-primary">${total.refund.format || 0}</span></th>
-                                    <th colspan="1"></th>
-                                </tr>
-                            </thead>
-                            <tbody>`;
+            <div class="table-responsive">
+                <table class="table table-hover m-0">
+                    <thead>
+                        <tr>
+                            <th class="text-center text-nowrap" style="width: 48px;">No</th>
+                            <th class="text-nowrap">Tanggal</th>
+                            <th class="text-nowrap">Informasi</th>
+                            <th class="text-center text-nowrap">Status</th>
+                            <th class="text-nowrap">Suplier</th>
+                            <th class="text-nowrap">Tipe</th>
+                            <th class="text-right text-nowrap">Qty</th>
+                            <th class="text-right text-nowrap">Total HPP</th>
+                            <th class="text-right text-nowrap">Total Refund</th>
+                            <th class="text-center text-nowrap">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>`;
 
         dataList.forEach((element, index) => {
             const number = display_from + index;
             getDataTable += `
-                <tr class="glossy-tr">
-                    <td class="${tdClass} text-center">${number}</td>
-                    <td class="${tdClass}">${element.tanggal}</td>
-                    <td class="${tdClass}">${element.info}</td>
-                    <td class="${tdClass}">${element.statusBadge}</td>
-                    <td class="${tdClass}">${element.supplier}</td>
-                    <td class="${tdClass}">${element.tipe_retur}</td>
-                    <td class="${tdClass} text-right">${element.qty}</td>
-                    <td class="${tdClass} text-right">${element.total_hpp}</td>
-                    <td class="${tdClass} text-right">${element.total_refund}</td>
-                    <td class="${tdClass}">
-                        <div class="d-flex justify-content-start flex-column flex-sm-row align-items-center align-items-sm-start mx-3" style="gap: 0.5rem;">
+                <tr>
+                    <td class="text-center text-muted">${number}</td>
+                    <td class="text-nowrap">${element.tanggal}</td>
+                    <td class="text-nowrap">${element.info}</td>
+                    <td class="text-center text-nowrap">${element.statusBadge}</td>
+                    <td class="font-weight-bold text-nowrap">${element.supplier}</td>
+                    <td class="text-nowrap">${element.tipe_retur}</td>
+                    <td class="text-right font-weight-bold text-nowrap">${element.qty}</td>
+                    <td class="text-right text-nowrap">${element.total_hpp}</td>
+                    <td class="text-right font-weight-bold text-nowrap">${element.total_refund}</td>
+                    <td class="text-center text-nowrap">
+                        <div class="d-inline-flex align-items-center" style="gap: 0.35rem;">
                             ${element.edit_button || ''}
                             ${element.detail_button || ''}
                             ${element.verify_button || ''}
                         </div>
                     </td>
-                </tr>
-            `;
+                </tr>`;
         });
 
         getDataTable += `
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>`;
+                    </tbody>
+                </table>
+            </div>`;
 
         $('#listData').html(getDataTable);
         $('#totalPage').text(pagination.total);

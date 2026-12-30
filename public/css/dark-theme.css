@@ -1876,6 +1876,133 @@ html.gss-dark .pol-detail-table tfoot th {
     border-color: #1f2e40 !important;
 }
 
+/* ==========================================================================
+   CANCEL NOTA (.cn-*), PROFILE (.pf-*), LOG AKTIVITAS (.log-*) — Dark Mode
+   ========================================================================== */
+html.gss-dark .cn-card,
+html.gss-dark .cn-toolbar,
+html.gss-dark .cn-footer,
+html.gss-dark .pf-card,
+html.gss-dark .log-card,
+html.gss-dark .log-toolbar,
+html.gss-dark .log-footer {
+    background-color: #111c2b !important;
+    border-color: #1f2e40 !important;
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .cn-filter-drawer,
+html.gss-dark .log-filter-drawer,
+html.gss-dark .pf-card-head {
+    background-color: #0f1b29 !important;
+    border-color: #1f2e40 !important;
+}
+
+html.gss-dark .cn-pill {
+    background-color: #0f1b29 !important;
+    border-color: #25364a !important;
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .cn-pill strong,
+html.gss-dark .pf-card-title,
+html.gss-dark .cn-nota-code {
+    color: #f1f5f9 !important;
+}
+
+html.gss-dark .cn-limit-select,
+html.gss-dark .cn-search-wrap .form-control,
+html.gss-dark .log-limit-select,
+html.gss-dark .log-search-wrap .form-control {
+    background-color: #0f1b29 !important;
+    border-color: #2c4158 !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .cn-table thead tr.tb-head th,
+html.gss-dark .log-table thead tr.tb-head th,
+html.gss-dark .login-history-table thead th,
+html.gss-dark .log-diff-table thead th {
+    background-color: #162231 !important;
+    color: #e2e8f0 !important;
+    border-color: #25364a !important;
+}
+
+html.gss-dark .cn-table tbody td,
+html.gss-dark .log-table tbody td,
+html.gss-dark .login-history-table tbody td,
+html.gss-dark .log-diff-table tbody td {
+    background-color: #0f1b29 !important;
+    color: #e2e8f0 !important;
+    border-color: #1e293b !important;
+}
+
+html.gss-dark .cn-table tbody tr:hover td {
+    background-color: rgba(220, 38, 38, 0.14) !important;
+}
+
+html.gss-dark .log-table tbody tr:hover td,
+html.gss-dark .login-history-table tbody tr:hover td {
+    background-color: #152536 !important;
+}
+
+html.gss-dark .cn-nama-toggle {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .pf-ip-code {
+    background-color: #1e293b !important;
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .pf-label {
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .log-act-btn {
+    background-color: rgba(59, 130, 246, 0.16) !important;
+    border-color: rgba(59, 130, 246, 0.35) !important;
+    color: #93c5fd !important;
+}
+
+html.gss-dark .log-modal .modal-content {
+    background-color: #111c2b !important;
+}
+
+html.gss-dark .log-meta-item {
+    background-color: #0f1b29 !important;
+    border-color: #1f2e40 !important;
+}
+
+html.gss-dark .log-meta-item div {
+    color: #f1f5f9 !important;
+}
+
+html.gss-dark .log-desc-box {
+    background-color: rgba(16, 185, 129, 0.14) !important;
+    border-color: rgba(16, 185, 129, 0.35) !important;
+    color: #a7f3d0 !important;
+}
+
+html.gss-dark .log-diff-old {
+    background-color: rgba(239, 68, 68, 0.2) !important;
+    color: #fca5a5 !important;
+}
+
+html.gss-dark .log-diff-new {
+    background-color: rgba(16, 185, 129, 0.2) !important;
+    color: #6ee7b7 !important;
+}
+
+html.gss-dark .cn-skel,
+html.gss-dark .pf-skel,
+html.gss-dark .log-skel {
+    background: linear-gradient(90deg, #1b2a3c 25%, #24364c 50%, #1b2a3c 75%) !important;
+    background-size: 200% 100% !important;
+}
+
 html.gss-dark .po-stock-val.is-zero,
 html.gss-dark .po-slash,
 html.gss-dark .po-sold-val.is-zero,

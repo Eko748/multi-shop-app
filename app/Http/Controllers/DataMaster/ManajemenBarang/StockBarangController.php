@@ -215,7 +215,7 @@ class StockBarangController extends Controller
                 return [
                     'id' => $item->id,
                     'id_barang' => $barang->id ?? null,
-                    'nama_barang' => TextGenerate::smartTail($barang->nama ?? ''),
+                    'nama_barang' => trim((string) preg_replace('/\s+/', ' ', $barang->nama ?? '')),
                     'barcode' => $barang->barcode ?? null,
                     'toko_group_id' => $tokoGroup->id ?? null,
                     'nama_toko_group' => $tokoGroup->nama ?? null,

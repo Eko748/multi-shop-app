@@ -465,7 +465,7 @@
                             <style>
                                 @media print {
                                     @page {
-                                        size: 109mm 22mm;
+                                        size: 110mm 17mm;
                                         margin: 0;
                                     }
 
@@ -476,10 +476,10 @@
 
                                     .page {
                                         page-break-after: always;
-                                        width: 109mm;
-                                        height: 22mm;
+                                        width: 110mm;
+                                        height: 17mm;
                                         margin: 0;
-                                        padding: 1mm 1mm;
+                                        padding: 0;
                                         box-sizing: border-box;
                                     }
                                 }
@@ -491,9 +491,10 @@
                                 }
 
                                 .page {
-                                    width: 109mm;
-                                    height: 22mm;
-                                    padding: 1mm 1mm;
+                                    width: 110mm;
+                                    height: 17mm;
+                                    margin: 0;
+                                    padding: 0;
                                     box-sizing: border-box;
                                 }
 
@@ -501,19 +502,20 @@
                                     display: flex;
                                     flex-wrap: nowrap;
                                     justify-content: flex-start;
-                                    column-gap: 4mm;
-                                    width: 100%;
-                                    height: 100%;
+                                    column-gap: 2mm;
                                 }
 
                                 .label {
-                                    width: 33mm;
-                                    height: 20mm;
+                                    width: 32mm;
+                                    height: 15mm;
                                     display: flex;
                                     align-items: center;
-                                    padding: 0.5mm 0.6mm;
+                                    padding: 0;
                                     box-sizing: border-box;
-                                    margin: 0;
+                                    margin-top: 0.5mm;
+                                    margin-bottom: 0.5mm;
+                                    margin-left: 2.5mm;
+                                    flex-shrink: 0;
                                     overflow: hidden;
                                 }
 
@@ -523,7 +525,7 @@
                                     align-items: center;
                                     justify-content: center;
                                     flex-shrink: 0;
-                                    margin-right: 0.8mm;
+                                    margin-right: 0.6mm;
                                 }
 
                                 .qr-text {
@@ -537,8 +539,8 @@
                                 }
 
                                 .label img {
-                                    width: 16mm;
-                                    height: 16mm;
+                                    width: 12.5mm;
+                                    height: 12.5mm;
                                     object-fit: contain;
                                     display: block;
                                 }
@@ -548,7 +550,7 @@
                                     flex-direction: column;
                                     justify-content: flex-start;
                                     height: 100%;
-                                    flex: 1 1 auto;
+                                    width: 18.5mm;
                                     min-width: 0;
                                     overflow: hidden;
                                     padding-top: 0.2mm;
@@ -559,8 +561,8 @@
 
                                 .label-name {
                                     font-family: 'Consolas', 'Courier New', monospace;
-                                    font-size: 10px;
-                                    line-height: 1.12;
+                                    font-size: 9.5px;
+                                    line-height: 1.08;
                                     font-weight: bold;
                                     word-break: break-word;
                                     overflow-wrap: anywhere;
@@ -572,15 +574,15 @@
 
                                 .label-date {
                                     font-family: 'Consolas', 'Courier New', monospace;
-                                    font-size: 8.5px;
-                                    line-height: 1.05;
-                                    max-width: 16mm;
+                                    font-size: 6.5px;
+                                    line-height: 1;
+                                    max-width: 13mm;
                                     white-space: nowrap;
                                     overflow: hidden;
                                     text-align: center;
                                     font-weight: bold;
                                     flex-shrink: 0;
-                                    margin-top: 0.4mm;
+                                    margin-top: 0.2mm;
                                 }
                             </style>
                         </head>
@@ -811,7 +813,7 @@
                             <style>
                                 @media print {
                                     @page {
-                                        size: 109mm 22mm;
+                                        size: 110mm 17mm;
                                         margin: 0;
                                     }
 
@@ -822,10 +824,10 @@
 
                                     .page {
                                         page-break-after: always;
-                                        width: 109mm;
-                                        height: 22mm;
+                                        width: 110mm;
+                                        height: 17mm;
                                         margin: 0;
-                                        padding: 1mm 1mm;
+                                        padding: 0;
                                         box-sizing: border-box;
                                     }
                                 }
@@ -837,9 +839,10 @@
                                 }
 
                                 .page {
-                                    width: 109mm;
-                                    height: 22mm;
-                                    padding: 1mm 1mm;
+                                    width: 110mm;
+                                    height: 17mm;
+                                    margin: 0;
+                                    padding: 0;
                                     box-sizing: border-box;
                                 }
 
@@ -847,19 +850,20 @@
                                     display: flex;
                                     flex-wrap: nowrap;
                                     justify-content: flex-start;
-                                    column-gap: 4mm;
-                                    width: 100%;
-                                    height: 100%;
+                                    column-gap: 2mm;
                                 }
 
                                 .label {
-                                    width: 33mm;
-                                    height: 20mm;
+                                    width: 32mm;
+                                    height: 15mm;
                                     display: flex;
                                     align-items: center;
-                                    padding: 0.5mm 0.6mm;
+                                    padding: 0;
                                     box-sizing: border-box;
-                                    margin: 0;
+                                    margin-top: 0.5mm;
+                                    margin-bottom: 0.5mm;
+                                    margin-left: 2.5mm;
+                                    flex-shrink: 0;
                                     overflow: hidden;
                                 }
 
@@ -869,7 +873,7 @@
                                     align-items: center;
                                     justify-content: center;
                                     flex-shrink: 0;
-                                    margin-right: 0.8mm;
+                                    margin-right: 0.6mm;
                                 }
 
                                 .qr-text {
@@ -883,8 +887,8 @@
                                 }
 
                                 .label img {
-                                    width: 16mm;
-                                    height: 16mm;
+                                    width: 12.5mm;
+                                    height: 12.5mm;
                                     object-fit: contain;
                                     display: block;
                                 }
@@ -894,7 +898,7 @@
                                     flex-direction: column;
                                     justify-content: flex-start;
                                     height: 100%;
-                                    flex: 1 1 auto;
+                                    width: 18.5mm;
                                     min-width: 0;
                                     overflow: hidden;
                                     padding-top: 0.2mm;
@@ -905,8 +909,8 @@
 
                                 .label-name {
                                     font-family: 'Consolas', 'Courier New', monospace;
-                                    font-size: 10px;
-                                    line-height: 1.12;
+                                    font-size: 9.5px;
+                                    line-height: 1.08;
                                     font-weight: bold;
                                     word-break: break-word;
                                     overflow-wrap: anywhere;
@@ -918,15 +922,15 @@
 
                                 .label-date {
                                     font-family: 'Consolas', 'Courier New', monospace;
-                                    font-size: 8.5px;
-                                    line-height: 1.05;
-                                    max-width: 16mm;
+                                    font-size: 6.5px;
+                                    line-height: 1;
+                                    max-width: 13mm;
                                     white-space: nowrap;
                                     overflow: hidden;
                                     text-align: center;
                                     font-weight: bold;
                                     flex-shrink: 0;
-                                    margin-top: 0.4mm;
+                                    margin-top: 0.2mm;
                                 }
                             </style>
                         </head>

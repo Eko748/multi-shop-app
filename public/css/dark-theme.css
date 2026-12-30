@@ -1705,6 +1705,27 @@ html.gss-dark .brg-preview-box {
     background-color: #111c2b !important;
 }
 
+html.gss-dark .brg-nama-toggle,
+html.gss-dark .sb-nama-toggle {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .brg-nama-toggle:hover,
+html.gss-dark .sb-nama-toggle:hover {
+    background-color: #059669 !important;
+    border-color: #059669 !important;
+    color: #ffffff !important;
+}
+
+html.gss-dark .brg-nama-wrap.is-expanded .brg-nama-toggle,
+html.gss-dark .sb-nama-wrap.is-expanded .sb-nama-toggle {
+    background-color: #065f46 !important;
+    border-color: #10b981 !important;
+    color: #a7f3d0 !important;
+}
+
 html.gss-dark .po-stock-val.is-zero,
 html.gss-dark .po-slash,
 html.gss-dark .po-sold-val.is-zero,

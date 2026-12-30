@@ -125,6 +125,75 @@
             white-space: nowrap !important;
         }
 
+        .brg-nama-col {
+            min-width: 220px;
+            max-width: 420px;
+            width: 100%;
+        }
+
+        .brg-nama-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .brg-nama-text {
+            flex: 1 1 auto;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            line-height: 1.35;
+        }
+
+        .brg-nama-wrap.is-expanded {
+            align-items: flex-start;
+        }
+
+        .brg-nama-wrap.is-expanded .brg-nama-text {
+            white-space: normal;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            text-overflow: clip;
+        }
+
+        .brg-nama-toggle {
+            display: none;
+            flex: 0 0 auto;
+            width: 20px;
+            height: 20px;
+            padding: 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            background: #f1f5f9;
+            color: #475569;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.62rem;
+            line-height: 1;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .brg-nama-toggle.is-visible {
+            display: inline-flex;
+        }
+
+        .brg-nama-toggle:hover {
+            background: #059669;
+            border-color: #059669;
+            color: #ffffff;
+        }
+
+        .brg-nama-wrap.is-expanded .brg-nama-toggle {
+            background: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+            margin-top: 1px;
+        }
+
         .brg-code-cell {
             display: flex;
             flex-direction: column;
@@ -482,7 +551,7 @@
                                                 <th class="brg-col-fit">ID</th>
                                                 <th class="brg-col-fit">Barcode</th>
                                                 <th class="brg-col-fit">QR Code</th>
-                                                <th>Barang</th>
+                                                <th class="brg-nama-col">Barang</th>
                                                 <th class="brg-col-fit">Jenis</th>
                                                 <th class="brg-col-fit">Brand</th>
                                                 <th class="text-center brg-col-fit">Garansi</th>
@@ -674,6 +743,40 @@
                 .replace(/>/g, '&gt;');
         }
 
+        function syncBrgNamaOverflowButtons() {
+            document.querySelectorAll('#listData .brg-nama-wrap').forEach((wrap) => {
+                const textEl = wrap.querySelector('.brg-nama-text');
+                const btn = wrap.querySelector('.brg-nama-toggle');
+                if (!textEl || !btn) return;
+                if (wrap.classList.contains('is-expanded')) {
+                    btn.classList.add('is-visible');
+                    return;
+                }
+                btn.classList.toggle('is-visible', textEl.scrollWidth > textEl.clientWidth + 1);
+            });
+        }
+
+        $(document).off('click', '.brg-nama-toggle').on('click', '.brg-nama-toggle', function(e) {
+            e.stopPropagation();
+            const $btn = $(this);
+            const $wrap = $btn.closest('.brg-nama-wrap');
+            const expanded = $wrap.toggleClass('is-expanded').hasClass('is-expanded');
+            const $icon = $btn.find('i');
+            if (expanded) {
+                $icon.removeClass('fa-chevron-down').addClass('fa-chevron-up');
+                $btn.attr('title', 'Ringkas nama barang').attr('aria-label', 'Ringkas nama barang');
+            } else {
+                $icon.removeClass('fa-chevron-up').addClass('fa-chevron-down');
+                $btn.attr('title', 'Tampilkan nama lengkap').attr('aria-label', 'Tampilkan nama lengkap');
+            }
+        });
+
+        let brgResizeTimer = null;
+        $(window).on('resize', function() {
+            clearTimeout(brgResizeTimer);
+            brgResizeTimer = setTimeout(syncBrgNamaOverflowButtons, 150);
+        });
+
         function renderBarangSkeleton(rowCount = 10) {
             const count = Math.min(Math.max(parseInt(rowCount, 10) || 10, 6), 15);
             let html = '';
@@ -816,8 +919,9 @@
 
             return {
                 id: data?.id ?? '-',
-                nama_barang: data?.nama_barang && data.nama_barang !== "" ? data.nama_barang :
-                    '<span class="badge badge-danger">Tidak Ada Data</span>',
+                nama_barang: data?.nama_barang_long && String(data.nama_barang_long).trim() !== ""
+                    ? String(data.nama_barang_long).trim().replace(/\s+/g, ' ')
+                    : (data?.nama_barang && data.nama_barang !== "" ? data.nama_barang : ''),
                 barcode: data?.barcode && data.barcode !== "" ? view_button :
                     '<span class="badge badge-danger">Tidak Ada Data</span>',
                 nama_jenis_barang: data?.nama_jenis_barang && data.nama_jenis_barang !== "" ? data
@@ -840,13 +944,22 @@
             let getDataTable = '';
             let classCol = 'align-center text-dark text-wrap';
             dataList.forEach((element, index) => {
+                const namaHtml = element.nama_barang
+                    ? `<div class="brg-nama-wrap">
+                            <span class="brg-nama-text" title="${escapeHtmlAttr(element.nama_barang)}">${escapeHtmlAttr(element.nama_barang)}</span>
+                            <button type="button" class="brg-nama-toggle" title="Tampilkan nama lengkap" aria-label="Tampilkan nama lengkap">
+                                <i class="fa fa-chevron-down"></i>
+                            </button>
+                       </div>`
+                    : '<span class="badge badge-danger">Tidak Ada Data</span>';
+
                 getDataTable += `
                     <tr class="text-dark">
                         <td class="text-center brg-col-fit text-muted">${display_from + index}.</td>
                         <td class="brg-col-fit font-weight-bold text-primary">${element.id}</td>
                         <td class="brg-col-fit">${element.gambar_barcode}</td>
                         <td class="brg-col-fit">${element.gambar_qrcode}</td>
-                        <td class="font-weight-medium" style="word-break: break-word;">${element.nama_barang}</td>
+                        <td class="brg-nama-col font-weight-medium">${namaHtml}</td>
                         <td class="brg-col-fit">${element.nama_jenis_barang}</td>
                         <td class="brg-col-fit">${element.nama_brand}</td>
                         <td class="text-center brg-col-fit">${element.garansi}</td>
@@ -858,6 +971,8 @@
             $('#totalPage').text(pagination.total);
             $('#countPage').text(`${display_from} - ${display_to}`);
             $('[data-toggle="tooltip"]').tooltip();
+            syncBrgNamaOverflowButtons();
+            requestAnimationFrame(syncBrgNamaOverflowButtons);
             renderPagination();
         }
 
@@ -1172,7 +1287,7 @@
                         <style>
                             @media print {
                                 @page {
-                                    size: 109mm 22mm;
+                                    size: 110mm 17mm;
                                     margin: 0;
                                 }
 
@@ -1183,10 +1298,10 @@
 
                                 .page {
                                     page-break-after: always;
-                                    width: 109mm;
-                                    height: 22mm;
+                                    width: 110mm;
+                                    height: 17mm;
                                     margin: 0;
-                                    padding: 1mm 1mm;
+                                    padding: 0;
                                     box-sizing: border-box;
                                 }
                             }
@@ -1198,9 +1313,10 @@
                             }
 
                             .page {
-                                width: 109mm;
-                                height: 22mm;
-                                padding: 1mm 1mm;
+                                width: 110mm;
+                                height: 17mm;
+                                margin: 0;
+                                padding: 0;
                                 box-sizing: border-box;
                             }
 
@@ -1208,19 +1324,20 @@
                                 display: flex;
                                 flex-wrap: nowrap;
                                 justify-content: flex-start;
-                                column-gap: 4mm;
-                                width: 100%;
-                                height: 100%;
+                                column-gap: 2mm;
                             }
 
                             .label {
-                                width: 33mm;
-                                height: 20mm;
+                                width: 32mm;
+                                height: 15mm;
                                 display: flex;
                                 align-items: center;
-                                padding: 0.5mm 0.6mm;
+                                padding: 0;
                                 box-sizing: border-box;
-                                margin: 0;
+                                margin-top: 0.5mm;
+                                margin-bottom: 0.5mm;
+                                margin-left: 2.5mm;
+                                flex-shrink: 0;
                                 overflow: hidden;
                             }
 
@@ -1230,12 +1347,12 @@
                                 align-items: center;
                                 justify-content: center;
                                 flex-shrink: 0;
-                                margin-right: 0.8mm;
+                                margin-right: 0.6mm;
                             }
 
                             .label img {
-                                width: 16mm;
-                                height: 16mm;
+                                width: 12.5mm;
+                                height: 12.5mm;
                                 object-fit: contain;
                                 display: block;
                             }
@@ -1245,7 +1362,7 @@
                                 flex-direction: column;
                                 justify-content: flex-start;
                                 height: 100%;
-                                flex: 1 1 auto;
+                                width: 18.5mm;
                                 min-width: 0;
                                 overflow: hidden;
                                 padding-top: 0.2mm;
@@ -1256,8 +1373,8 @@
 
                             .label-name {
                                 font-family: 'Consolas', 'Courier New', monospace;
-                                font-size: 10px;
-                                line-height: 1.12;
+                                font-size: 9.5px;
+                                line-height: 1.08;
                                 font-weight: bold;
                                 word-break: break-word;
                                 overflow-wrap: anywhere;
@@ -1269,15 +1386,15 @@
 
                             .label-date {
                                 font-family: 'Consolas', 'Courier New', monospace;
-                                font-size: 8.5px;
-                                line-height: 1.05;
-                                max-width: 16mm;
+                                font-size: 6.5px;
+                                line-height: 1;
+                                max-width: 13mm;
                                 white-space: nowrap;
                                 overflow: hidden;
                                 text-align: center;
                                 font-weight: bold;
                                 flex-shrink: 0;
-                                margin-top: 0.4mm;
+                                margin-top: 0.2mm;
                             }
                         </style>
                     </head>

@@ -130,6 +130,75 @@
             background-color: #f0fdf4 !important;
         }
 
+        .sb-nama-col {
+            min-width: 190px;
+            max-width: 300px;
+            width: 260px;
+        }
+
+        .sb-nama-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .sb-nama-text {
+            flex: 1 1 auto;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            line-height: 1.35;
+        }
+
+        .sb-nama-wrap.is-expanded {
+            align-items: flex-start;
+        }
+
+        .sb-nama-wrap.is-expanded .sb-nama-text {
+            white-space: normal;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            text-overflow: clip;
+        }
+
+        .sb-nama-toggle {
+            display: none;
+            flex: 0 0 auto;
+            width: 20px;
+            height: 20px;
+            padding: 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            background: #f1f5f9;
+            color: #475569;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.62rem;
+            line-height: 1;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .sb-nama-toggle.is-visible {
+            display: inline-flex;
+        }
+
+        .sb-nama-toggle:hover {
+            background: #059669;
+            border-color: #059669;
+            color: #ffffff;
+        }
+
+        .sb-nama-wrap.is-expanded .sb-nama-toggle {
+            background: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+            margin-top: 1px;
+        }
+
         /* Level Harga Micro-Chips */
         .sb-level-chips {
             display: flex;
@@ -316,7 +385,7 @@
                                             <tr class="tb-head">
                                                 <th class="text-center text-wrap align-middle" style="width: 44px;">No</th>
                                                 <th class="text-wrap align-middle">Group</th>
-                                                <th class="text-wrap align-middle">Nama Barang</th>
+                                                <th class="text-wrap align-middle sb-nama-col">Nama Barang</th>
                                                 <th class="text-wrap align-middle text-center">
                                                     Stok
                                                     <button class="btn btn-link p-0 ml-1" id="sortAscStock" title="Urutkan Terkecil" style="font-size: 0.7rem;">▲</button>
@@ -513,6 +582,49 @@
         });
 
         // Update fungsi getListData Anda untuk memanggil getSummaryData
+        function escapeHtmlSb(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function syncSbNamaOverflowButtons() {
+            document.querySelectorAll('#listData .sb-nama-wrap').forEach((wrap) => {
+                const textEl = wrap.querySelector('.sb-nama-text');
+                const btn = wrap.querySelector('.sb-nama-toggle');
+                if (!textEl || !btn) return;
+                if (wrap.classList.contains('is-expanded')) {
+                    btn.classList.add('is-visible');
+                    return;
+                }
+                btn.classList.toggle('is-visible', textEl.scrollWidth > textEl.clientWidth + 1);
+            });
+        }
+
+        $(document).off('click', '.sb-nama-toggle').on('click', '.sb-nama-toggle', function(e) {
+            e.stopPropagation();
+            const $btn = $(this);
+            const $wrap = $btn.closest('.sb-nama-wrap');
+            const expanded = $wrap.toggleClass('is-expanded').hasClass('is-expanded');
+            const $icon = $btn.find('i');
+            if (expanded) {
+                $icon.removeClass('fa-chevron-down').addClass('fa-chevron-up');
+                $btn.attr('title', 'Ringkas nama barang').attr('aria-label', 'Ringkas nama barang');
+            } else {
+                $icon.removeClass('fa-chevron-up').addClass('fa-chevron-down');
+                $btn.attr('title', 'Tampilkan nama lengkap').attr('aria-label', 'Tampilkan nama lengkap');
+            }
+        });
+
+        let sbResizeTimer = null;
+        $(window).on('resize', function() {
+            clearTimeout(sbResizeTimer);
+            sbResizeTimer = setTimeout(syncSbNamaOverflowButtons, 150);
+        });
+
         function renderSkeletonRows(rowCount = 10) {
             const count = Math.min(Math.max(parseInt(rowCount, 10) || 10, 5), 15);
             const isAdmin = {{ Auth::user()->role_id == 1 ? 'true' : 'false' }};
@@ -658,15 +770,24 @@
                     'table-danger' :
                     '';
 
+                const namaHtml = element.nama_barang && element.nama_barang !== '-'
+                    ? `<div class="sb-nama-wrap">
+                            <span class="sb-nama-text" title="${escapeHtmlSb(element.nama_barang)}">${escapeHtmlSb(element.nama_barang)}</span>
+                            <button type="button" class="sb-nama-toggle" title="Tampilkan nama lengkap" aria-label="Tampilkan nama lengkap">
+                                <i class="fa fa-chevron-down"></i>
+                            </button>
+                       </div>`
+                    : '-';
+
                 getDataTable += `
                 <tr class="text-dark ${warningClass}">
                     <td class="${classCol} text-center">${display_from + index}.</td>
-                    <td class="${classCol}">${element.nama_toko_group}</td>
-                    <td class="${classCol}">${element.nama_barang}</td>
-                    <td class="${classCol}">${element.stock}</td>
+                    <td class="${classCol} text-nowrap">${element.nama_toko_group}</td>
+                    <td class="align-middle text-dark sb-nama-col">${namaHtml}</td>
+                    <td class="${classCol} text-center text-nowrap">${element.stock}</td>
 
                     @if (Auth::user()->role_id == 1)
-                    <td class="${classCol}">${element.hpp_baru}</td>
+                    <td class="${classCol} text-right text-nowrap">${element.hpp_baru}</td>
                     @endif
 
                     <td class="${classCol}">${element.level_harga}</td>
@@ -694,6 +815,8 @@
             $('#totalPage').text(pagination.total);
             $('#countPage').text(`${display_from} - ${display_to}`);
             $('[data-toggle="tooltip"]').tooltip();
+            syncSbNamaOverflowButtons();
+            requestAnimationFrame(syncSbNamaOverflowButtons);
 
             renderPagination();
         }

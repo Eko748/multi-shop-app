@@ -34,6 +34,17 @@ class User extends Authenticatable
         return (bool) ($role->bisa_pindah_toko ?? false);
     }
 
+    public function canViewHpp(): bool
+    {
+        if ((int) $this->role_id === 1) {
+            return true;
+        }
+
+        $role = $this->relationLoaded('leveluser') ? $this->leveluser : $this->leveluser()->first();
+
+        return (bool) ($role->bisa_lihat_hpp ?? false);
+    }
+
     public function getTokoIdAttribute($value)
     {
         if ($this->canSwitchToko() && session()->has('active_toko_id')) {

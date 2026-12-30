@@ -75,9 +75,9 @@
         /* STICKY HEADER & VERTICAL GRID BORDERS      */
         /* ========================================== */
 
-        .table-scroll-wrapper {
-            max-height: 70vh;
-            overflow-y: auto;
+        .po-page .table-scroll-wrapper {
+            max-height: none !important;
+            overflow-y: visible !important;
             overflow-x: auto;
             position: relative;
         }
@@ -177,13 +177,50 @@
             background-color: #fef3c7 !important;
         }
 
-        /* Row hover highlight across entire row */
-        .planorder-table tbody tr:hover td {
-            background-color: #e6fffa !important;
+        /* Row hover & active clicked highlight across entire row */
+        .planorder-table tbody tr {
+            cursor: pointer;
         }
 
-        .planorder-table tbody tr:hover td.col-all-cell {
+        .planorder-table tbody tr:hover td,
+        .planorder-table tbody tr.po-row-active td {
             background-color: #d1fae5 !important;
+        }
+
+        .planorder-table tbody tr:hover td.col-all-cell,
+        .planorder-table tbody tr.po-row-active td.col-all-cell {
+            background-color: #a7f3d0 !important;
+        }
+
+        .planorder-table tbody tr.po-row-active td {
+            box-shadow: inset 0 1px 0 #10b981, inset 0 -1px 0 #10b981;
+        }
+
+        .planorder-table tbody tr.po-row-active td:first-child {
+            box-shadow: inset 3px 0 0 #059669, inset 0 1px 0 #10b981, inset 0 -1px 0 #10b981;
+        }
+
+        /* HPP column styling (left of ALL) */
+        .planorder-table th.col-hpp-head {
+            background-color: #fef3c7 !important;
+            color: #92400e !important;
+            white-space: nowrap !important;
+        }
+
+        .planorder-table td.col-hpp-cell {
+            background-color: #fffbeb !important;
+            color: #92400e !important;
+            font-weight: 700;
+            white-space: nowrap !important;
+            text-align: right !important;
+            padding-left: 0.6rem !important;
+            padding-right: 0.6rem !important;
+        }
+
+        .planorder-table tbody tr:hover td.col-hpp-cell,
+        .planorder-table tbody tr.po-row-active td.col-hpp-cell {
+            background-color: #a7f3d0 !important;
+            color: #065f46 !important;
         }
 
         /* Compact readable number formatting */
@@ -708,6 +745,10 @@
                                     <option value="10">10</option>
                                     <option value="20">20</option>
                                     <option value="30">30</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                    <option value="200">200</option>
+                                    <option value="300">300</option>
                                 </select>
                                 <div class="po-search-wrap">
                                     <i class="fa fa-search"></i>
@@ -823,6 +864,17 @@
         let defaultLimitPage = 10;
         let defaultSearch = '';
         let customFilter = {};
+        let canViewHpp = @json($canViewHpp ?? false);
+        let authRoleId = {{ (int) (auth()->user()->role_id ?? 0) }};
+
+        function formatHppRupiah(value) {
+            const num = parseFloat(value);
+            if (!isFinite(num)) return 'Rp 0';
+            return 'Rp ' + num.toLocaleString('id-ID', {
+                minimumFractionDigits: num % 1 !== 0 ? 2 : 0,
+                maximumFractionDigits: 2
+            });
+        }
 
         function renderData(rowCount = 10) {
             const count = Math.min(Math.max(parseInt(rowCount, 10) || 10, 5), 15);
@@ -843,10 +895,14 @@
                         <th class="text-center toko-group-start ${allSubClass}"><span class="po-skel" style="width:24px;"></span></th>
                         <th class="text-center ${allSubClass}"><span class="po-skel" style="width:24px;"></span></th>`;
                 }
+                const skelHppHead = canViewHpp
+                    ? '<th class="text-center align-middle col-hpp-head toko-group-start" rowspan="2" style="min-width: 96px;">HPP</th>'
+                    : '';
                 $('#dynamicHeaders').html(`
                     <tr class="tb-head">
                         <th class="text-center sticky-col-no" style="width: 40px;">No</th>
                         <th class="sticky-col-nama" style="min-width: 220px;">Nama Barang</th>
+                        ${skelHppHead}
                         ${skelHeads}
                     </tr>
                     <tr class="tb-subhead">
@@ -863,6 +919,9 @@
             let html = '';
             for (let i = 0; i < count; i++) {
                 const nameWidth = 140 + ((i * 23) % 70);
+                const hppSkelCell = canViewHpp
+                    ? '<td class="col-hpp-cell toko-group-start"><span class="po-skel" style="width:62px;"></span></td>'
+                    : '';
                 let stokCells = '';
                 for (let t = 0; t < tokoCount; t++) {
                     const isAll = t === 0;
@@ -875,6 +934,7 @@
                     <tr class="loading-row">
                         <td class="text-center sticky-col-no"><span class="po-skel" style="width:18px;"></span></td>
                         <td class="po-nama-barang sticky-col-nama"><span class="po-skel" style="width:${nameWidth}px;"></span></td>
+                        ${hppSkelCell}
                         ${stokCells}
                     </tr>`;
             }
@@ -895,11 +955,15 @@
                     sort_by: currentSortBy,
                     sort_toko: currentSortToko,
                     order: currentOrder,
+                    role_id: authRoleId,
                     ...customFilter // Mengirim seluruh filter (startDate, endDate, toko_id)
                 }
             ).then(response => response).catch(error => error.response || {});
 
             if (getDataRest && getDataRest.status == 200 && Array.isArray(getDataRest.data.data)) {
+                if (typeof getDataRest.data.can_view_hpp === 'boolean') {
+                    canViewHpp = getDataRest.data.can_view_hpp;
+                }
                 const tokoKeysFromApi = Array.isArray(getDataRest.data.data_toko) ?
                     getDataRest.data.data_toko.map(toko => String(toko.singkatan)).filter(k => k && k !== 'ALL') : [];
 
@@ -1059,10 +1123,15 @@
                 `;
             }).join('');
 
+            const hppHeaderCol = canViewHpp
+                ? '<th class="text-center align-middle col-hpp-head toko-group-start" rowspan="2" style="min-width: 96px;">HPP</th>'
+                : '';
+
             let tableHeaders = `
                 <tr class="tb-head">
                     <th class="text-center align-middle sticky-col-no" style="width: 40px;">No</th>
                     <th class="align-middle sticky-col-nama" style="min-width: 220px;">Nama Barang</th>
+                    ${hppHeaderCol}
                     ${dynamicHeaders}
                 </tr>
                 <tr class="tb-subhead">
@@ -1102,10 +1171,15 @@
                     `;
                 }).join('');
 
+                const hppCell = canViewHpp
+                    ? `<td class="${classCol} col-hpp-cell toko-group-start">${formatHppRupiah(element.hpp ?? 0)}</td>`
+                    : '';
+
                 getDataTable += `
                 <tr class="text-dark">
                     <td class="${classCol} text-center text-muted sticky-col-no">${display_from + index}.</td>
                     <td class="${classCol} po-nama-barang sticky-col-nama">${element.nama_barang}</td>
+                    ${hppCell}
                     ${stokColumns}
                 </tr>`;
             });
@@ -1195,6 +1269,16 @@
                 `<i class="fa fa-file-text mr-1"></i><b>${title}</b> saat ini <br>(<b class="text-primary">${formattedNow}</b>)`
             );
         }
+
+        // Klik row untuk mengaktifkan highlight hijau (hanya 1 row aktif sebagai penanda baca)
+        $(document).off('click', '#listData tr:not(.loading-row)').on('click', '#listData tr:not(.loading-row)', function() {
+            const $row = $(this);
+            const wasActive = $row.hasClass('po-row-active');
+            $('#listData tr.po-row-active').removeClass('po-row-active');
+            if (!wasActive) {
+                $row.addClass('po-row-active');
+            }
+        });
 
         // Auto-focus langsung ke input search setiap Select2 dibuka
         $(document).on('select2:open', function() {

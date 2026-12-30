@@ -10,6 +10,7 @@ class Role extends SpatieRole
 
     protected $casts = [
         'bisa_pindah_toko' => 'boolean',
+        'bisa_lihat_hpp' => 'boolean',
     ];
 
     public function isSuperAdmin(): bool

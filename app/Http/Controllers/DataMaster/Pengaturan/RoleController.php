@@ -80,6 +80,7 @@ class RoleController extends Controller
                 'nama_level' => $item->name,
                 'informasi' => $item->informasi,
                 'bisa_pindah_toko' => (int) $item->id === 1 ? true : (bool) ($item->bisa_pindah_toko ?? false),
+                'bisa_lihat_hpp' => (int) $item->id === 1 ? true : (bool) ($item->bisa_lihat_hpp ?? false),
             ];
         });
 
@@ -116,6 +117,7 @@ class RoleController extends Controller
                 'name' => $request->nama_level,
                 'informasi' => $request->informasi,
                 'bisa_pindah_toko' => $request->boolean('bisa_pindah_toko'),
+                'bisa_lihat_hpp' => $request->boolean('bisa_lihat_hpp'),
                 'guard_name' => 'web',
             ]);
 
@@ -165,6 +167,7 @@ class RoleController extends Controller
                 'name' => $request->nama_level,
                 'informasi' => $request->informasi,
                 'bisa_pindah_toko' => $isSuperAdmin ? true : $request->boolean('bisa_pindah_toko'),
+                'bisa_lihat_hpp' => $isSuperAdmin ? true : $request->boolean('bisa_lihat_hpp'),
             ];
 
             $changedData = [];

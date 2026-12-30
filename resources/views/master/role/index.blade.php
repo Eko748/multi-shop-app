@@ -486,6 +486,9 @@
                 const pindahBadge = (isSuperAdmin || Boolean(role.bisa_pindah_toko))
                     ? '<span class="badge badge-success" style="font-size:0.66rem;">Pindah Toko: Ya</span>'
                     : '<span class="badge badge-secondary" style="font-size:0.66rem;">Pindah Toko: Tidak</span>';
+                const hppBadge = (isSuperAdmin || Boolean(role.bisa_lihat_hpp))
+                    ? '<span class="badge badge-info" style="font-size:0.66rem;">HPP: Ya</span>'
+                    : '<span class="badge badge-secondary" style="font-size:0.66rem;">HPP: Tidak</span>';
 
                 return `
                     <div class="rp-role-item ${isActive ? 'active' : ''}" data-role-id="${role.id}" onclick="selectRole(${role.id})">
@@ -495,7 +498,10 @@
                         </div>
                         <div class="rp-role-desc">${escapeHtml(role.informasi || '-')}</div>
                         <div class="rp-role-meta">
-                            ${pindahBadge}
+                            <div class="d-flex flex-wrap align-items-center" style="gap: 0.25rem;">
+                                ${pindahBadge}
+                                ${hppBadge}
+                            </div>
                             <div class="d-flex align-items-center" style="gap: 0.25rem;" onclick="event.stopPropagation();">
                                 ${canEditRole ? `<button type="button" class="rp-mini-btn rp-mini-edit" onclick="openEditModal('${encoded}')" title="Edit Role"><i class="fa fa-edit"></i></button>` : ''}
                                 ${(!isSuperAdmin && canDeleteRole) ? `<button type="button" class="rp-mini-btn rp-mini-del hapus-data" data-id="${role.id}" data-name="${escapeHtml(role.nama_level)}" title="Hapus Role"><i class="fa fa-trash"></i></button>` : ''}
@@ -644,13 +650,25 @@
                     <label for="informasi" class="form-control-label">Informasi <sup class="text-danger">*</sup></label>
                     <textarea id="informasi" name="informasi" placeholder="Contoh: Karyawan Toko" class="form-control" required></textarea>
                 </div>
-                <div class="form-group mb-0">
+                <div class="form-group">
                     <div class="custom-control custom-switch">
                         <input type="checkbox" class="custom-control-input" id="bisa_pindah_toko" name="bisa_pindah_toko" value="1">
                         <label class="custom-control-label" for="bisa_pindah_toko">Izinkan Pindah Toko</label>
                     </div>
                     <small id="bisa_pindah_toko_note" class="form-text text-muted d-none">
                         Role Super Admin selalu memiliki akses pindah toko dan tidak dapat diubah.
+                    </small>
+                </div>
+                <div class="form-group mb-0">
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="bisa_lihat_hpp" name="bisa_lihat_hpp" value="1">
+                        <label class="custom-control-label" for="bisa_lihat_hpp">Izinkan Lihat HPP</label>
+                    </div>
+                    <small class="form-text text-muted" id="bisa_lihat_hpp_helper">
+                        Menampilkan kolom HPP di halaman Lokasi &amp; Riwayat Barang.
+                    </small>
+                    <small id="bisa_lihat_hpp_note" class="form-text text-muted d-none">
+                        Role Super Admin selalu memiliki akses melihat HPP dan tidak dapat diubah.
                     </small>
                 </div>`;
 
@@ -663,6 +681,11 @@
                 $('#bisa_pindah_toko').prop('checked', isSuperAdmin ? true : Boolean(data.bisa_pindah_toko));
                 $('#bisa_pindah_toko').prop('disabled', isSuperAdmin);
                 $('#bisa_pindah_toko_note').toggleClass('d-none', !isSuperAdmin);
+
+                $('#bisa_lihat_hpp').prop('checked', isSuperAdmin ? true : Boolean(data.bisa_lihat_hpp));
+                $('#bisa_lihat_hpp').prop('disabled', isSuperAdmin);
+                $('#bisa_lihat_hpp_note').toggleClass('d-none', !isSuperAdmin);
+                $('#bisa_lihat_hpp_helper').toggleClass('d-none', isSuperAdmin);
 
                 if ($('#form-data input[name="id"]').length === 0) {
                     $('<input>').attr({ type: 'hidden', name: 'id', value: data.id }).appendTo('#form-data');

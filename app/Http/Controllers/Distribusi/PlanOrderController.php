@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Barang;
 use App\Models\PengirimanBarangDetail;
 use App\Models\PlanOrder;
+use App\Models\Role;
 use App\Models\StockBarangBatch;
 use App\Models\Toko;
 use App\Models\TransaksiKasirDetail;
@@ -230,9 +231,24 @@ class PlanOrderController extends Controller
                 $orderDirection = 'desc';
             }
 
-            $limit = $request->has('limit') && (int) $request->limit <= 50 ? (int) $request->limit : 10;
+            $limit = $request->has('limit') && (int) $request->limit <= 300 ? (int) $request->limit : 10;
             $limit = max(1, $limit);
             $page = max(1, (int) $request->input('page', 1));
+
+            // Cek izin melihat HPP dari user yang login (atau fallback role_id untuk API stateless)
+            $canViewHpp = false;
+            $authUser = auth()->user();
+            if ($authUser && method_exists($authUser, 'canViewHpp')) {
+                $canViewHpp = $authUser->canViewHpp();
+            } elseif ($request->filled('role_id')) {
+                $roleId = (int) $request->input('role_id');
+                if ($roleId === 1) {
+                    $canViewHpp = true;
+                } else {
+                    $role = Role::find($roleId);
+                    $canViewHpp = (bool) ($role->bisa_lihat_hpp ?? false);
+                }
+            }
 
             $startDate = $request->input('startDate');
             $endDate = $request->input('endDate');
@@ -266,6 +282,24 @@ class PlanOrderController extends Controller
                 ->groupBy('stock_barang.barang_id', 'stock_barang_batch.toko_id')
                 ->get()
                 ->groupBy('barang_id');
+
+            // Ambil HPP terbaru per barang (logika sama dengan RatingBarangController: hpp_baru dari batch terbaru)
+            $latestHppByBarang = [];
+            if ($canViewHpp) {
+                $hppRows = StockBarangBatch::select('stock_barang.barang_id', 'stock_barang_batch.hpp_baru', 'stock_barang_batch.created_at', 'stock_barang_batch.id')
+                    ->join('stock_barang', 'stock_barang.id', '=', 'stock_barang_batch.stock_barang_id')
+                    ->whereIn('stock_barang_batch.toko_id', $selectedTokoIds)
+                    ->orderByDesc('stock_barang_batch.created_at')
+                    ->orderByDesc('stock_barang_batch.id')
+                    ->get();
+
+                foreach ($hppRows as $hppRow) {
+                    $bId = (int) $hppRow->barang_id;
+                    if (! array_key_exists($bId, $latestHppByBarang)) {
+                        $latestHppByBarang[$bId] = (float) $hppRow->hpp_baru;
+                    }
+                }
+            }
 
             $otwGrouped = PengirimanBarangDetail::selectRaw('pengiriman_barang_detail.barang_id, pengiriman_barang.toko_tujuan_id as toko_id, SUM(qty_send) as total_otw')
                 ->join('pengiriman_barang', 'pengiriman_barang.id', '=', 'pengiriman_barang_detail.pengiriman_barang_id')
@@ -327,7 +361,9 @@ class PlanOrderController extends Controller
                 $otwGrouped,
                 $lastOrders,
                 $terjualGrouped,
-                $nowStartOfDay
+                $nowStartOfDay,
+                $canViewHpp,
+                $latestHppByBarang
             ) {
                 $bStock = $stockGrouped->get($item->id, collect())->keyBy('toko_id');
                 $bOtw = $otwGrouped->get($item->id, collect())->keyBy('toko_id');
@@ -386,12 +422,18 @@ class PlanOrderController extends Controller
                     $stokPerTokoCombined->{(string) $k} = $v;
                 }
 
-                return [
+                $row = [
                     'id' => $item->id,
                     'nama_barang' => TextGenerate::smartTail($item->nama),
                     'grand_total_stock' => $grandTotalStock,
                     'stok_per_toko' => $stokPerTokoCombined,
                 ];
+
+                if ($canViewHpp) {
+                    $row['hpp'] = (float) ($latestHppByBarang[(int) $item->id] ?? 0);
+                }
+
+                return $row;
             });
 
             // =========================================================
@@ -445,6 +487,7 @@ class PlanOrderController extends Controller
                 ],
                 'data' => $pagedData,
                 'data_toko' => $tokoList,
+                'can_view_hpp' => $canViewHpp,
             ]);
         } catch (\Throwable $th) {
             return response()->json([
@@ -458,7 +501,8 @@ class PlanOrderController extends Controller
     public function index()
     {
         $menu = [$this->title[0], $this->label[6]];
+        $canViewHpp = auth()->user() ? auth()->user()->canViewHpp() : false;
 
-        return view('master.planorder.index', compact('menu'));
+        return view('master.planorder.index', compact('menu', 'canViewHpp'));
     }
 }

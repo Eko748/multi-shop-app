@@ -51,6 +51,101 @@
     box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28) !important;
 }
 
+/* Dashboard Selects & Filter Buttons (Cari / Reset / Filter) — Uniform & Neat */
+.dash-page select,
+.dash-page .form-control,
+.dash-page .input-group-text,
+.dash-page .btn-dynamic,
+.dash-page #filter-collapse .btn,
+.dash-page #filter-collapse2 .btn,
+.dash-page #filter-collapse3 .btn {
+    height: 38px !important;
+    min-height: 38px !important;
+    font-size: 0.82rem !important;
+    border-radius: 7px !important;
+    box-sizing: border-box !important;
+}
+
+.dash-page .btn,
+.dash-page .btn-dynamic {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.35rem !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    padding: 0 0.85rem !important;
+    line-height: 1 !important;
+}
+
+.dash-page .input-group > .input-group-prepend > .input-group-text {
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+}
+
+.dash-page .input-group > .form-control {
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+}
+
+.dash-page #filter-collapse,
+.dash-page #filter-collapse2,
+.dash-page #filter-collapse3 {
+    margin-top: 0.65rem;
+    padding: 0.7rem 0.85rem;
+    border-radius: 9px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+.dash-page #filter-collapse3 {
+    background: rgba(255, 255, 255, 0.96);
+    border-color: rgba(255, 255, 255, 0.45);
+    color: #1e293b;
+}
+
+.dash-page #filter-collapse .btn-secondary,
+.dash-page #filter-collapse2 .btn-secondary,
+.dash-page #filter-collapse3 .btn-secondary {
+    background: #e2e8f0 !important;
+    border-color: #cbd5e1 !important;
+    color: #334155 !important;
+}
+
+.dash-page #filter-collapse .btn-secondary:hover,
+.dash-page #filter-collapse2 .btn-secondary:hover,
+.dash-page #filter-collapse3 .btn-secondary:hover {
+    background: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+.dash-page #filter-collapse .btn-info,
+.dash-page #filter-collapse2 .btn-info,
+.dash-page #filter-collapse3 .btn-info,
+.dash-page #filter-collapse .btn-primary,
+.dash-page #filter-collapse2 .btn-primary,
+.dash-page #filter-collapse3 .btn-primary {
+    background: #059669 !important;
+    border-color: #059669 !important;
+    color: #ffffff !important;
+}
+
+.dash-page select.form-control {
+    padding: 0 0.65rem !important;
+    border-color: #cbd5e1 !important;
+    background-color: #ffffff;
+    color: #1e293b;
+    font-weight: 500;
+}
+
+.dash-page select.form-control:focus,
+.dash-page .form-control:focus {
+    border-color: #059669 !important;
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14) !important;
+}
+
 /* ==========================================================================
  * 2. STOK BARANG BERMASALAH (.sbb-page)
  * ========================================================================== */
@@ -72,6 +167,44 @@
     border: 1px solid #fecaca !important;
     border-radius: 8px !important;
     box-shadow: none !important;
+}
+
+.sbb-stat-pill {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    padding: 0.34rem 0.78rem;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.sbb-stat-pill.stat-qty {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #991b1b;
+}
+
+.sbb-stat-pill.stat-total {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    border-color: #b91c1c;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.22);
+}
+
+.sbb-stat-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.88;
+}
+
+.sbb-stat-value {
+    font-size: 0.98rem;
+    font-weight: 800;
 }
 
 .sbb-page .card > .card-header .card strong {
@@ -349,12 +482,41 @@ html.gss-dark .tnf-page .glossy-card h5 {
     color: #f1f5f9 !important;
 }
 
+html.gss-dark .dash-page #filter-collapse,
+html.gss-dark .dash-page #filter-collapse2,
+html.gss-dark .dash-page #filter-collapse3 {
+    background-color: #0f1b29 !important;
+    border-color: #1f2e40 !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .dash-page select.form-control,
+html.gss-dark .dash-page .form-control {
+    background-color: #0b131e !important;
+    border-color: #2c4158 !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .dash-page #filter-collapse .btn-secondary,
+html.gss-dark .dash-page #filter-collapse2 .btn-secondary,
+html.gss-dark .dash-page #filter-collapse3 .btn-secondary {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+}
+
 html.gss-dark .sbb-page .card > .card-header .card {
     background-color: rgba(239, 68, 68, 0.16) !important;
     border-color: rgba(239, 68, 68, 0.35) !important;
 }
 
 html.gss-dark .sbb-page .card > .card-header .card strong {
+    color: #fca5a5 !important;
+}
+
+html.gss-dark .sbb-stat-pill.stat-qty {
+    background-color: rgba(239, 68, 68, 0.16) !important;
+    border-color: rgba(239, 68, 68, 0.35) !important;
     color: #fca5a5 !important;
 }
 

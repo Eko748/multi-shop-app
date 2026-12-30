@@ -60,49 +60,39 @@
             <div class="row">
                 <div class="col-xl-12">
                     <div class="card">
-                        <div class="card-header">
-                            <div class="row align-items-center">
-                                <div class="col-sm-12 col-md-8 col-lg-8 col-xl-8 mb-2">
-                                    <div class="d-flex align-items-center" style="gap: 0.5rem;">
-                                        <!-- Card Total Data -->
-                                        <div class="card border-secondary shadow-none px-3 d-flex flex-row align-items-center justify-content-center mb-0"
-                                            style="height: 38px; background-color: #f8f9fa;">
-                                            <span class="text-muted small mr-2">Total Qty: <strong id="summary-total-qty"
-                                                    class="text-dark">0</strong></span>
-                                            <span class="text-muted small">| Total: <strong id="summary-total-harga"
-                                                    class="text-dark">Rp 0</strong></span>
-                                        </div>
-
-                                        <!-- Button Filter -->
-                                        <button
-                                            class="btn-dynamic btn btn-md btn-outline-secondary d-flex align-items-center justify-content-center mb-0"
-                                            type="button" data-toggle="collapse" data-target="#filter-collapse"
-                                            aria-expanded="false" aria-controls="filter-collapse" data-container="body"
-                                            data-toggle="tooltip" data-placement="top"
-                                            style="height: 38px; width: 45px; flex-shrink: 0;" title="Filter Data">
-                                            <i class="fa fa-filter my-1"></i>
-                                        </button>
-                                    </div>
+                        <div class="card-header d-flex align-items-center justify-content-between flex-wrap" style="gap: 0.65rem;">
+                            <div class="d-flex align-items-center flex-wrap" style="gap: 0.5rem;">
+                                <div class="sbb-stat-pill stat-qty">
+                                    <span class="sbb-stat-label">Total Qty</span>
+                                    <strong id="summary-total-qty" class="sbb-stat-value">0</strong>
                                 </div>
-
-                                <!-- Kolom Kanan: Limit Page & Search Bar -->
-                                <div class="col-sm-12 col-md-4 col-lg-4 col-xl-4 mb-2">
-                                    <div class="row justify-content-end">
-                                        <div class="col-4 col-sm-4 col-md-4 col-lg-4">
-                                            <select name="limitPage" id="limitPage" class="form-control mr-2 mb-2 mb-lg-0"
-                                                style="height: 38px;">
-                                                <option value="10">10</option>
-                                                <option value="20">20</option>
-                                                <option value="30">30</option>
-                                            </select>
-                                        </div>
-                                        <div class="col-8 col-sm-8 col-md-8 col-lg-8">
-                                            <input id="tb-search" class="tb-search form-control mb-2 mb-lg-0" type="search"
-                                                name="search" placeholder="Cari Data" aria-label="search"
-                                                style="height: 38px;">
-                                        </div>
-                                    </div>
+                                <div class="sbb-stat-pill stat-total">
+                                    <span class="sbb-stat-label">Total Nilai</span>
+                                    <strong id="summary-total-harga" class="sbb-stat-value">Rp 0</strong>
                                 </div>
+                            </div>
+
+                            <div class="d-flex align-items-center flex-wrap" style="gap: 0.45rem;">
+                                <select name="limitPage" id="limitPage" class="form-control"
+                                    style="width: 72px; min-width: 72px; height: 38px; font-weight: 600;">
+                                    <option value="10">10</option>
+                                    <option value="20">20</option>
+                                    <option value="30">30</option>
+                                </select>
+                                <div class="position-relative" style="width: 220px;">
+                                    <i class="fa fa-search" style="position: absolute; left: 0.7rem; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.78rem; pointer-events: none;"></i>
+                                    <input id="tb-search" class="tb-search form-control" type="search"
+                                        name="search" placeholder="Cari barang..." aria-label="search"
+                                        style="height: 38px; padding-left: 2rem;">
+                                </div>
+                                <button
+                                    class="btn-dynamic btn btn-outline-secondary d-inline-flex align-items-center justify-content-center mb-0"
+                                    type="button" data-toggle="collapse" data-target="#filter-collapse"
+                                    aria-expanded="false" aria-controls="filter-collapse" data-container="body"
+                                    data-toggle="tooltip" data-placement="top"
+                                    style="height: 38px; width: 40px; flex-shrink: 0; border-radius: 7px;" title="Filter Data">
+                                    <i class="fa fa-filter"></i>
+                                </button>
                             </div>
                         </div>
                         <div class="collapse" id="filter-collapse">

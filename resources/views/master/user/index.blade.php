@@ -136,7 +136,7 @@
 @endsection
 
 @section('content')
-    <div class="pcoded-main-container">
+    <div class="pcoded-main-container dm-page">
         <div class="pcoded-content pt-1 mt-1">
             @include('components.breadcrumbs')
             <div class="row">
@@ -207,9 +207,9 @@
         </div>
     </div>
 
-    <div id="modal-form" class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog"
+    <div id="modal-form" class="modal fade dm-modal bd-example-modal-lg" tabindex="-1" role="dialog"
         aria-labelledby="myLargeModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="modalLabel">Tambah Data User</h5>
@@ -230,9 +230,9 @@
     </div>
 
     @if ((int) auth()->user()->role_id === 1)
-        <div id="modal-detail" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="modalDetailLabel"
+        <div id="modal-detail" class="modal fade dm-modal" tabindex="-1" role="dialog" aria-labelledby="modalDetailLabel"
             aria-hidden="true">
-            <div class="modal-dialog modal-xl">
+            <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title" id="modalDetailLabel">

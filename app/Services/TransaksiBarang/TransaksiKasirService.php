@@ -51,8 +51,15 @@ class TransaksiKasirService
         $items = $transactions instanceof LengthAwarePaginator ? $transactions->items() : $transactions;
 
         $data = collect($items)->map(function ($item) use ($filter) {
-            // Mengambil sum Qty dari relasi details yang sudah di-load oleh repository
-            $totalQty = $item->details ? $item->details->sum('qty') : 0;
+            $isDeleted = method_exists($item, 'trashed') ? $item->trashed() : ! is_null($item->deleted_at);
+
+            // Untuk transaksi aktif: hanya hitung detail yang belum dihapus.
+            // Untuk transaksi yang sudah dihapus: tetap tampilkan qty historisnya dari detail (ter-soft-delete).
+            $totalQty = $item->details
+                ? ($isDeleted
+                    ? $item->details->sum('qty')
+                    : $item->details->whereNull('deleted_at')->sum('qty'))
+                : 0;
 
             $res = [
                 'id' => $item->public_id,
@@ -65,6 +72,8 @@ class TransaksiKasirService
                 'created_at' => $item->created_at ?? null,
                 'created_by' => $item->createdBy->nama ?? 'System',
                 'kasir' => $item->karyawan->nama ?? ($item->createdBy->nama ?? 'System'),
+                'is_deleted' => $isDeleted,
+                'deleted_at' => $item->deleted_at ? $item->deleted_at->format('d-m-Y H:i:s') : null,
             ];
 
             if ($filter->role_id == 1) {

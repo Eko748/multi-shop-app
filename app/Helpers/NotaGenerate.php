@@ -34,14 +34,15 @@ class NotaGenerate
 
         return DB::transaction(function () use ($tokoId, $date, $dateKey, $kodeToko) {
 
-            $lastNota = TransaksiKasir::where('toko_id', $tokoId)
+            $lastNota = TransaksiKasir::withTrashed()
+                ->where('toko_id', $tokoId)
                 ->whereDate('tanggal', $date->toDateString())
                 ->lockForUpdate()
                 ->latest('id')
                 ->value('nota');
 
             $number = $lastNota
-                ? ((int) substr($lastNota, -4)) + 1
+                ? ((int) substr($lastNota, -6)) + 1
                 : 1;
 
             return sprintf(

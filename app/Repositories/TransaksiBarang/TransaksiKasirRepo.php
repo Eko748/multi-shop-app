@@ -18,10 +18,10 @@ class TransaksiKasirRepo
         $this->model = $model;
     }
 
-    private function applyFilter($query, $filter)
+    private function applyFilter($query, $filter, bool $includeTrashed = false)
     {
-        // Filter Soft Delete
-        if (in_array(\Illuminate\Database\Eloquent\SoftDeletes::class, class_uses_recursive($this->model))) {
+        // Filter Soft Delete (hanya jika tidak menyertakan transaksi yang dihapus)
+        if (! $includeTrashed && in_array(\Illuminate\Database\Eloquent\SoftDeletes::class, class_uses_recursive($this->model))) {
             $query->whereNull('deleted_at');
         }
 
@@ -39,7 +39,7 @@ class TransaksiKasirRepo
         if (! empty($filter->search)) {
             $search = trim($filter->search);
 
-            $query->where(function ($q) use ($search) {
+            $query->where(function ($q) use ($search, $includeTrashed) {
                 // Search Nota
                 $q->where('nota', 'like', '%'.$search.'%')
                     // Search Nama Member
@@ -54,11 +54,15 @@ class TransaksiKasirRepo
                         $qKaryawan->where('nama', 'like', '%'.$search.'%');
                     })
                     // Search Nama Barang lewat Relasi Berantai
-                    ->orWhereHas('details', function ($qDetail) use ($search) {
-                        $qDetail->whereNull('deleted_at')
-                            ->whereHas('stockBarangBatch.stockBarang.barang', function ($qBarang) use ($search) {
-                                $qBarang->where('nama', 'like', '%'.$search.'%');
-                            });
+                    ->orWhereHas('details', function ($qDetail) use ($search, $includeTrashed) {
+                        if ($includeTrashed) {
+                            $qDetail->withTrashed();
+                        } else {
+                            $qDetail->whereNull('deleted_at');
+                        }
+                        $qDetail->whereHas('stockBarangBatch.stockBarang.barang', function ($qBarang) use ($search) {
+                            $qBarang->where('nama', 'like', '%'.$search.'%');
+                        });
                     });
             });
         }
@@ -123,17 +127,17 @@ class TransaksiKasirRepo
 
     public function getAll($filter)
     {
-        $query = $this->model->query();
-        $this->applyFilter($query, $filter);
+        $query = $this->model->withTrashed();
+        $this->applyFilter($query, $filter, true);
 
         if ($filter->role_id == 1) {
             $query->with('toko');
         }
 
-        // Eager load detail beserta relasi barang
+        // Eager load detail (termasuk yang soft-deleted untuk menampilkan qty record transaksi terhapus)
         $query->with([
             'details' => function ($q) {
-                $q->whereNull('deleted_at');
+                $q->withTrashed();
             },
             'details.stockBarangBatch.stockBarang.barang',
             'member',
@@ -141,16 +145,21 @@ class TransaksiKasirRepo
             'karyawan',
         ]);
 
-        // Clone query terfilter untuk kalkulasi total keseluruhan
+        // Clone query terfilter untuk kalkulasi total keseluruhan (transaksi terhapus TIDAK masuk Qty/Nominal/Trx)
         $baseQueryForSum = (clone $query)->setEagerLoads([]);
-        $transactionIds = (clone $baseQueryForSum)->pluck('id');
+        $activeQuery = (clone $baseQueryForSum)->whereNull('deleted_at');
+        $activeIds = (clone $activeQuery)->pluck('id');
+        $activeCount = (clone $activeQuery)->count();
+        $cancelCount = (clone $baseQueryForSum)->whereNotNull('deleted_at')->count();
 
-        $totalQty = DB::table('transaksi_kasir_detail')
-            ->whereIn('transaksi_kasir_id', $transactionIds)
-            ->whereNull('deleted_at')
-            ->sum('qty');
+        $totalQty = $activeIds->isNotEmpty()
+            ? DB::table('transaksi_kasir_detail')
+                ->whereIn('transaksi_kasir_id', $activeIds)
+                ->whereNull('deleted_at')
+                ->sum('qty')
+            : 0;
 
-        $totalNominal = (clone $baseQueryForSum)->sum('total_nominal');
+        $totalNominal = (clone $activeQuery)->sum('total_nominal');
 
         // Pagination / Fetch Data
         $orderDir = strtolower((string) ($filter->order_dir ?? 'asc')) === 'desc' ? 'desc' : 'asc';
@@ -163,6 +172,8 @@ class TransaksiKasirRepo
         return [
             'transactions' => $transactions,
             'total' => [
+                'trx' => (int) $activeCount,
+                'cancel' => (int) $cancelCount,
                 'qty' => (int) $totalQty,
                 'nominal' => RupiahGenerate::build($totalNominal),
             ],

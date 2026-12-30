@@ -518,7 +518,7 @@
 
                                 .qr-text {
                                     font-family: 'Consolas', 'Courier New', monospace;
-                                    font-size: 4.5px;
+                                    font-size: 5px;
                                     max-width: 16mm;
                                     white-space: nowrap;
                                     overflow: hidden;
@@ -540,7 +540,7 @@
                                     height: 100%;
                                     width: 17mm;
                                     overflow: hidden;
-                                    padding-top: 0.3mm;
+                                    padding-top: 0.2mm;
                                     padding-bottom: 0.2mm;
                                     box-sizing: border-box;
                                     font-family: 'Consolas', 'Courier New', monospace;
@@ -549,21 +549,21 @@
                                 .label-name {
                                     font-family: 'Consolas', 'Courier New', monospace;
                                     font-size: 9px;
-                                    line-height: 1.15;
+                                    line-height: 1.1;
                                     font-weight: bold;
                                     word-break: break-word;
                                     overflow-wrap: anywhere;
                                     overflow: hidden;
                                     display: -webkit-box;
-                                    -webkit-line-clamp: 4;
+                                    -webkit-line-clamp: 3;
                                     -webkit-box-orient: vertical;
-                                    max-height: calc(100% - 3.2mm);
-                                    margin-bottom: 0.6mm;
+                                    max-height: calc(100% - 3.6mm);
+                                    margin-bottom: 0.5mm;
                                 }
 
                                 .label-date {
                                     font-family: 'Consolas', 'Courier New', monospace;
-                                    font-size: 6.5px;
+                                    font-size: 7.5px;
                                     line-height: 1.1;
                                     max-width: 17mm;
                                     white-space: nowrap;
@@ -796,7 +796,7 @@
 
                                 .qr-text {
                                     font-family: 'Consolas', 'Courier New', monospace;
-                                    font-size: 4.5px;
+                                    font-size: 5px;
                                     max-width: 16mm;
                                     white-space: nowrap;
                                     overflow: hidden;
@@ -818,7 +818,7 @@
                                     height: 100%;
                                     width: 17mm;
                                     overflow: hidden;
-                                    padding-top: 0.3mm;
+                                    padding-top: 0.2mm;
                                     padding-bottom: 0.2mm;
                                     box-sizing: border-box;
                                     font-family: 'Consolas', 'Courier New', monospace;
@@ -827,21 +827,21 @@
                                 .label-name {
                                     font-family: 'Consolas', 'Courier New', monospace;
                                     font-size: 9px;
-                                    line-height: 1.15;
+                                    line-height: 1.1;
                                     font-weight: bold;
                                     word-break: break-word;
                                     overflow-wrap: anywhere;
                                     overflow: hidden;
                                     display: -webkit-box;
-                                    -webkit-line-clamp: 4;
+                                    -webkit-line-clamp: 3;
                                     -webkit-box-orient: vertical;
-                                    max-height: calc(100% - 3.2mm);
-                                    margin-bottom: 0.6mm;
+                                    max-height: calc(100% - 3.6mm);
+                                    margin-bottom: 0.5mm;
                                 }
 
                                 .label-date {
                                     font-family: 'Consolas', 'Courier New', monospace;
-                                    font-size: 6.5px;
+                                    font-size: 7.5px;
                                     line-height: 1.1;
                                     max-width: 17mm;
                                     white-space: nowrap;

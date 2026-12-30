@@ -113,6 +113,57 @@
             color: #334155;
         }
 
+        .kasir-stat-pill.stat-cancel {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #b91c1c;
+        }
+
+        /* Soft Red Highlight for Deleted / Cancelled Transactions */
+        .kasir-table tbody tr.kasir-row-deleted td {
+            background-color: #fef2f2 !important;
+            color: #7f1d1d;
+            border-bottom-color: #fecaca !important;
+        }
+
+        .kasir-table tbody tr.kasir-row-deleted:hover td {
+            background-color: #fee2e2 !important;
+        }
+
+        .kasir-table tbody tr.kasir-row-deleted td:first-child {
+            box-shadow: inset 3px 0 0 #ef4444;
+        }
+
+        .kasir-table tbody tr.kasir-row-deleted .nota-copy {
+            color: #991b1b;
+            text-decoration: line-through;
+            text-decoration-color: rgba(185, 28, 28, 0.55);
+        }
+
+        /* Custom Non-Bootstrap Red Badge for Cancelled Transaction */
+        .kasir-badge-deleted {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.38rem;
+            padding: 0.3rem 0.72rem;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
+            border: 1px solid #fda4af;
+            color: #be123c;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            line-height: 1.1;
+            white-space: nowrap;
+            box-shadow: 0 1px 2px rgba(190, 18, 60, 0.08);
+        }
+
+        .kasir-badge-deleted i {
+            font-size: 0.74rem;
+            color: #e11d48;
+        }
+
         .kasir-stat-pill.stat-qty {
             background: #ecfdf5;
             border-color: #a7f3d0;
@@ -1089,9 +1140,13 @@
                         <div class="kasir-toolbar">
                             <div class="kasir-summary-hero" title="Navigasi halaman & ringkasan sesuai filter aktif">
                                 <ul class="pagination kasir-top-pagination" id="pagination-js-top"></ul>
-                                <span class="kasir-stat-pill stat-data" title="Total Data Transaksi">
-                                    <span class="kasir-stat-label">Data</span>
+                                <span class="kasir-stat-pill stat-data" title="Total Transaksi Aktif (Terjual)">
+                                    <span class="kasir-stat-label">Trx</span>
                                     <span class="kasir-stat-value" id="summary-total-data">0</span>
+                                </span>
+                                <span class="kasir-stat-pill stat-cancel" title="Total Transaksi Dihapus / Cancel">
+                                    <span class="kasir-stat-label">Cancel</span>
+                                    <span class="kasir-stat-value" id="summary-total-cancel">0</span>
                                 </span>
                                 <span class="kasir-stat-pill stat-qty" title="Total QTY">
                                     <span class="kasir-stat-label">Qty</span>
@@ -1602,6 +1657,7 @@
                 await setListData(handleDataArray, getDataRest.data.pagination, getDataRest.data.data.total);
                 if (getDataRest.data.data.item.length == 0) {
                     $('#summary-total-data').text('0');
+                    $('#summary-total-cancel').text('0');
                     $('#summary-total-qty').text('0');
                     $('#summary-total-nominal').text('Rp 0');
                     $('#pagination-js-top').empty();
@@ -1614,6 +1670,7 @@
                 }
             } else {
                 $('#summary-total-data').text('0');
+                $('#summary-total-cancel').text('0');
                 $('#summary-total-qty').text('0');
                 $('#summary-total-nominal').text('Rp 0');
                 $('#pagination-js-top').empty();
@@ -1680,6 +1737,8 @@
                 qty: data?.qty ?? '-',
                 nominal: data?.nominal ?? '-',
                 created_by: data?.kasir ?? data?.created_by ?? '-',
+                is_deleted: Boolean(data?.is_deleted),
+                deleted_at: data?.deleted_at ?? null,
                 detail_button,
                 delete_button,
                 print_button,
@@ -1694,8 +1753,9 @@
             let display_from = ((defaultLimitPage * (currentPage - 1)) + 1);
             let display_to = Math.min(display_from + dataList.length - 1, pagination.total);
 
-            // Update prominent Total Data, QTY & Nominal di toolbar atas
-            $('#summary-total-data').text(pagination.total ?? 0);
+            // Update prominent Trx (aktif), Cancel (terhapus), QTY & Nominal di toolbar atas
+            $('#summary-total-data').text(total?.trx ?? 0);
+            $('#summary-total-cancel').text(total?.cancel ?? 0);
             $('#summary-total-qty').text(total?.qty ?? 0);
             $('#summary-total-nominal').text(total?.nominal ?? 'Rp 0');
 
@@ -1736,17 +1796,22 @@
                 const number = display_from + index;
                 const hasButtons = element.detail_button || element.print_button || element.delete_button;
                 const safeNota = String(element.nota || '').replace(/'/g, "\\'");
-                const actionHTML = `
-                    <div class="d-flex justify-content-center align-items-center flex-nowrap" style="gap: 0.35rem;">
+                const rowClass = element.is_deleted ? 'kasir-row-deleted' : '';
+                const deletedTooltip = element.deleted_at ? `Dihapus pada ${element.deleted_at}` : 'Transaksi sudah dihapus';
+                const actionHTML = element.is_deleted
+                    ? `<span class="kasir-badge-deleted" data-toggle="tooltip" data-placement="top" title="${deletedTooltip}">
+                            <i class="fa fa-ban"></i>
+                            <span>Transaksi Dihapus</span>
+                       </span>`
+                    : `<div class="d-flex justify-content-center align-items-center flex-nowrap" style="gap: 0.35rem;">
                         ${hasButtons
                             ? `${element.print_button || ''}${element.detail_button || ''}${element.delete_button || ''}`
                             : `<i class="text-muted">Tidak ada aksi</i>`
                         }
-                    </div>
-                `;
+                       </div>`;
 
                 getDataTable += `
-                    <tr>
+                    <tr class="${rowClass}">
                         <td class="text-center text-muted">${number}</td>
                         ${element.tokoBody}
                         <td class="text-nowrap">${element.tanggal}</td>

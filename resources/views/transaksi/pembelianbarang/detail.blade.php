@@ -465,7 +465,7 @@
                             <style>
                                 @media print {
                                     @page {
-                                        size: 110mm 17mm;
+                                        size: 115mm 17mm;
                                         margin: 0;
                                     }
 
@@ -476,7 +476,7 @@
 
                                     .page {
                                         page-break-after: always;
-                                        width: 110mm;
+                                        width: 115mm;
                                         height: 17mm;
                                         margin: 0;
                                         padding: 0;
@@ -491,7 +491,7 @@
                                 }
 
                                 .page {
-                                    width: 110mm;
+                                    width: 115mm;
                                     height: 17mm;
                                     margin: 0;
                                     padding: 0;
@@ -502,7 +502,7 @@
                                     display: flex;
                                     flex-wrap: nowrap;
                                     justify-content: flex-start;
-                                    column-gap: 2mm;
+                                    column-gap: 4.5mm;
                                 }
 
                                 .label {
@@ -813,7 +813,7 @@
                             <style>
                                 @media print {
                                     @page {
-                                        size: 110mm 17mm;
+                                        size: 115mm 17mm;
                                         margin: 0;
                                     }
 
@@ -824,7 +824,7 @@
 
                                     .page {
                                         page-break-after: always;
-                                        width: 110mm;
+                                        width: 115mm;
                                         height: 17mm;
                                         margin: 0;
                                         padding: 0;
@@ -839,7 +839,7 @@
                                 }
 
                                 .page {
-                                    width: 110mm;
+                                    width: 115mm;
                                     height: 17mm;
                                     margin: 0;
                                     padding: 0;
@@ -850,7 +850,7 @@
                                     display: flex;
                                     flex-wrap: nowrap;
                                     justify-content: flex-start;
-                                    column-gap: 2mm;
+                                    column-gap: 4.5mm;
                                 }
 
                                 .label {

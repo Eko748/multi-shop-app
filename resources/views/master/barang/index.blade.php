@@ -1111,30 +1111,34 @@
                 }
 
                 const fullText = nameEl.dataset.fullText.trim().replace(/\s+/g, ' ');
+                if (!fullText) return;
                 nameEl.textContent = fullText;
 
                 const boxRect = box.getBoundingClientRect();
                 const nameRect = nameEl.getBoundingClientRect();
                 const dateEl = box.querySelector('.label-date');
-                const bottomLimit = dateEl ? (dateEl.getBoundingClientRect().top - 1.5) : (boxRect.bottom - 0.5);
-                const maxAllowedHeight = Math.floor(
-                    Math.min(nameEl.clientHeight, bottomLimit - nameRect.top)
-                );
+                const availableHeight = dateEl
+                    ? (dateEl.getBoundingClientRect().top - 1.5 - nameRect.top)
+                    : (nameEl.clientHeight || (boxRect.bottom - nameRect.top));
 
-                if (maxAllowedHeight <= 0 || nameEl.scrollHeight <= maxAllowedHeight + 0.5) {
+                if (!availableHeight || availableHeight < 12) {
                     return;
                 }
 
-                let low = 0;
+                if (nameEl.scrollHeight <= availableHeight + 1) {
+                    return;
+                }
+
+                let low = 1;
                 let high = fullText.length;
                 let best = '';
 
                 while (low <= high) {
                     const mid = Math.floor((low + high) / 2);
                     const candidate = fullText.slice(0, mid).trimEnd();
-                    nameEl.textContent = candidate ? candidate + '...' : '...';
+                    nameEl.textContent = candidate + '...';
 
-                    if (nameEl.scrollHeight <= maxAllowedHeight + 0.5) {
+                    if (nameEl.scrollHeight <= availableHeight + 1) {
                         best = nameEl.textContent;
                         low = mid + 1;
                     } else {
@@ -1142,7 +1146,7 @@
                     }
                 }
 
-                nameEl.textContent = best || '...';
+                nameEl.textContent = best || fullText;
             });
         }
 

@@ -73,54 +73,50 @@
     }
 
     async function setDetailData2(data) {
-        let itemContent = `
+        const statusLower = String(data.status || '').toLowerCase();
+        const statusPill = statusLower === 'selesai'
+            ? '<span class="badge badge-success px-2 py-1" style="border-radius:999px;"><i class="fa fa-circle-check mr-1"></i>Selesai</span>'
+            : (statusLower === 'proses'
+                ? '<span class="badge badge-info px-2 py-1" style="border-radius:999px;"><i class="fa fa-spinner fa-spin mr-1"></i>Proses</span>'
+                : `<span class="badge badge-secondary px-2 py-1" style="border-radius:999px;">${data.status || '-'}</span>`);
+
+        const itemContent = `
             <div class="col-12">
-                    <div class="row">
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-8 col-xl-8">
-                            <table class="table table-borderless table-sm mb-2">
-                                <tbody>
-                                    <tr>
-                                        <td class="align-middle">
-                                            <i class="fa fa-user text-primary mr-2"></i> <strong>Suplier</strong>
-                                        </td>
-                                        <td class="align-middle">: ${data.supplier}</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="align-middle" style="width: 20%;">
-                                            <i class="fa fa-tags text-primary mr-2"></i> <strong>Toko</strong>
-                                        </td>
-                                        <td class="align-middle">: ${data.nama_toko}</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="align-middle">
-                                            <i class="fa fa-box-open text-primary mr-2"></i> <strong>Total HPP</strong>
-                                        </td>
-                                        <td class="align-middle">: ${data.total_hpp}</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="align-middle" style="width: 20%;">
-                                            <i class="fa fa-tags text-primary mr-2"></i> <strong>Total Refund</strong>
-                                        </td>
-                                        <td class="align-middle">: ${data.total_refund}</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="align-middle">
-                                            <i class="fa fa-layer-group text-primary mr-2"></i> <strong>Status</strong>
-                                        </td>
-                                        <td class="align-middle">: ${data.status}</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
-                            <div class="text-center text-sm-right small text-muted ml-auto pb-2 p-sm-2">
-                                <div><strong>${data.created_by}</strong></div>
-                                <div>${data.tanggal}</div>
-                            </div>
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3" style="gap:0.5rem;">
+                    <div class="d-flex align-items-center" style="gap:0.5rem;">
+                        ${statusPill}
+                        <span class="small text-muted"><i class="fa fa-user-circle mr-1"></i><strong>${data.created_by || '-'}</strong></span>
+                    </div>
+                    <span class="small text-muted"><i class="fa fa-calendar-alt mr-1"></i>${data.tanggal || '-'}</span>
+                </div>
+                <div class="row" style="row-gap:0.5rem;">
+                    <div class="col-6 col-md-3">
+                        <div class="p-2 px-3 rounded border h-100" style="background:#f8fafc;">
+                            <small class="text-muted d-block font-weight-bold" style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.04em;">Suplier</small>
+                            <strong class="d-block mt-1">${data.supplier || '-'}</strong>
                         </div>
                     </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-2 px-3 rounded border h-100" style="background:#f8fafc;">
+                            <small class="text-muted d-block font-weight-bold" style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.04em;">Toko</small>
+                            <strong class="d-block mt-1">${data.nama_toko || '-'}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-2 px-3 rounded border h-100" style="background:#f0f9ff;border-color:#bae6fd !important;">
+                            <small class="d-block font-weight-bold" style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.04em;color:#0369a1;">Total HPP</small>
+                            <strong class="d-block mt-1" style="color:#0369a1;font-variant-numeric:tabular-nums;">${data.total_hpp || 'Rp 0'}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-2 px-3 rounded border h-100" style="background:#ecfdf5;border-color:#a7f3d0 !important;">
+                            <small class="d-block font-weight-bold" style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.04em;color:#047857;">Total Refund</small>
+                            <strong class="d-block mt-1" style="color:#047857;font-variant-numeric:tabular-nums;">${data.total_refund || 'Rp 0'}</strong>
+                        </div>
+                    </div>
+                </div>
             </div>
-    `;
+        `;
         $('#detailData2').html(itemContent);
     }
 
@@ -148,50 +144,67 @@
         currentPage2 = pagination.current_page;
         let display_from = ((defaultLimitPage2 * (currentPage2 - 1)) + 1);
         let display_to = Math.min(display_from + dataList.length - 1, pagination.total);
-        let tdClass = 'text-wrap align-top';
+
         let getDataTable = `
-        <div class="col-12">
-            <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light">
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-hover m-0">
-                            <thead class="glossy-thead">
-                                <tr>
-                                    <th scope="col" class="${tdClass} text-center" style="width:5%">No</th>
-                                    <th scope="col" class="${tdClass}" style="width:20%">Barang</th>
-                                    <th scope="col" class="${tdClass}" style="width:15%">Kompensasi</th>
-                                    <th scope="col" class="${tdClass}" style="width:20%">Qty Retur</th>
-                                    <th scope="col" class="${tdClass} text-right" style="width:10%">Total Hpp</th>
-                                    <th scope="col" class="${tdClass} text-right" style="width:10%">Total Refund</th>
-                                    <th scope="col" class="${tdClass} text-right" style="width:10%">Selisih</th>
-                                    <th scope="col" class="${tdClass} text-right" style="width:10%">Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>`;
+            <div class="col-12 px-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered m-0" style="font-size: 0.82rem;">
+                        <thead>
+                            <tr style="background:#f1f5f9;">
+                                <th class="text-center text-nowrap" style="width: 44px;">No</th>
+                                <th>Barang</th>
+                                <th class="text-center text-nowrap">Kompensasi</th>
+                                <th class="text-center text-nowrap">Qty Retur</th>
+                                <th class="text-right text-nowrap">Total HPP</th>
+                                <th class="text-right text-nowrap">Total Refund</th>
+                                <th class="text-right text-nowrap">Selisih</th>
+                                <th class="text-center text-nowrap">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>`;
 
         dataList.forEach((element, index) => {
             const number = display_from + index;
+            const kompLower = String(element.tipe_kompensasi || '').toLowerCase();
+            const kompBadge = kompLower === 'refund'
+                ? '<span class="badge badge-success px-2 py-1" style="border-radius:6px;">Refund</span>'
+                : `<span class="badge badge-info px-2 py-1" style="border-radius:6px;">${element.tipe_kompensasi}</span>`;
+
+            const stBadge = Number(element.status) === 1
+                ? '<span class="badge badge-success px-2 py-1" style="border-radius:999px;">Selesai</span>'
+                : `<span class="badge badge-secondary px-2 py-1" style="border-radius:999px;">${element.status}</span>`;
+
             getDataTable += `
-                <tr class="glossy-tr">
-                    <td class="${tdClass} text-center">${number}</td>
-                    <td class="${tdClass}"><details><summary>${element.barang}</summary><p>Harga Jual: ${element.format_harga_jual}</p></details></td>
-                    <td class="${tdClass} text-left">${element.tipe_kompensasi}</td>
-                    <td class="${tdClass} text-left"><details><summary>${element.qty_request}</summary><ul><li>Refund: ${element.qty_refund} (${element.format_jumlah_refund})</li><li>Barang: ${element.qty_barang} (${element.format_hpp})</li></ul></details></td>
-                    <td class="${tdClass} text-right">${element.format_total_hpp}</td>
-                    <td class="${tdClass} text-right">${element.format_total_refund}</td>
-                    <td class="${tdClass} text-right">${element.format_selisih}</td>
-                    <td class="${tdClass} text-right">${element.status}</td>
-                </tr>
-            `;
+                <tr>
+                    <td class="text-center text-muted align-middle">${number}</td>
+                    <td class="align-middle">
+                        <details>
+                            <summary class="font-weight-bold" style="cursor:pointer;">${element.barang}</summary>
+                            <div class="small text-muted mt-1">Harga Jual: <strong>${element.format_harga_jual}</strong></div>
+                        </details>
+                    </td>
+                    <td class="text-center align-middle text-nowrap">${kompBadge}</td>
+                    <td class="text-center align-middle text-nowrap">
+                        <details>
+                            <summary class="font-weight-bold" style="cursor:pointer;">${element.qty_request} Pcs</summary>
+                            <div class="small text-muted text-left mt-1">
+                                <div>• Refund: ${element.qty_refund} (${element.format_jumlah_refund})</div>
+                                <div>• Barang: ${element.qty_barang} (${element.format_hpp})</div>
+                            </div>
+                        </details>
+                    </td>
+                    <td class="text-right align-middle text-nowrap" style="font-variant-numeric:tabular-nums;">${element.format_total_hpp}</td>
+                    <td class="text-right align-middle text-nowrap font-weight-bold text-success" style="font-variant-numeric:tabular-nums;">${element.format_total_refund}</td>
+                    <td class="text-right align-middle text-nowrap" style="font-variant-numeric:tabular-nums;">${element.format_selisih}</td>
+                    <td class="text-center align-middle text-nowrap">${stBadge}</td>
+                </tr>`;
         });
 
         getDataTable += `
-                            </tbody>
-                        </table>
-                    </div>
+                        </tbody>
+                    </table>
                 </div>
-            </div>
-        </div>`;
+            </div>`;
 
         $('#listData2').html(getDataTable);
         $('#totalPage2').text(pagination.total);

@@ -73,48 +73,46 @@
     }
 
     async function setDetailData2(data) {
-        const statusLower = String(data.status || '').toLowerCase();
-        const statusPill = statusLower === 'selesai'
-            ? '<span class="badge badge-success px-2 py-1" style="border-radius:999px;"><i class="fa fa-circle-check mr-1"></i>Selesai</span>'
-            : (statusLower === 'proses'
-                ? '<span class="badge badge-info px-2 py-1" style="border-radius:999px;"><i class="fa fa-spinner fa-spin mr-1"></i>Proses</span>'
-                : `<span class="badge badge-secondary px-2 py-1" style="border-radius:999px;">${data.status || '-'}</span>`);
-
+        const statusLabel = data.status ? String(data.status).charAt(0).toUpperCase() + String(data.status).slice(1) : '-';
         const itemContent = `
-            <div class="col-12">
-                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3" style="gap:0.5rem;">
-                    <div class="d-flex align-items-center" style="gap:0.5rem;">
-                        ${statusPill}
-                        <span class="small text-muted"><i class="fa fa-user-circle mr-1"></i><strong>${data.created_by || '-'}</strong></span>
-                    </div>
-                    <span class="small text-muted"><i class="fa fa-calendar-alt mr-1"></i>${data.tanggal || '-'}</span>
-                </div>
-                <div class="row" style="row-gap:0.5rem;">
-                    <div class="col-6 col-md-3">
-                        <div class="p-2 px-3 rounded border h-100" style="background:#f8fafc;">
-                            <small class="text-muted d-block font-weight-bold" style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.04em;">Suplier</small>
-                            <strong class="d-block mt-1">${data.supplier || '-'}</strong>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-3">
-                        <div class="p-2 px-3 rounded border h-100" style="background:#f8fafc;">
-                            <small class="text-muted d-block font-weight-bold" style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.04em;">Toko</small>
-                            <strong class="d-block mt-1">${data.nama_toko || '-'}</strong>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-3">
-                        <div class="p-2 px-3 rounded border h-100" style="background:#f0f9ff;border-color:#bae6fd !important;">
-                            <small class="d-block font-weight-bold" style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.04em;color:#0369a1;">Total HPP</small>
-                            <strong class="d-block mt-1" style="color:#0369a1;font-variant-numeric:tabular-nums;">${data.total_hpp || 'Rp 0'}</strong>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-3">
-                        <div class="p-2 px-3 rounded border h-100" style="background:#ecfdf5;border-color:#a7f3d0 !important;">
-                            <small class="d-block font-weight-bold" style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.04em;color:#047857;">Total Refund</small>
-                            <strong class="d-block mt-1" style="color:#047857;font-variant-numeric:tabular-nums;">${data.total_refund || 'Rp 0'}</strong>
-                        </div>
+            <div class="row mx-0" style="gap: 0.65rem 0;">
+                <div class="col-6 col-md-3 px-1">
+                    <div class="p-2 px-3 bg-white border rounded h-100" style="border-radius: 10px !important;">
+                        <small class="d-block font-weight-bold text-uppercase" style="font-size: 0.65rem; color: #64748b; letter-spacing: 0.04em;">
+                            <i class="fa fa-truck text-success mr-1"></i>Suplier
+                        </small>
+                        <strong class="d-block mt-1" style="font-size: 0.9rem;">${data.supplier || '-'}</strong>
                     </div>
                 </div>
+                <div class="col-6 col-md-3 px-1">
+                    <div class="p-2 px-3 bg-white border rounded h-100" style="border-radius: 10px !important;">
+                        <small class="d-block font-weight-bold text-uppercase" style="font-size: 0.65rem; color: #64748b; letter-spacing: 0.04em;">
+                            <i class="fa fa-store text-success mr-1"></i>Toko
+                        </small>
+                        <strong class="d-block mt-1" style="font-size: 0.9rem;">${data.nama_toko || '-'}</strong>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 px-1">
+                    <div class="p-2 px-3 bg-white border rounded h-100" style="border-radius: 10px !important;">
+                        <small class="d-block font-weight-bold text-uppercase" style="font-size: 0.65rem; color: #64748b; letter-spacing: 0.04em;">
+                            <i class="fa fa-wallet text-success mr-1"></i>HPP / Refund
+                        </small>
+                        <strong class="d-block mt-1" style="font-size: 0.85rem; font-variant-numeric: tabular-nums;">
+                            ${data.total_hpp || 'Rp 0'} <span class="text-muted font-weight-normal">/</span> <span class="text-success">${data.total_refund || 'Rp 0'}</span>
+                        </strong>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 px-1">
+                    <div class="p-2 px-3 bg-white border rounded h-100" style="border-radius: 10px !important;">
+                        <small class="d-block font-weight-bold text-uppercase" style="font-size: 0.65rem; color: #64748b; letter-spacing: 0.04em;">
+                            <i class="fa fa-tag text-success mr-1"></i>Status &amp; Petugas
+                        </small>
+                        <strong class="d-block mt-1" style="font-size: 0.88rem;">${statusLabel} • ${data.created_by || '-'}</strong>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex justify-content-end align-items-center px-1 mt-2">
+                <small class="text-muted"><i class="fa fa-clock mr-1"></i>${data.tanggal || '-'}</small>
             </div>
         `;
         $('#detailData2').html(itemContent);
@@ -218,76 +216,33 @@
         $('#modalLabel').html(modalTitle);
 
         const htmlContent = `
-            <div class="row">
-                <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 mb-2">
-                    <div class="row">
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                            <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                                <div class="d-flex flex-row justify-content-between align-items-center p-3 flex-wrap">
-                                    <h5 class="m-0">Data Item <span id="detail-data"></span></h5>
-                                </div>
-                                <hr class="m-0">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row mb-0">
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                            <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                                <div class="row overflow-auto mb-0" id="detailData2" style="max-height: 50vh;"></div>
-                            </div>
-                        </div>
+            <div class="mb-3" id="detailData2"></div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-2" style="gap: 0.5rem;">
+                <h6 class="m-0 font-weight-bold" style="font-size: 0.92rem;">Detail Item</h6>
+                <div class="d-flex align-items-center" style="gap: 0.45rem;">
+                    <select name="limitPage" id="limitPage3" class="form-control" style="width: 72px; min-width: 72px; height: 36px; font-weight: 600;">
+                        <option value="10">10</option>
+                        <option value="20">20</option>
+                        <option value="30">30</option>
+                    </select>
+                    <div class="position-relative" style="width: 210px;">
+                        <i class="fa fa-search" style="position: absolute; left: 0.7rem; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.78rem; pointer-events: none;"></i>
+                        <input class="tb-search3 form-control" type="search" name="search"
+                            placeholder="Cari barang..." aria-label="search" style="height: 36px; padding-left: 2rem;">
                     </div>
                 </div>
-                <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 mb-2">
-                    <div class="row">
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                            <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                                <div class="d-flex flex-row justify-content-between align-items-center p-3 flex-wrap">
-                                    <h5 class="m-0">Detail Item</h5>
-                                </div>
-                                <hr class="m-0">
-                                <div class="d-flex flex-row justify-content-between align-items-center p-3 flex-wrap"
-                                    style="gap: 0.5rem;">
-                                    <select name="limitPage" id="limitPage3" class="form-control"
-                                        style="flex: 1 1 80px; max-width: 80px;">
-                                        <option value="10">10</option>
-                                        <option value="20">20</option>
-                                        <option value="30">30</option>
-                                    </select>
-                                    <input class="tb-search3 form-control ms-auto" type="search" name="search"
-                                        placeholder="Cari Data" aria-label="search"
-                                        style="flex: 1 1 100px; max-width: 200px;">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                            <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                                <div class="row overflow-auto" id="listData2" style="max-height: 50vh;"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                            <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                                <div class="d-flex flex-column flex-md-row justify-content-between align-items-center p-3">
-                                    <div class="text-center text-md-start mb-2 mb-md-0">
-                                        <div class="pagination">
-                                            <div>Menampilkan <span id="countPage2">0</span> dari <span
-                                                    id="totalPage2">0</span> data</div>
-                                        </div>
-                                    </div>
-                                    <nav class="text-center text-md-end">
-                                        <ul class="pagination justify-content-center justify-content-md-end"
-                                            id="pagination-js3">
-                                        </ul>
-                                    </nav>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+            </div>
+
+            <div class="border rounded overflow-hidden" id="listData2"></div>
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center pt-3" style="font-size: 0.8rem;">
+                <div class="text-muted mb-2 mb-md-0">
+                    Menampilkan <strong id="countPage2">0</strong> dari <strong id="totalPage2">0</strong> data
                 </div>
+                <nav>
+                    <ul class="pagination justify-content-center justify-content-md-end m-0" id="pagination-js3"></ul>
+                </nav>
             </div>`;
 
         $('#modal-data').html(htmlContent);

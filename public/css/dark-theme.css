@@ -1592,6 +1592,119 @@ html.gss-dark .rb-nama-wrap.is-expanded .rb-nama-toggle {
     color: #a7f3d0 !important;
 }
 
+/* ==========================================================================
+   DATA BARANG (.brg-*) — Dark Mode
+   ========================================================================== */
+html.gss-dark .brg-card {
+    background-color: #111c2b !important;
+    border-color: #1f2e40 !important;
+}
+
+html.gss-dark .brg-toolbar,
+html.gss-dark .brg-footer {
+    background-color: #111c2b !important;
+    border-color: #1f2e40 !important;
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .brg-filter-drawer {
+    background-color: #0f1b29 !important;
+    border-color: #1f2e40 !important;
+}
+
+html.gss-dark .brg-table thead tr.tb-head th,
+html.gss-dark .brg-detail-table thead tr.tb-head th {
+    background-color: #162231 !important;
+    color: #e2e8f0 !important;
+    border-color: #25364a !important;
+}
+
+html.gss-dark .brg-table tbody td,
+html.gss-dark .brg-detail-table tbody td {
+    background-color: #0f1b29 !important;
+    color: #e2e8f0 !important;
+    border-color: #1e293b !important;
+}
+
+html.gss-dark .brg-table tbody tr:hover td {
+    background-color: #133128 !important;
+}
+
+html.gss-dark .brg-limit-select,
+html.gss-dark .brg-search-wrap .form-control {
+    background-color: #0f1b29 !important;
+    border-color: #2c4158 !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .brg-badge-garansi.is-yes,
+html.gss-dark .brg-stok-pill {
+    background-color: rgba(16, 185, 129, 0.2) !important;
+    border-color: rgba(16, 185, 129, 0.35) !important;
+    color: #6ee7b7 !important;
+}
+
+html.gss-dark .brg-badge-garansi.is-no {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #94a3b8 !important;
+}
+
+html.gss-dark .brg-act-detail {
+    background-color: rgba(59, 130, 246, 0.16) !important;
+    border-color: rgba(59, 130, 246, 0.35) !important;
+    color: #93c5fd !important;
+}
+
+html.gss-dark .brg-act-edit {
+    background-color: rgba(245, 158, 11, 0.16) !important;
+    border-color: rgba(245, 158, 11, 0.35) !important;
+    color: #fcd34d !important;
+}
+
+html.gss-dark .brg-act-del {
+    background-color: rgba(239, 68, 68, 0.16) !important;
+    border-color: rgba(239, 68, 68, 0.35) !important;
+    color: #fca5a5 !important;
+}
+
+html.gss-dark .brg-act-print {
+    background-color: rgba(16, 185, 129, 0.16) !important;
+    border-color: rgba(16, 185, 129, 0.35) !important;
+    color: #6ee7b7 !important;
+}
+
+html.gss-dark .brg-skel {
+    background: linear-gradient(90deg, #1b2a3c 25%, #24364c 50%, #1b2a3c 75%) !important;
+    background-size: 200% 100% !important;
+}
+
+html.gss-dark .brg-modal .modal-header,
+html.gss-dark .brg-modal .modal-footer {
+    background-color: #111c2b !important;
+    border-color: #1f2e40 !important;
+}
+
+html.gss-dark .brg-modal .modal-title {
+    color: #f1f5f9 !important;
+}
+
+html.gss-dark .brg-modal-section,
+html.gss-dark .brg-form-switch-box {
+    background-color: #0f1b29 !important;
+    border-color: #1f2e40 !important;
+}
+
+html.gss-dark .brg-print-info {
+    background-color: rgba(16, 185, 129, 0.14) !important;
+    border-color: rgba(16, 185, 129, 0.35) !important;
+    color: #a7f3d0 !important;
+}
+
+html.gss-dark .brg-preview-box {
+    background-color: #111c2b !important;
+}
+
 html.gss-dark .po-stock-val.is-zero,
 html.gss-dark .po-slash,
 html.gss-dark .po-sold-val.is-zero,

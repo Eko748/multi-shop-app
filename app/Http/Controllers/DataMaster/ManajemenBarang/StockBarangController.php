@@ -916,6 +916,7 @@ class StockBarangController extends Controller
                 'id' => $item->id,
                 'qty' => $item->qty_sisa ?? 0,
                 'nama_barang' => TextGenerate::smartTail($item->stockBarang->barang->nama, 10, 30, 5),
+                'nama_barang_label' => trim((string) preg_replace('/\s+/', ' ', $item->stockBarang->barang->nama ?? '')),
                 'harga' => RupiahGenerate::build($item->harga_beli),
                 'hpp_awal' => RupiahGenerate::build($item->hpp_awal),
                 'hpp_baru' => RupiahGenerate::build($item->hpp_baru),

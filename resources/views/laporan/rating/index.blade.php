@@ -16,10 +16,24 @@
             color: inherit !important;
         }
 
+        .rb-table th,
+        .rb-table td {
+            padding: 0.42rem 0.45rem !important;
+            vertical-align: middle !important;
+        }
+
+        .rb-table th.rb-col-fit,
+        .rb-table td.rb-col-fit {
+            width: 1% !important;
+            white-space: nowrap !important;
+            padding-left: 0.45rem !important;
+            padding-right: 0.45rem !important;
+        }
+
         .rb-nama-col {
-            min-width: 180px;
-            max-width: 260px;
-            width: 260px;
+            min-width: 220px;
+            max-width: 420px;
+            width: 100%;
         }
 
         .rb-nama-wrap {
@@ -152,7 +166,7 @@
                             </div>
                             <div class="card-body p-0">
                                 <div class="table-responsive table-scroll-wrapper">
-                                    <table class="table table-striped m-0">
+                                    <table class="table table-striped rb-table m-0">
                                         <thead id="tableHeader"></thead>
                                         <tbody id="listData"></tbody>
                                     </table>
@@ -373,26 +387,26 @@
             }
 
             tableHead += `<tr class="tb-head text-dark">
-        <th class="${classCol} text-center" rowspan="${isMultiToko ? 2 : 1}">NO</th>
+        <th class="${classCol} rb-col-fit text-center" rowspan="${isMultiToko ? 2 : 1}">NO</th>
         <th class="${classCol} rb-nama-col" rowspan="${isMultiToko ? 2 : 1}">NAMA BARANG</th>`;
 
             if (isSingleToko) {
-                tableHead += `<th class="${classCol} text-center" rowspan="1">Jumlah Item Terjual</th>`;
+                tableHead += `<th class="${classCol} rb-col-fit text-center" rowspan="1">Item Terjual</th>`;
             } else if (isMultiToko) {
                 tableHead +=
-                    `<th class="${classCol} text-center" colspan="${tokoList.length}">Jumlah Item Terjual Per Toko</th>`;
+                    `<th class="${classCol} text-center" colspan="${tokoList.length}">Item Terjual Per Toko</th>`;
             }
 
             tableHead += `
-        <th class="${classCol} text-center" rowspan="${isMultiToko ? 2 : 1}">Stok</th>
-        <th class="${classCol} text-center" rowspan="${isMultiToko ? 2 : 1}">HPP</th>
-        <th class="${classCol} text-center" rowspan="${isMultiToko ? 2 : 1}">Action</th>
+        <th class="${classCol} rb-col-fit text-center" rowspan="${isMultiToko ? 2 : 1}">Stok</th>
+        <th class="${classCol} rb-col-fit text-center" rowspan="${isMultiToko ? 2 : 1}">HPP</th>
+        <th class="${classCol} rb-col-fit text-center" rowspan="${isMultiToko ? 2 : 1}">Action</th>
     </tr>`;
 
             if (isMultiToko) {
                 subHeader += `<tr class="tb-subhead text-dark">`;
                 tokoList.forEach(toko => {
-                    subHeader += `<th class="${classCol} text-center">${toko}</th>`;
+                    subHeader += `<th class="${classCol} rb-col-fit text-center">${toko}</th>`;
                 });
                 subHeader += `</tr>`;
             }
@@ -404,7 +418,7 @@
                 const barangId = tokoData['barang_id'] ?? 0;
 
                 let row = `<tr class="text-dark">
-            <td class="${classCol} text-center">${rowIndex++}</td>
+            <td class="${classCol} rb-col-fit text-center">${rowIndex++}</td>
             <td class="${classCol} rb-nama-col">
                 <div class="rb-nama-wrap">
                     <span class="rb-nama-text" title="${escapeHtmlRb(namaBarang)}">${escapeHtmlRb(namaBarang)}</span>
@@ -417,21 +431,21 @@
                 if (isSingleToko) {
                     const jumlahTerjual = tokoData['Jumlah Item Terjual'] ?? 0;
                     row +=
-                        `<td class="${classCol} text-center"><span class="font-weight-bold">${jumlahTerjual}</span></td>`;
+                        `<td class="${classCol} rb-col-fit text-center"><span class="font-weight-bold">${jumlahTerjual}</span></td>`;
                 } else if (isMultiToko) {
                     tokoList.forEach(toko => {
                         const jumlah = tokoData['Jumlah Item Terjual Per Toko'][toko] ?? 0;
                         row +=
-                            `<td class="${classCol} text-center"><span class="font-weight-bold">${jumlah}</span></td>`;
+                            `<td class="${classCol} rb-col-fit text-center"><span class="font-weight-bold">${jumlah}</span></td>`;
                     });
                 }
 
                 const stockNow = tokoData['Stok Sekarang'] ?? 0;
-                row += `<td class="${classCol} text-center">${stockNow}</td>`;
+                row += `<td class="${classCol} rb-col-fit text-center">${stockNow}</td>`;
 
                 const hppJual = tokoData['HPP Jual'] ?? 0;
-                row += `<td class="${classCol} text-center">${formatRupiah(hppJual)}</td>
-            <td class="${classCol} text-center">
+                row += `<td class="${classCol} rb-col-fit text-center">${formatRupiah(hppJual)}</td>
+            <td class="${classCol} rb-col-fit text-center">
                 <button class="btn btn-sm btn-outline-primary btn-add-plan"
                     data-barang-id="${barangId}"
                     data-nama="${escapeHtmlRb(namaBarang)}"

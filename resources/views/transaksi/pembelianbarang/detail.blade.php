@@ -444,12 +444,12 @@
                             <div class="label">
                                 <div class="label-left">
                                     <img src="${qrCodePath}" alt="QR Code">
-                                    <div class="qr-text">${text ?? ''}</div>
+                                    <div class="qr-text">${escapeHtmlAttr(text ?? '')}</div>
                                 </div>
 
                                 <div class="label-text">
-                                    <div class="label-name">${displayName}</div>
-                                    <div class="label-date">${tanggal ?? ''}</div>
+                                    <div class="label-name">${escapeHtmlAttr(displayName)}</div>
+                                    <div class="label-date">${escapeHtmlAttr(tanggal ?? '')}</div>
                                 </div>
                             </div>
                         `;
@@ -554,10 +554,8 @@
                                     word-break: break-word;
                                     overflow-wrap: anywhere;
                                     overflow: hidden;
-                                    display: -webkit-box;
-                                    -webkit-line-clamp: 3;
-                                    -webkit-box-orient: vertical;
-                                    max-height: calc(100% - 3.6mm);
+                                    flex: 1 1 auto;
+                                    min-height: 0;
                                     margin-bottom: 0.5mm;
                                 }
 
@@ -583,10 +581,12 @@
                 printWindow.document.close();
 
                 printWindow.onload = function() {
+                    fitPrintLabelNames(printWindow);
                     printWindow.focus();
                     setTimeout(() => {
+                        fitPrintLabelNames(printWindow);
                         printWindow.print();
-                    }, 0);
+                    }, 50);
                 };
 
                 const handleAfterPrint = () => {
@@ -612,6 +612,64 @@
             return String(namaBarang ?? '').trim().replace(/\s+/g, ' ');
         }
 
+        function escapeHtmlAttr(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function fitPrintLabelNames(printWin) {
+            const doc = printWin && printWin.document;
+            if (!doc) return;
+
+            const labels = doc.querySelectorAll('.label-text');
+            labels.forEach((box) => {
+                const nameEl = box.querySelector('.label-name');
+                const dateEl = box.querySelector('.label-date');
+                if (!nameEl || !dateEl) return;
+
+                if (!nameEl.dataset.fullText) {
+                    nameEl.dataset.fullText = nameEl.textContent || '';
+                }
+
+                const fullText = nameEl.dataset.fullText.trim().replace(/\s+/g, ' ');
+                nameEl.textContent = fullText;
+
+                const gapPx = 1.5;
+                const nameRect = nameEl.getBoundingClientRect();
+                const dateRect = dateEl.getBoundingClientRect();
+                const maxAllowedHeight = Math.floor(
+                    Math.min(nameEl.clientHeight, dateRect.top - nameRect.top - gapPx)
+                );
+
+                if (maxAllowedHeight <= 0 || nameEl.scrollHeight <= maxAllowedHeight + 0.5) {
+                    return;
+                }
+
+                let low = 0;
+                let high = fullText.length;
+                let best = '';
+
+                while (low <= high) {
+                    const mid = Math.floor((low + high) / 2);
+                    const candidate = fullText.slice(0, mid).trimEnd();
+                    nameEl.textContent = candidate ? candidate + '...' : '...';
+
+                    if (nameEl.scrollHeight <= maxAllowedHeight + 0.5) {
+                        best = nameEl.textContent;
+                        low = mid + 1;
+                    } else {
+                        high = mid - 1;
+                    }
+                }
+
+                nameEl.textContent = best || '...';
+            });
+        }
+
         $(document).on("click", ".open-modal-print", function() {
             const maxQty = $(this).data("qty");
             const qrCodePath = $(this).data("qrcode");
@@ -631,7 +689,7 @@
                 </div>
                 <div class="justify-content-end">
                     <button type="button" class="btn btn-primary w-100" id="confirm-print"
-                        data-text="${text}" data-tanggal="${tanggal}" data-qrcode="${qrCodePath}" data-barang="${namaBarang}" data-max="${maxQty}">
+                        data-text="${escapeHtmlAttr(text)}" data-tanggal="${escapeHtmlAttr(tanggal)}" data-qrcode="${escapeHtmlAttr(qrCodePath)}" data-barang="${escapeHtmlAttr(namaBarang)}" data-max="${maxQty}">
                         <i class="fa fa-print mr-1"></i>Konfirmasi Print
                     </button>
                 </div>
@@ -662,10 +720,10 @@
                             name="qty_print_all[${item.id}]"
                             min="0" max="${item.qty}"
                             value="${item.qty}"
-                            data-qrcode="${item.qrcode_path}"
-                            data-nama="${item.nama_barang_label || item.nama_barang}"
-                            data-text="${item.qrcode}"
-                            data-tanggal="${item.tanggal}">
+                            data-qrcode="${escapeHtmlAttr(item.qrcode_path)}"
+                            data-nama="${escapeHtmlAttr(item.nama_barang_label || item.nama_barang)}"
+                            data-text="${escapeHtmlAttr(item.qrcode)}"
+                            data-tanggal="${escapeHtmlAttr(item.tanggal)}">
                         <small class="form-text text-danger">Maksimum: ${item.qty}</small>
                     </div>
                 `;
@@ -720,12 +778,12 @@
                             <div class="label">
                                 <div class="label-left">
                                     <img src="${qrCodePath}" alt="QR Code">
-                                    <div class="qr-text">${text ?? ''}</div>
+                                    <div class="qr-text">${escapeHtmlAttr(text ?? '')}</div>
                                 </div>
 
                                 <div class="label-text">
-                                    <div class="label-name">${displayName}</div>
-                                    <div class="label-date">${tanggal ?? ''}</div>
+                                    <div class="label-name">${escapeHtmlAttr(displayName)}</div>
+                                    <div class="label-date">${escapeHtmlAttr(tanggal ?? '')}</div>
                                 </div>
                             </div>
                         `;
@@ -832,10 +890,8 @@
                                     word-break: break-word;
                                     overflow-wrap: anywhere;
                                     overflow: hidden;
-                                    display: -webkit-box;
-                                    -webkit-line-clamp: 3;
-                                    -webkit-box-orient: vertical;
-                                    max-height: calc(100% - 3.6mm);
+                                    flex: 1 1 auto;
+                                    min-height: 0;
                                     margin-bottom: 0.5mm;
                                 }
 
@@ -861,10 +917,12 @@
                 printWindow.document.close();
 
                 printWindow.onload = function() {
+                    fitPrintLabelNames(printWindow);
                     printWindow.focus();
                     setTimeout(() => {
+                        fitPrintLabelNames(printWindow);
                         printWindow.print();
-                    }, 0);
+                    }, 50);
                 };
 
                 const handleAfterPrint = () => {
@@ -977,7 +1035,7 @@
                         buttons.push(`
                     <button type="button" class="pbd-act-btn pbd-act-print open-modal-print" data-container="body" data-toggle="tooltip" data-placement="top"
                         title="Atur print QR Code"
-                        data-text="${item.qrcode}" data-tanggal="${item.tanggal}" data-qty="${item.qty}" data-barang="${item.nama_barang_label || item.nama_barang}" data-qrcode="${item.qrcode_path}">
+                        data-text="${escapeHtmlAttr(item.qrcode)}" data-tanggal="${escapeHtmlAttr(item.tanggal)}" data-qty="${item.qty}" data-barang="${escapeHtmlAttr(item.nama_barang_label || item.nama_barang)}" data-qrcode="${escapeHtmlAttr(item.qrcode_path)}">
                         <i class="fa fa-print"></i>
                         <span class="d-none d-md-inline">Print</span>
                     </button>

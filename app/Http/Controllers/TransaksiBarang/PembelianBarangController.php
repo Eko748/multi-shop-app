@@ -217,7 +217,7 @@ class PembelianBarangController extends Controller
                 'qrcode' => $item->barang->qrcode,
                 'qrcode_path' => $img,
                 'nama_barang' => TextGenerate::smartTail($item->barang->nama, 10, 30, 5),
-                'nama_barang_label' => mb_substr(trim((string) preg_replace('/\s+/', ' ', $item->barang->nama ?? '')), 0, 80),
+                'nama_barang_label' => trim((string) preg_replace('/\s+/', ' ', $item->barang->nama ?? '')),
                 'qty' => $item->qty,
                 'format_harga_barang' => RupiahGenerate::build($item->harga_beli),
                 'harga_barang' => TextGenerate::numeric($item->harga_beli),

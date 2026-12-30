@@ -1726,6 +1726,156 @@ html.gss-dark .sb-nama-wrap.is-expanded .sb-nama-toggle {
     color: #a7f3d0 !important;
 }
 
+/* ==========================================================================
+   PLAN ORDER LIST (.pol-*) — Dark Mode
+   ========================================================================== */
+html.gss-dark .pol-card,
+html.gss-dark .pol-toolbar,
+html.gss-dark .pol-footer {
+    background-color: #111c2b !important;
+    border-color: #1f2e40 !important;
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .pol-filter-drawer,
+html.gss-dark .pol-body {
+    background-color: #0b131e !important;
+    border-color: #1f2e40 !important;
+}
+
+html.gss-dark .pol-pill {
+    background-color: #0f1b29 !important;
+    border-color: #25364a !important;
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .pol-pill strong {
+    color: #f1f5f9 !important;
+}
+
+html.gss-dark .pol-pill.is-total {
+    background-color: #059669 !important;
+    border-color: #059669 !important;
+    color: #ecfdf5 !important;
+}
+
+html.gss-dark .pol-limit-select,
+html.gss-dark .pol-search-wrap .form-control {
+    background-color: #0f1b29 !important;
+    border-color: #2c4158 !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .pol-item-card {
+    background-color: #111c2b !important;
+    border-color: #1f2e40 !important;
+    border-top-color: #10b981 !important;
+}
+
+html.gss-dark .pol-item-card:hover {
+    border-color: #10b981 !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+}
+
+html.gss-dark .pol-kode-badge {
+    background-color: rgba(16, 185, 129, 0.16) !important;
+    border-color: rgba(16, 185, 129, 0.35) !important;
+    color: #6ee7b7 !important;
+}
+
+html.gss-dark .pol-store-name,
+html.gss-dark .pol-preview-val {
+    color: #f1f5f9 !important;
+}
+
+html.gss-dark .pol-meta-chip {
+    background-color: #1e293b !important;
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .pol-preview-box {
+    background-color: #0f1b29 !important;
+    border-color: #1f2e40 !important;
+}
+
+html.gss-dark .pol-preview-row {
+    color: #cbd5e1 !important;
+    border-bottom-color: #1e293b !important;
+}
+
+html.gss-dark .pol-item-foot {
+    border-top-color: #1f2e40 !important;
+}
+
+html.gss-dark .pol-act-detail {
+    background-color: rgba(59, 130, 246, 0.16) !important;
+    border-color: rgba(59, 130, 246, 0.35) !important;
+    color: #93c5fd !important;
+}
+
+html.gss-dark .pol-act-print {
+    background-color: rgba(16, 185, 129, 0.16) !important;
+    border-color: rgba(16, 185, 129, 0.35) !important;
+    color: #6ee7b7 !important;
+}
+
+html.gss-dark .pol-act-pdf {
+    background-color: rgba(245, 158, 11, 0.16) !important;
+    border-color: rgba(245, 158, 11, 0.35) !important;
+    color: #fcd34d !important;
+}
+
+html.gss-dark .pol-act-del {
+    background-color: rgba(239, 68, 68, 0.16) !important;
+    border-color: rgba(239, 68, 68, 0.35) !important;
+    color: #fca5a5 !important;
+}
+
+html.gss-dark .pol-skel {
+    background: linear-gradient(90deg, #1b2a3c 25%, #24364c 50%, #1b2a3c 75%) !important;
+    background-size: 200% 100% !important;
+}
+
+html.gss-dark .pol-modal .modal-content {
+    background-color: #111c2b !important;
+}
+
+html.gss-dark .pol-modal-kpi {
+    background-color: #0f1b29 !important;
+    border-color: #1f2e40 !important;
+}
+
+html.gss-dark .pol-modal-kpi strong {
+    color: #f1f5f9 !important;
+}
+
+html.gss-dark .pol-modal-kpi.is-grand {
+    background-color: rgba(16, 185, 129, 0.16) !important;
+    border-color: rgba(16, 185, 129, 0.35) !important;
+}
+
+html.gss-dark .pol-modal-kpi.is-grand strong {
+    color: #6ee7b7 !important;
+}
+
+html.gss-dark .pol-detail-table thead th {
+    background-color: #162231 !important;
+    color: #e2e8f0 !important;
+    border-color: #25364a !important;
+}
+
+html.gss-dark .pol-detail-table tbody td {
+    background-color: #0f1b29 !important;
+    color: #e2e8f0 !important;
+    border-color: #1e293b !important;
+}
+
+html.gss-dark .pol-detail-table tfoot th {
+    background-color: #0d2f25 !important;
+    color: #6ee7b7 !important;
+    border-color: #1f2e40 !important;
+}
+
 html.gss-dark .po-stock-val.is-zero,
 html.gss-dark .po-slash,
 html.gss-dark .po-sold-val.is-zero,

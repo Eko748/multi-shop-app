@@ -444,12 +444,11 @@
                             <div class="label">
                                 <div class="label-left">
                                     <img src="${qrCodePath}" alt="QR Code">
-                                    <div class="qr-text">${escapeHtmlAttr(text ?? '')}</div>
+                                    <div class="label-date">${escapeHtmlAttr(tanggal ?? '')}</div>
                                 </div>
 
                                 <div class="label-text">
                                     <div class="label-name">${escapeHtmlAttr(displayName)}</div>
-                                    <div class="label-date">${escapeHtmlAttr(tanggal ?? '')}</div>
                                 </div>
                             </div>
                         `;
@@ -527,8 +526,8 @@
                                 }
 
                                 .label img {
-                                    width: 14mm;
-                                    height: 14mm;
+                                    width: 13mm;
+                                    height: 13mm;
                                     object-fit: contain;
                                     margin-right: 0.5mm;
                                 }
@@ -536,9 +535,9 @@
                                 .label-text {
                                     display: flex;
                                     flex-direction: column;
-                                    justify-content: space-between;
+                                    justify-content: flex-start;
                                     height: 100%;
-                                    width: 17mm;
+                                    width: 18mm;
                                     overflow: hidden;
                                     padding-top: 0.2mm;
                                     padding-bottom: 0.2mm;
@@ -548,29 +547,29 @@
 
                                 .label-name {
                                     font-family: 'Consolas', 'Courier New', monospace;
-                                    font-size: 9px;
-                                    line-height: 1.1;
+                                    font-size: 10px;
+                                    line-height: 1.08;
                                     font-weight: bold;
                                     word-break: break-word;
                                     overflow-wrap: anywhere;
                                     overflow: hidden;
                                     flex: 1 1 auto;
                                     min-height: 0;
-                                    margin-bottom: 0.5mm;
+                                    margin-bottom: 0;
                                 }
 
                                 .label-date {
                                     font-family: 'Consolas', 'Courier New', monospace;
-                                    font-size: 7.5px;
-                                    line-height: 1.1;
-                                    max-width: 17mm;
+                                    font-size: 7px;
+                                    line-height: 1;
+                                    max-width: 14mm;
                                     white-space: nowrap;
                                     overflow: hidden;
-                                    text-overflow: ellipsis;
-                                    text-align: left;
+                                    text-align: center;
                                     font-weight: bold;
                                     flex-shrink: 0;
-                                    margin-top: auto;
+                                    margin-top: 0.2mm;
+                                    margin-right: 0.5mm;
                                 }
                             </style>
                         </head>
@@ -628,8 +627,7 @@
             const labels = doc.querySelectorAll('.label-text');
             labels.forEach((box) => {
                 const nameEl = box.querySelector('.label-name');
-                const dateEl = box.querySelector('.label-date');
-                if (!nameEl || !dateEl) return;
+                if (!nameEl) return;
 
                 if (!nameEl.dataset.fullText) {
                     nameEl.dataset.fullText = nameEl.textContent || '';
@@ -638,11 +636,12 @@
                 const fullText = nameEl.dataset.fullText.trim().replace(/\s+/g, ' ');
                 nameEl.textContent = fullText;
 
-                const gapPx = 1.5;
+                const boxRect = box.getBoundingClientRect();
                 const nameRect = nameEl.getBoundingClientRect();
-                const dateRect = dateEl.getBoundingClientRect();
+                const dateEl = box.querySelector('.label-date');
+                const bottomLimit = dateEl ? (dateEl.getBoundingClientRect().top - 1.5) : (boxRect.bottom - 0.5);
                 const maxAllowedHeight = Math.floor(
-                    Math.min(nameEl.clientHeight, dateRect.top - nameRect.top - gapPx)
+                    Math.min(nameEl.clientHeight, bottomLimit - nameRect.top)
                 );
 
                 if (maxAllowedHeight <= 0 || nameEl.scrollHeight <= maxAllowedHeight + 0.5) {
@@ -778,12 +777,11 @@
                             <div class="label">
                                 <div class="label-left">
                                     <img src="${qrCodePath}" alt="QR Code">
-                                    <div class="qr-text">${escapeHtmlAttr(text ?? '')}</div>
+                                    <div class="label-date">${escapeHtmlAttr(tanggal ?? '')}</div>
                                 </div>
 
                                 <div class="label-text">
                                     <div class="label-name">${escapeHtmlAttr(displayName)}</div>
-                                    <div class="label-date">${escapeHtmlAttr(tanggal ?? '')}</div>
                                 </div>
                             </div>
                         `;
@@ -863,8 +861,8 @@
                                 }
 
                                 .label img {
-                                    width: 14mm;
-                                    height: 14mm;
+                                    width: 13mm;
+                                    height: 13mm;
                                     object-fit: contain;
                                     margin-right: 0.5mm;
                                 }
@@ -872,9 +870,9 @@
                                 .label-text {
                                     display: flex;
                                     flex-direction: column;
-                                    justify-content: space-between;
+                                    justify-content: flex-start;
                                     height: 100%;
-                                    width: 17mm;
+                                    width: 18mm;
                                     overflow: hidden;
                                     padding-top: 0.2mm;
                                     padding-bottom: 0.2mm;
@@ -884,29 +882,29 @@
 
                                 .label-name {
                                     font-family: 'Consolas', 'Courier New', monospace;
-                                    font-size: 9px;
-                                    line-height: 1.1;
+                                    font-size: 10px;
+                                    line-height: 1.08;
                                     font-weight: bold;
                                     word-break: break-word;
                                     overflow-wrap: anywhere;
                                     overflow: hidden;
                                     flex: 1 1 auto;
                                     min-height: 0;
-                                    margin-bottom: 0.5mm;
+                                    margin-bottom: 0;
                                 }
 
                                 .label-date {
                                     font-family: 'Consolas', 'Courier New', monospace;
-                                    font-size: 7.5px;
-                                    line-height: 1.1;
-                                    max-width: 17mm;
+                                    font-size: 7px;
+                                    line-height: 1;
+                                    max-width: 14mm;
                                     white-space: nowrap;
                                     overflow: hidden;
-                                    text-overflow: ellipsis;
-                                    text-align: left;
+                                    text-align: center;
                                     font-weight: bold;
                                     flex-shrink: 0;
-                                    margin-top: auto;
+                                    margin-top: 0.2mm;
+                                    margin-right: 0.5mm;
                                 }
                             </style>
                         </head>

@@ -205,6 +205,9 @@
             background-color: #fef3c7 !important;
             color: #92400e !important;
             white-space: nowrap !important;
+            width: 1%;
+            padding-left: 0.65rem !important;
+            padding-right: 0.65rem !important;
         }
 
         .planorder-table td.col-hpp-cell {
@@ -213,8 +216,9 @@
             font-weight: 700;
             white-space: nowrap !important;
             text-align: right !important;
-            padding-left: 0.6rem !important;
-            padding-right: 0.6rem !important;
+            width: 1%;
+            padding-left: 0.65rem !important;
+            padding-right: 0.65rem !important;
         }
 
         .planorder-table tbody tr:hover td.col-hpp-cell,
@@ -272,9 +276,74 @@
             font-weight: 500;
             color: #1e293b;
             white-space: normal;
-            min-width: 200px;
+            min-width: 240px;
+            max-width: 360px;
+            width: 100%;
             padding-left: 0.65rem !important;
-            padding-right: 0.65rem !important;
+            padding-right: 0.45rem !important;
+        }
+
+        .po-nama-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .po-nama-text {
+            flex: 1 1 auto;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            line-height: 1.35;
+        }
+
+        .po-nama-wrap.is-expanded {
+            align-items: flex-start;
+        }
+
+        .po-nama-wrap.is-expanded .po-nama-text {
+            white-space: normal;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            text-overflow: clip;
+        }
+
+        .po-nama-toggle {
+            display: none;
+            flex: 0 0 auto;
+            width: 20px;
+            height: 20px;
+            padding: 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            background: #f1f5f9;
+            color: #475569;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.62rem;
+            line-height: 1;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .po-nama-toggle.is-visible {
+            display: inline-flex;
+        }
+
+        .po-nama-toggle:hover {
+            background: #059669;
+            border-color: #059669;
+            color: #ffffff;
+        }
+
+        .po-nama-wrap.is-expanded .po-nama-toggle {
+            background: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+            margin-top: 1px;
         }
 
         .po-legend-mini {
@@ -867,6 +936,32 @@
         let canViewHpp = @json($canViewHpp ?? false);
         let authRoleId = {{ (int) (auth()->user()->role_id ?? 0) }};
 
+        function escapeHtmlPo(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function syncNamaOverflowButtons() {
+            const wraps = document.querySelectorAll('#listData .po-nama-wrap');
+            wraps.forEach((wrap) => {
+                const textEl = wrap.querySelector('.po-nama-text');
+                const btn = wrap.querySelector('.po-nama-toggle');
+                if (!textEl || !btn) return;
+
+                if (wrap.classList.contains('is-expanded')) {
+                    btn.classList.add('is-visible');
+                    return;
+                }
+
+                const isOverflowing = textEl.scrollWidth > textEl.clientWidth + 1;
+                btn.classList.toggle('is-visible', isOverflowing);
+            });
+        }
+
         function formatHppRupiah(value) {
             const num = parseFloat(value);
             if (!isFinite(num)) return 'Rp 0';
@@ -1130,7 +1225,7 @@
             let tableHeaders = `
                 <tr class="tb-head">
                     <th class="text-center align-middle sticky-col-no" style="width: 40px;">No</th>
-                    <th class="align-middle sticky-col-nama" style="min-width: 220px;">Nama Barang</th>
+                    <th class="align-middle sticky-col-nama" style="min-width: 240px; max-width: 360px;">Nama Barang</th>
                     ${hppHeaderCol}
                     ${dynamicHeaders}
                 </tr>
@@ -1178,7 +1273,14 @@
                 getDataTable += `
                 <tr class="text-dark">
                     <td class="${classCol} text-center text-muted sticky-col-no">${display_from + index}.</td>
-                    <td class="${classCol} po-nama-barang sticky-col-nama">${element.nama_barang}</td>
+                    <td class="${classCol} po-nama-barang sticky-col-nama">
+                        <div class="po-nama-wrap">
+                            <span class="po-nama-text" title="${escapeHtmlPo(element.nama_barang)}">${escapeHtmlPo(element.nama_barang)}</span>
+                            <button type="button" class="po-nama-toggle" title="Tampilkan nama lengkap" aria-label="Tampilkan nama lengkap">
+                                <i class="fa fa-chevron-down"></i>
+                            </button>
+                        </div>
+                    </td>
                     ${hppCell}
                     ${stokColumns}
                 </tr>`;
@@ -1188,6 +1290,8 @@
             $('#totalPage').text(pagination.total);
             $('#countPage').text(`${display_from} - ${display_to}`);
             $('[data-toggle="tooltip"]').tooltip();
+            syncNamaOverflowButtons();
+            requestAnimationFrame(syncNamaOverflowButtons);
             renderPagination();
         }
 
@@ -1269,6 +1373,28 @@
                 `<i class="fa fa-file-text mr-1"></i><b>${title}</b> saat ini <br>(<b class="text-primary">${formattedNow}</b>)`
             );
         }
+
+        // Toggle expand/collapse nama barang yang panjang (turun ke bawah, tidak melebar ke kanan)
+        $(document).off('click', '.po-nama-toggle').on('click', '.po-nama-toggle', function(e) {
+            e.stopPropagation();
+            const $btn = $(this);
+            const $wrap = $btn.closest('.po-nama-wrap');
+            const expanded = $wrap.toggleClass('is-expanded').hasClass('is-expanded');
+            const $icon = $btn.find('i');
+            if (expanded) {
+                $icon.removeClass('fa-chevron-down').addClass('fa-chevron-up');
+                $btn.attr('title', 'Ringkas nama barang').attr('aria-label', 'Ringkas nama barang');
+            } else {
+                $icon.removeClass('fa-chevron-up').addClass('fa-chevron-down');
+                $btn.attr('title', 'Tampilkan nama lengkap').attr('aria-label', 'Tampilkan nama lengkap');
+            }
+        });
+
+        let poResizeTimer = null;
+        $(window).on('resize', function() {
+            clearTimeout(poResizeTimer);
+            poResizeTimer = setTimeout(syncNamaOverflowButtons, 150);
+        });
 
         // Klik row untuk mengaktifkan highlight hijau (hanya 1 row aktif sebagai penanda baca)
         $(document).off('click', '#listData tr:not(.loading-row)').on('click', '#listData tr:not(.loading-row)', function() {

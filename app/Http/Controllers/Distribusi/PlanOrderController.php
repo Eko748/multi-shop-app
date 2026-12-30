@@ -424,7 +424,7 @@ class PlanOrderController extends Controller
 
                 $row = [
                     'id' => $item->id,
-                    'nama_barang' => TextGenerate::smartTail($item->nama),
+                    'nama_barang' => trim((string) preg_replace('/\s+/', ' ', $item->nama ?? '')),
                     'grand_total_stock' => $grandTotalStock,
                     'stok_per_toko' => $stokPerTokoCombined,
                 ];

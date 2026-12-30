@@ -35,18 +35,18 @@
 @endsection
 
 @section('content')
-    <div class="pcoded-main-container">
+    <div class="pcoded-main-container tnf-page">
         <div class="pcoded-content pt-1 mt-1">
             @include('components.breadcrumbs')
             <div class="row">
                 <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-3 mb-2">
                     <div class="row">
                         <div class="col-md-12">
-                            <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
+                            <div class="card shadow-sm border-0 m-0 rounded glossy-card tnf-saldo-card bg-light h-100">
                                 <div class="card-body d-flex flex-column justify-content-between">
                                     <div>
                                         <h5 class="m-0">
-                                            <i class="fa fa-wallet mr-1 text-primary"></i> Sisa Saldo Digital
+                                            <i class="fa fa-wallet mr-1"></i> Sisa Saldo Digital
                                         </h5>
                                         <div id="countData"></div>
                                     </div>
@@ -208,9 +208,9 @@
         </div>
     </div>
 
-    <div class="modal fade" id="modal-form" tabindex="-1" role="dialog" aria-labelledby="modalLabel"
+    <div class="modal fade dm-modal" id="modal-form" tabindex="-1" role="dialog" aria-labelledby="modalLabel"
         aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-        <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable" role="document">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="modalLabel">Form Data</h5>

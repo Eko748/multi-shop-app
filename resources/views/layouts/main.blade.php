@@ -32,6 +32,7 @@
     <link rel="stylesheet" href="{{ asset('css/rekap-global.css') }}?v={{ filemtime(public_path('css/rekap-global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/jurnal-global.css') }}?v={{ filemtime(public_path('css/jurnal-global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/datamaster-global.css') }}?v={{ filemtime(public_path('css/datamaster-global.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/misc-pages-global.css') }}?v={{ filemtime(public_path('css/misc-pages-global.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/dark-theme.css') }}?v={{ filemtime(public_path('css/dark-theme.css')) }}">
     <script>
         (function() {

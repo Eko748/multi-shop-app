@@ -1,0 +1,397 @@
+/* ==========================================================================
+ * Global Polish for Dashboard, Stok Bermasalah, Retur Suplier,
+ * Dompet Digital, and Transaksi Non Fisik
+ * Full Light & Dark Mode support (html.gss-dark)
+ * ========================================================================== */
+
+.dash-page > .pcoded-content,
+.sbb-page > .pcoded-content,
+.rs-page > .pcoded-content,
+.dd-page > .pcoded-content,
+.tnf-page > .pcoded-content {
+    padding-top: 10px !important;
+}
+
+.dash-page .page-header,
+.sbb-page .page-header,
+.rs-page .page-header,
+.dd-page .page-header,
+.tnf-page .page-header {
+    margin-top: 6px !important;
+    margin-bottom: 10px !important;
+    padding: 4px 0 !important;
+}
+
+/* ==========================================================================
+ * 1. DASHBOARD (.dash-page)
+ * ========================================================================== */
+.dash-page .card {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+}
+
+.dash-page .glass {
+    border-radius: 14px !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+.dash-page .glass.bg-primary {
+    background: linear-gradient(135deg, #065f46 0%, #059669 65%, #10b981 100%) !important;
+    border: 0 !important;
+}
+
+.dash-page .glass.flex-fill {
+    background: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.4) !important;
+}
+
+.dash-page .avatar {
+    box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28) !important;
+}
+
+/* ==========================================================================
+ * 2. STOK BARANG BERMASALAH (.sbb-page)
+ * ========================================================================== */
+.sbb-page .card {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
+
+.sbb-page .card > .card-header {
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0.7rem 1rem;
+}
+
+.sbb-page .card > .card-header .card {
+    background: #fef2f2 !important;
+    border: 1px solid #fecaca !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+}
+
+.sbb-page .card > .card-header .card strong {
+    color: #991b1b !important;
+}
+
+.sbb-page .table thead th,
+.sbb-page .table tr.tb-head th {
+    background: #f1f5f9 !important;
+    color: #334155 !important;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 0.56rem 0.65rem !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+    white-space: nowrap;
+}
+
+.sbb-page .table tbody td {
+    padding: 0.48rem 0.65rem !important;
+    vertical-align: middle !important;
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.sbb-page .table tbody tr:hover td {
+    background-color: #fef2f2 !important;
+}
+
+.sbb-page .table tbody td .badge-danger {
+    background-color: #fee2e2 !important;
+    color: #991b1b !important;
+    border: 1px solid #fecaca;
+    border-radius: 999px;
+    padding: 0.22rem 0.55rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+
+/* ==========================================================================
+ * 3. SHARED MODERN CARD/TABLE FOR RETUR SUPLIER (.rs-page),
+ *    DOMPET DIGITAL (.dd-page), TRANSAKSI NON FISIK (.tnf-page)
+ * ========================================================================== */
+.rs-page .glossy-card,
+.dd-page .glossy-card,
+.tnf-page .glossy-card {
+    background: #ffffff !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04) !important;
+    overflow: hidden;
+}
+
+.rs-page #listData,
+.dd-page #listData,
+.tnf-page #listData2 {
+    max-height: none !important;
+}
+
+.rs-page .glossy-card h5,
+.dd-page .glossy-card h5,
+.tnf-page .glossy-card h5 {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.rs-page .glossy-thead th,
+.dd-page .glossy-thead th,
+.tnf-page .glossy-thead th,
+.rs-page .table thead th,
+.dd-page .table thead th,
+.tnf-page .table thead th {
+    background: #f1f5f9 !important;
+    background-image: none !important;
+    color: #334155 !important;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 0.54rem 0.62rem !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+    white-space: nowrap;
+    vertical-align: middle !important;
+}
+
+.rs-page .table tbody td,
+.dd-page .table tbody td,
+.tnf-page .table tbody td {
+    padding: 0.48rem 0.62rem !important;
+    font-size: 0.82rem;
+    vertical-align: middle !important;
+    font-variant-numeric: tabular-nums;
+}
+
+.rs-page .table tbody tr:hover td,
+.dd-page .table tbody tr:hover td,
+.tnf-page .table tbody tr:hover td {
+    background-color: #f0fdf4 !important;
+}
+
+/* Remove stacked gap bloat on Retur Suplier, Dompet Digital, Transaksi Non Fisik */
+.rs-page .row > [class*="col-"] > .card,
+.dd-page .row > [class*="col-"] > .card,
+.tnf-page .row > [class*="col-"] > .card {
+    margin-bottom: 0.5rem !important;
+}
+
+.rs-page #tambahData,
+.dd-page #tambahData,
+.dd-page #tambahData2,
+.dd-page #tambahData3,
+.dd-page #tambahData4,
+.tnf-page #tambahData,
+.tnf-page #tambahData2 {
+    margin-bottom: 0.35rem;
+}
+
+/* Hero Sisa Saldo Digital card in Transaksi Non Fisik */
+.tnf-page .tnf-saldo-card {
+    background: linear-gradient(135deg, #065f46 0%, #059669 65%, #10b981 100%) !important;
+    border: 0 !important;
+    color: #ffffff !important;
+    margin-bottom: 0.75rem !important;
+}
+
+.tnf-page .tnf-saldo-card h5,
+.tnf-page .tnf-saldo-card h5 i,
+.tnf-page .tnf-saldo-card #countData,
+.tnf-page .tnf-saldo-card #countData * {
+    color: #ffffff !important;
+}
+
+.tnf-page .tnf-saldo-card #countData {
+    margin-top: 0.35rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Neutralize legacy button-action.css inside these pages too */
+.rs-page .action_button,
+.dd-page .action_button,
+.tnf-page .action_button {
+    width: auto !important;
+    min-width: 0 !important;
+    height: 29px !important;
+    padding: 0 0.62rem !important;
+    margin: 0 !important;
+    border-radius: 6px !important;
+    border: 1px solid #cbd5e1 !important;
+    background-color: #f8fafc !important;
+    font-size: 0.73rem !important;
+    font-weight: 600 !important;
+    display: inline-flex !important;
+    flex-direction: row-reverse !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.32rem !important;
+    line-height: 1 !important;
+    box-shadow: none !important;
+    position: relative !important;
+    overflow: visible !important;
+    white-space: nowrap !important;
+}
+
+.rs-page .action_button span,
+.rs-page .action_button .icon,
+.dd-page .action_button span,
+.dd-page .action_button .icon,
+.tnf-page .action_button span,
+.tnf-page .action_button .icon {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    left: auto !important;
+    right: auto !important;
+    top: auto !important;
+    opacity: 1 !important;
+    transform: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    text-transform: none !important;
+    font-size: 0.73rem !important;
+    color: inherit !important;
+}
+
+.rs-page .action_button span::after,
+.rs-page .action_button span::before,
+.dd-page .action_button span::after,
+.dd-page .action_button span::before,
+.tnf-page .action_button span::after,
+.tnf-page .action_button span::before {
+    display: none !important;
+    content: none !important;
+}
+
+.rs-page .action_button.detail-data,
+.dd-page .action_button.detail-data,
+.tnf-page .action_button.detail-data {
+    background-color: #eff6ff !important;
+    border-color: #bfdbfe !important;
+    color: #1d4ed8 !important;
+}
+.rs-page .action_button.detail-data:hover,
+.dd-page .action_button.detail-data:hover,
+.tnf-page .action_button.detail-data:hover {
+    background-color: #2563eb !important;
+    border-color: #2563eb !important;
+    color: #ffffff !important;
+}
+
+.rs-page .action_button.edit-data,
+.dd-page .action_button.edit-data,
+.tnf-page .action_button.edit-data {
+    background-color: #fffbeb !important;
+    border-color: #fde68a !important;
+    color: #b45309 !important;
+}
+.rs-page .action_button.edit-data:hover,
+.dd-page .action_button.edit-data:hover,
+.tnf-page .action_button.edit-data:hover {
+    background-color: #d97706 !important;
+    border-color: #d97706 !important;
+    color: #ffffff !important;
+}
+
+.rs-page .action_button.hapus-data,
+.dd-page .action_button.hapus-data,
+.tnf-page .action_button.hapus-data {
+    background-color: #fef2f2 !important;
+    border-color: #fecaca !important;
+    color: #dc2626 !important;
+}
+.rs-page .action_button.hapus-data:hover,
+.dd-page .action_button.hapus-data:hover,
+.tnf-page .action_button.hapus-data:hover {
+    background-color: #dc2626 !important;
+    border-color: #dc2626 !important;
+    color: #ffffff !important;
+}
+
+/* ==========================================================================
+ * Dark Mode Support (html.gss-dark)
+ * ========================================================================== */
+html.gss-dark .dash-page .card,
+html.gss-dark .sbb-page .card,
+html.gss-dark .sbb-page .card > .card-header,
+html.gss-dark .rs-page .glossy-card,
+html.gss-dark .dd-page .glossy-card,
+html.gss-dark .tnf-page .glossy-card {
+    background-color: #111c2b !important;
+    border-color: #1f2e40 !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .dash-page .glass.flex-fill {
+    background-color: #111c2b !important;
+    border-color: #1f2e40 !important;
+    color: #e2e8f0 !important;
+}
+
+html.gss-dark .dash-page .glass.flex-fill .text-dark,
+html.gss-dark .dash-page .glass.flex-fill h3,
+html.gss-dark .dash-page .glass.flex-fill h5,
+html.gss-dark .rs-page .glossy-card h5,
+html.gss-dark .dd-page .glossy-card h5,
+html.gss-dark .tnf-page .glossy-card h5 {
+    color: #f1f5f9 !important;
+}
+
+html.gss-dark .sbb-page .card > .card-header .card {
+    background-color: rgba(239, 68, 68, 0.16) !important;
+    border-color: rgba(239, 68, 68, 0.35) !important;
+}
+
+html.gss-dark .sbb-page .card > .card-header .card strong {
+    color: #fca5a5 !important;
+}
+
+html.gss-dark .sbb-page .table thead th,
+html.gss-dark .sbb-page .table tr.tb-head th,
+html.gss-dark .rs-page .glossy-thead th,
+html.gss-dark .dd-page .glossy-thead th,
+html.gss-dark .tnf-page .glossy-thead th,
+html.gss-dark .rs-page .table thead th,
+html.gss-dark .dd-page .table thead th,
+html.gss-dark .tnf-page .table thead th {
+    background-color: #162231 !important;
+    color: #e2e8f0 !important;
+    border-color: #25364a !important;
+}
+
+html.gss-dark .sbb-page .table tbody td,
+html.gss-dark .rs-page .table tbody td,
+html.gss-dark .dd-page .table tbody td,
+html.gss-dark .tnf-page .table tbody td {
+    background-color: #0f1b29 !important;
+    color: #e2e8f0 !important;
+    border-color: #1e293b !important;
+}
+
+html.gss-dark .sbb-page .table tbody tr:hover td {
+    background-color: rgba(220, 38, 38, 0.14) !important;
+}
+
+html.gss-dark .rs-page .table tbody tr:hover td,
+html.gss-dark .dd-page .table tbody tr:hover td,
+html.gss-dark .tnf-page .table tbody tr:hover td {
+    background-color: #133128 !important;
+}
+
+html.gss-dark .sbb-page .table tbody td .badge-danger {
+    background-color: rgba(239, 68, 68, 0.2) !important;
+    border-color: rgba(239, 68, 68, 0.35) !important;
+    color: #fca5a5 !important;
+}

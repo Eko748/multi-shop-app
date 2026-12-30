@@ -104,7 +104,7 @@
 @endphp
 
 @section('content')
-    <div class="pcoded-main-container">
+    <div class="pcoded-main-container dash-page">
         <div class="pcoded-content pt-1 mt-1">
             @include('components.breadcrumbs')
             <div class="row">

@@ -1234,8 +1234,8 @@
                             }
 
                             .label img {
-                                width: 15mm;
-                                height: 15mm;
+                                width: 16mm;
+                                height: 16mm;
                                 object-fit: contain;
                                 display: block;
                             }
@@ -1269,15 +1269,15 @@
 
                             .label-date {
                                 font-family: 'Consolas', 'Courier New', monospace;
-                                font-size: 7.5px;
+                                font-size: 8.5px;
                                 line-height: 1.05;
-                                max-width: 15mm;
+                                max-width: 16mm;
                                 white-space: nowrap;
                                 overflow: hidden;
                                 text-align: center;
                                 font-weight: bold;
                                 flex-shrink: 0;
-                                margin-top: 0.5mm;
+                                margin-top: 0.4mm;
                             }
                         </style>
                     </head>

@@ -44,11 +44,13 @@ class RatingBarangController extends Controller
             $userTokoId = $request->input('toko_id');
 
             // 1. Tentukan toko yang boleh diakses
-            if ($roleId === 1) {
+            $isAllMode = ($userTokoId === null || $userTokoId === '' || strtoupper((string) $userTokoId) === 'ALL');
+
+            if ($roleId === 1 && $isAllMode) {
                 $tokoMap = Toko::pluck('singkatan', 'id')->toArray();
                 $selectedTokoIds = array_map('intval', array_keys($tokoMap));
             } else {
-                if (empty($userTokoId)) {
+                if ($isAllMode) {
                     return response()->json([
                         'error' => true,
                         'message' => 'toko_id wajib diisi untuk non-admin',

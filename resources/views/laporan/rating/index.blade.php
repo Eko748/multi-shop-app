@@ -15,6 +15,75 @@
             cursor: pointer !important;
             color: inherit !important;
         }
+
+        .rb-nama-col {
+            min-width: 180px;
+            max-width: 260px;
+            width: 260px;
+        }
+
+        .rb-nama-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .rb-nama-text {
+            flex: 1 1 auto;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            line-height: 1.35;
+        }
+
+        .rb-nama-wrap.is-expanded {
+            align-items: flex-start;
+        }
+
+        .rb-nama-wrap.is-expanded .rb-nama-text {
+            white-space: normal;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            text-overflow: clip;
+        }
+
+        .rb-nama-toggle {
+            display: none;
+            flex: 0 0 auto;
+            width: 20px;
+            height: 20px;
+            padding: 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            background: #f1f5f9;
+            color: #475569;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.62rem;
+            line-height: 1;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .rb-nama-toggle.is-visible {
+            display: inline-flex;
+        }
+
+        .rb-nama-toggle:hover {
+            background: #059669;
+            border-color: #059669;
+            color: #ffffff;
+        }
+
+        .rb-nama-wrap.is-expanded .rb-nama-toggle {
+            background: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+            margin-top: 1px;
+        }
     </style>
 @endsection
 
@@ -185,6 +254,51 @@
             placeholder: 'Pilih Jenis Barang',
         }];
 
+        function escapeHtmlRb(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function syncRbNamaOverflowButtons() {
+            document.querySelectorAll('#listData .rb-nama-wrap').forEach((wrap) => {
+                const textEl = wrap.querySelector('.rb-nama-text');
+                const btn = wrap.querySelector('.rb-nama-toggle');
+                if (!textEl || !btn) return;
+
+                if (wrap.classList.contains('is-expanded')) {
+                    btn.classList.add('is-visible');
+                    return;
+                }
+
+                btn.classList.toggle('is-visible', textEl.scrollWidth > textEl.clientWidth + 1);
+            });
+        }
+
+        $(document).off('click', '.rb-nama-toggle').on('click', '.rb-nama-toggle', function(e) {
+            e.stopPropagation();
+            const $btn = $(this);
+            const $wrap = $btn.closest('.rb-nama-wrap');
+            const expanded = $wrap.toggleClass('is-expanded').hasClass('is-expanded');
+            const $icon = $btn.find('i');
+            if (expanded) {
+                $icon.removeClass('fa-chevron-down').addClass('fa-chevron-up');
+                $btn.attr('title', 'Ringkas nama barang').attr('aria-label', 'Ringkas nama barang');
+            } else {
+                $icon.removeClass('fa-chevron-up').addClass('fa-chevron-down');
+                $btn.attr('title', 'Tampilkan nama lengkap').attr('aria-label', 'Tampilkan nama lengkap');
+            }
+        });
+
+        let rbResizeTimer = null;
+        $(window).on('resize', function() {
+            clearTimeout(rbResizeTimer);
+            rbResizeTimer = setTimeout(syncRbNamaOverflowButtons, 150);
+        });
+
         async function getListData(limit = 100, page = 1, ascending = 0, search = '', customFilter = {}) {
             $('#listData').html(loadingData());
 
@@ -199,8 +313,8 @@
                         limit: limit,
                         ascending: ascending,
                         search: search,
-                        toko_id: {{ auth()->user()->toko_id }},
-                        role_id: {{ auth()->user()->role_id }},
+                        toko_id: @json((string) session('active_toko_id', auth()->user()->toko_id ?? 'ALL')),
+                        role_id: {{ (int) (auth()->user()->role_id ?? 0) }},
                         ...filterParams
                     }
                 ).then(response => response)
@@ -260,7 +374,7 @@
 
             tableHead += `<tr class="tb-head text-dark">
         <th class="${classCol} text-center" rowspan="${isMultiToko ? 2 : 1}">NO</th>
-        <th class="${classCol}" rowspan="${isMultiToko ? 2 : 1}">NAMA BARANG</th>`;
+        <th class="${classCol} rb-nama-col" rowspan="${isMultiToko ? 2 : 1}">NAMA BARANG</th>`;
 
             if (isSingleToko) {
                 tableHead += `<th class="${classCol} text-center" rowspan="1">Jumlah Item Terjual</th>`;
@@ -291,7 +405,14 @@
 
                 let row = `<tr class="text-dark">
             <td class="${classCol} text-center">${rowIndex++}</td>
-            <td class="${classCol}">${namaBarang}</td>`;
+            <td class="${classCol} rb-nama-col">
+                <div class="rb-nama-wrap">
+                    <span class="rb-nama-text" title="${escapeHtmlRb(namaBarang)}">${escapeHtmlRb(namaBarang)}</span>
+                    <button type="button" class="rb-nama-toggle" title="Tampilkan nama lengkap" aria-label="Tampilkan nama lengkap">
+                        <i class="fa fa-chevron-down"></i>
+                    </button>
+                </div>
+            </td>`;
 
                 if (isSingleToko) {
                     const jumlahTerjual = tokoData['Jumlah Item Terjual'] ?? 0;
@@ -313,7 +434,7 @@
             <td class="${classCol} text-center">
                 <button class="btn btn-sm btn-outline-primary btn-add-plan"
                     data-barang-id="${barangId}"
-                    data-nama="${namaBarang}"
+                    data-nama="${escapeHtmlRb(namaBarang)}"
                     data-hpp="${hppJual}">
                     <i class="fa fa-plus"></i> Tambah
                 </button>
@@ -327,6 +448,8 @@
             $('#totalPage').text(pagination.total);
             $('#countPage').text(`${display_from} - ${display_to}`);
             $('[data-toggle="tooltip"]').tooltip();
+            syncRbNamaOverflowButtons();
+            requestAnimationFrame(syncRbNamaOverflowButtons);
             renderPagination();
         }
 

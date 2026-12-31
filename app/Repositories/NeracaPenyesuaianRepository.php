@@ -3,11 +3,12 @@
 namespace App\Repositories;
 
 use App\Models\NeracaPenyesuaian;
+use Carbon\Carbon;
 
 class NeracaPenyesuaianRepository
 {
     /**
-     * Dapatkan total nilai penyesuaian neraca.
+     * Dapatkan total nilai penyesuaian neraca (kumulatif s/d akhir bulan target).
      *
      * @param int|string $month
      * @param int|string $year
@@ -16,8 +17,9 @@ class NeracaPenyesuaianRepository
      */
     public function getTotalPenyesuaian($month, $year, $tokoId = null): float
     {
-        return (float) NeracaPenyesuaian::whereMonth('tanggal', $month)
-            ->whereYear('tanggal', $year)
+        $endDate = Carbon::create($year, $month, 1)->endOfMonth();
+
+        return (float) NeracaPenyesuaian::whereDate('tanggal', '<=', $endDate)
             // Filter toko_id HANYA JIKA $tokoId tidak kosong
             ->when(!empty($tokoId), function ($query) use ($tokoId) {
                 $query->where('toko_id', $tokoId);

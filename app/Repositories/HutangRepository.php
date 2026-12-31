@@ -59,10 +59,11 @@ class HutangRepository
      */
     public function getActiveHutangPengiriman($month, $year, $tokoId = null)
     {
+        $endDate = Carbon::create($year, $month, 1)->endOfMonth();
+
         $data = Hutang::query()
             ->where('status', '0')
-            ->whereYear('tanggal', $year)
-            ->whereMonth('tanggal', '<=', $month)
+            ->whereDate('tanggal', '<=', $endDate)
 
             // Filter relasi morph pengiriman barang berdasarkan toko asal HANYA JIKA $tokoId tidak kosong
             ->whereHasMorph(

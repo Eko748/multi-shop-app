@@ -17,7 +17,7 @@
             @include('components.breadcrumbs')
             <div class="row">
                 <div class="col-lg-5 mb-2">
-                    <div class="td-card h-100" id="tambahData">
+                    <div class="td-card" id="tambahData">
                         <div class="td-toolbar">
                             <div class="td-toolbar-left">
                                 <h5 class="td-title">Riwayat Top Up</h5>
@@ -40,7 +40,7 @@
                                 </button>
                             </div>
                         </div>
-                        <div class="td-list-wrap flex-grow-1" id="listData"></div>
+                        <div class="td-list-wrap" id="listData"></div>
                         <div class="td-footer" id="paginateData">
                             <div>Menampilkan <strong id="countPage">0</strong> / <strong id="totalPage">0</strong> data</div>
                             <nav><ul class="pagination pagination-sm justify-content-end m-0" id="pagination-js"></ul></nav>
@@ -81,7 +81,7 @@
                             </div>
                         </div>
                         <div class="col-md-6 mb-2 mb-md-0">
-                            <div class="td-card h-100" id="tambahData2">
+                            <div class="td-card" id="tambahData2">
                                 <div class="td-toolbar">
                                     <div class="td-toolbar-left">
                                         <h5 class="td-title">Kategori Saldo</h5>
@@ -106,7 +106,7 @@
                                     <input class="tb-search2 form-control td-search-input flex-grow-1" type="search" name="search"
                                         placeholder="Cari kategori..." aria-label="search" style="width:auto;">
                                 </div>
-                                <div class="td-list-wrap flex-grow-1" id="listData2"></div>
+                                <div class="td-list-wrap" id="listData2"></div>
                                 <div class="td-footer" id="paginateData2">
                                     <div><strong id="countPage2">0</strong> / <strong id="totalPage2">0</strong></div>
                                     <nav><ul class="pagination pagination-sm justify-content-end m-0" id="pagination-js2"></ul></nav>
@@ -114,7 +114,7 @@
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <div class="td-card h-100" id="tambahData4">
+                            <div class="td-card" id="tambahData4">
                                 <div class="td-toolbar">
                                     <div class="td-toolbar-left">
                                         <h5 class="td-title">Tipe Item</h5>
@@ -139,7 +139,7 @@
                                     <input class="tb-search4 form-control td-search-input flex-grow-1" type="search" name="search"
                                         placeholder="Cari tipe..." aria-label="search" style="width:auto;">
                                 </div>
-                                <div class="td-list-wrap flex-grow-1" id="listData4"></div>
+                                <div class="td-list-wrap" id="listData4"></div>
                                 <div class="td-footer" id="paginateData4">
                                     <div><strong id="countPage4">0</strong> / <strong id="totalPage4">0</strong></div>
                                     <nav><ul class="pagination pagination-sm justify-content-end m-0" id="pagination-js4"></ul></nav>

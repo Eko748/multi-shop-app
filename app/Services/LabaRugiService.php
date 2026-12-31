@@ -316,7 +316,8 @@ class LabaRugiService
         $pengeluaranQuery = KasTransaksi::where('tipe', 'out')
             ->where('sumber_type', Pengeluaran::class)
             ->where($filterToko)
-            ->join('pengeluaran', 'kas_transaksi.sumber_id', '=', 'pengeluaran.id');
+            ->join('pengeluaran', 'kas_transaksi.sumber_id', '=', 'pengeluaran.id')
+            ->whereNull('pengeluaran.deleted_at');
         $applyDateFilter($pengeluaranQuery, 'kas_transaksi.tanggal');
 
         $pengeluaran = $pengeluaranQuery->selectRaw('pengeluaran.pengeluaran_tipe_id, SUM(kas_transaksi.total_nominal) as total')
@@ -327,8 +328,8 @@ class LabaRugiService
         $bebanOperasional = [];
         $totalBeban = 0;
 
-        // Exclude pengeluaran_tipe_id: 11, 12, 13, 15
-        $jenisList = PengeluaranTipe::whereNotIn('id', [11, 12, 13, 15])->get();
+        // Exclude pengeluaran_tipe_id: 11 (Aset), 12 (Bagi Hasil Mitra), 13 (Bagi Hasil Pusat), 14 (Laba Dibagikan Owner), 15 (Potongan Pendapatan Umum)
+        $jenisList = PengeluaranTipe::whereNotIn('id', [11, 12, 13, 14, 15])->get();
 
         foreach ($jenisList as $index => $jenis) {
             $nilai = isset($pengeluaran[$jenis->id]) ? (int) $pengeluaran[$jenis->id]->total : 0;

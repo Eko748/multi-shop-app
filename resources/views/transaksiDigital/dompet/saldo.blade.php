@@ -1,16 +1,33 @@
 <script>
+    function renderTopupSkeleton(rows = 6) {
+        let trs = '';
+        for (let i = 0; i < rows; i++) {
+            trs += `<tr>
+                <td class="text-center"><span class="td-skel-bar" style="width:16px;"></span></td>
+                <td><span class="td-skel-bar" style="width:70px;"></span></td>
+                <td class="text-right"><span class="td-skel-bar" style="width:65px;"></span></td>
+                <td class="text-right"><span class="td-skel-bar" style="width:60px;"></span></td>
+                <td><span class="td-skel-bar" style="width:85px;"></span></td>
+                <td class="text-center"><span class="td-skel-bar" style="width:26px;"></span></td>
+            </tr>`;
+        }
+        return `<table class="table td-table m-0">
+            <thead>
+                <tr>
+                    <th class="text-center" style="width:36px;">No</th>
+                    <th>Kategori</th>
+                    <th class="text-right">Saldo</th>
+                    <th class="text-right">Harga</th>
+                    <th>Info</th>
+                    <th class="text-center" style="width:48px;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>${trs}</tbody>
+        </table>`;
+    }
+
     async function getListData(limit = 10, page = 1, ascending = 0, search = '', customFilter = {}) {
-        $('#listData').html(`
-                <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                    <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                        <div class="d-flex justify-content-center align-items-center py-5">
-                            <div class="spinner-border text-primary" role="status">
-                                <span class="sr-only">Loading...</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `);
+        $('#listData').html(renderTopupSkeleton(6));
 
         let filterParams = {
             ...customFilter
@@ -41,30 +58,14 @@
                 );
                 await setListData(handleDataArray, getDataRest.data.pagination);
             } else {
-                $('#listData').html(`
-                    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                        <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                            <div class="text-center my-3" role="alert">
-                                Data tidak tersedia untuk ditampilkan.
-                            </div>
-                        </div>
-                    </div>
-                    `);
+                $('#listData').html(`<div class="td-empty"><i class="fa fa-inbox"></i>Data top up belum tersedia.</div>`);
                 $('#countPage').text("0 - 0");
                 $('#totalPage').text("0");
             }
         } else {
             let errorMessage = getDataRest?.data?.message || 'Data gagal dimuat';
 
-            $('#listData').html(`
-                <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                    <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                        <div class="alert alert-warning text-center mt-4" role="alert">
-                            ${errorMessage}
-                        </div>
-                    </div>
-                </div>
-                `);
+            $('#listData').html(`<div class="td-empty text-warning"><i class="fa fa-triangle-exclamation"></i>${errorMessage}</div>`);
             $('#countPage').text("0 - 0");
             $('#totalPage').text("0");
         }
@@ -72,28 +73,26 @@
 
     async function handleData(data) {
         const edit_button = `
-                <button onClick="openEditModal('${encodeURIComponent(JSON.stringify(data))}')" class="btn btn-outline-warning btn-sm" title="Edit data ${data.format_saldo}" data-id="${data?.id}">
-                    <i class="fas fa-edit"></i>
-                </button>
-            `;
+            <button onClick="openEditModal('${encodeURIComponent(JSON.stringify(data))}')" class="td-act-btn td-act-edit is-icon" title="Edit data ${data.format_saldo}" data-id="${data?.id}">
+                <i class="fas fa-edit"></i>
+            </button>`;
 
         const delete_button = `
-                <button onClick="deleteData('${encodeURIComponent(JSON.stringify(data))}')" class="btn btn-outline-danger btn-sm" title="Hapus data ${data.format_saldo}" data-id="${data?.id}">
-                    <i class="fas fa-trash-alt"></i>
-                </button>
-            `;
+            <button onClick="deleteData('${encodeURIComponent(JSON.stringify(data))}')" class="td-act-btn td-act-delete is-icon" title="Hapus data ${data.format_saldo}" data-id="${data?.id}">
+                <i class="fas fa-trash-alt"></i>
+            </button>`;
 
-        let infoText = 'Dibuat oleh:';
-        let infoUser = `${data.created_by || '-'}, ${data.created_at}`;
+        let infoUser = `${data.created_by || '-'}`;
+        let infoTime = `${data.created_at || '-'}`;
         if (data.updated_by != null) {
-            infoText = 'Diperbarui oleh:';
-            infoUser = `${data.updated_by || '-'}, ${data.updated_at}`;
+            infoUser = `${data.updated_by || '-'}`;
+            infoTime = `${data.updated_at || '-'}`;
         }
 
         const info = `
             <div>
-                <small class="d-block text-muted">${infoText}</small>
-                <small class="d-block text-bold">${infoUser}</small>
+                <div style="font-weight:600;font-size:0.74rem;line-height:1.2;">${infoUser}</div>
+                <small class="text-muted" style="font-size:0.68rem;">${infoTime}</small>
             </div>`;
 
         return {
@@ -113,43 +112,38 @@
         let display_from = ((defaultLimitPage * (currentPage - 1)) + 1);
         let display_to = Math.min(display_from + dataList.length - 1, pagination.total);
 
-        let getDataCard = '';
+        let getDataTable = `
+            <table class="table td-table m-0">
+                <thead>
+                    <tr>
+                        <th class="text-center" style="width:36px;">No</th>
+                        <th>Kategori</th>
+                        <th class="text-right">Saldo</th>
+                        <th class="text-right">Harga</th>
+                        <th>Info</th>
+                        <th class="text-center" style="width:48px;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+
         dataList.forEach((element, index) => {
-            getDataCard += `
-                    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                        <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                            <div class="card-body d-flex flex-column justify-content-between">
-                                <div class="d-flex flex-column flex-md-row justify-content-md-between align-items-md-center">
-                                    <div>
-                                        <h6 class="text-uppercase text-secondary fw-semibold mb-1">
-                                            <i class="fa fa-wallet mr-1 text-primary"></i> Saldo ${element.kategori}
-                                        </h6>
-                                        <p style="color: #212529; font-weight: bold; font-size: 1.50rem;">${element.format_saldo}</p>
-                                    </div>
-                                    <div class="d-flex align-items-start mb-2 mb-md-0">
-                                        <i class="fa fa-coins text-muted mr-2" style="font-size: 1.25rem;"></i>
-                                        <div class="d-flex align-items-center mb-2 mb-md-0">
-                                            <div>
-                                                <small class="text-muted">Harga: </small><small class="text-bold">${element.format_harga_beli || '-'}</small>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="d-flex flex-column flex-md-row justify-content-md-between align-items-md-center">
-                                    <div class="d-flex align-items-center mb-2 mb-md-0">
-                                        <i class="fa fa-user text-muted mr-2" style="font-size: 1.50rem;"></i>
-                                        ${element.info}
-                                    </div>
-                                    <div class="d-flex justify-content-end" style="gap: 0.5rem;">
-                                        ${element.delete_button}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>`;
+            const number = display_from + index;
+            getDataTable += `
+                <tr>
+                    <td class="text-center text-muted">${number}</td>
+                    <td style="font-weight:600;">${element.kategori}</td>
+                    <td class="text-right td-nominal">${element.format_saldo}</td>
+                    <td class="text-right text-nowrap">${element.format_harga_beli || '-'}</td>
+                    <td>${element.info}</td>
+                    <td class="text-center"><div class="td-act-group">${element.delete_button}</div></td>
+                </tr>`;
         });
 
-        $('#listData').html(getDataCard);
+        getDataTable += `
+                </tbody>
+            </table>`;
+
+        $('#listData').html(getDataTable);
         $('#totalPage').text(pagination.total);
         $('#countPage').text(`${display_from} - ${display_to}`);
         renderPagination();

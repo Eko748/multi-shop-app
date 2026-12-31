@@ -1,16 +1,37 @@
 <script>
+    function renderTrxSkeleton(rows = 6) {
+        let trs = '';
+        for (let i = 0; i < rows; i++) {
+            trs += `<tr>
+                <td class="text-center"><span class="td-skel-bar" style="width:18px;"></span></td>
+                <td><span class="td-skel-bar" style="width:95px;"></span></td>
+                <td><span class="td-skel-bar" style="width:75px;"></span></td>
+                <td><span class="td-skel-bar" style="width:115px;"></span></td>
+                <td><span class="td-skel-bar" style="width:90px;"></span></td>
+                <td class="text-right"><span class="td-skel-bar" style="width:65px;"></span></td>
+                <td class="text-right"><span class="td-skel-bar" style="width:75px;"></span></td>
+                <td class="text-center"><span class="td-skel-bar" style="width:120px;"></span></td>
+            </tr>`;
+        }
+        return `<table class="table td-table m-0">
+            <thead>
+                <tr>
+                    <th class="text-center" style="width:42px;">No</th>
+                    <th>Tanggal</th>
+                    <th>Informasi</th>
+                    <th>Nota</th>
+                    <th>Dompet Pulsa</th>
+                    <th class="text-right">Total HPP</th>
+                    <th class="text-right">Total Jual</th>
+                    <th class="text-center">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>${trs}</tbody>
+        </table>`;
+    }
+
     async function getListData(limit = 10, page = 1, ascending = 0, search = '', customFilter = {}) {
-        $('#listData').html(`
-                <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                    <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                        <div class="d-flex justify-content-center align-items-center py-5">
-                            <div class="spinner-border text-primary" role="status">
-                                <span class="sr-only">Loading...</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `);
+        $('#listData').html(renderTrxSkeleton(6));
 
         let filterParams = {
             ...customFilter
@@ -36,36 +57,23 @@
             const dataArray = getDataRest.data.data.item || [];
             const total = getDataRest.data.data.total || null;
 
+            $('#td-hpp-val').text(total?.hpp?.format || 'Rp 0');
+            $('#td-jual-val').text(total?.harga_jual?.format || 'Rp 0');
+
             if (Array.isArray(dataArray) && dataArray.length > 0) {
                 let handleDataArray = await Promise.all(
                     dataArray.map(item => handleData(item))
                 );
                 await setListData(handleDataArray, getDataRest.data.pagination, total);
             } else {
-                $('#listData').html(`
-                    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                        <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                            <div class="text-center my-3" role="alert">
-                                Data tidak tersedia untuk ditampilkan.
-                            </div>
-                        </div>
-                    </div>
-                    `);
+                $('#listData').html(`<div class="td-empty"><i class="fa fa-inbox"></i>Data transaksi tidak tersedia.</div>`);
                 $('#countPage').text("0 - 0");
                 $('#totalPage').text("0");
             }
         } else {
             let errorMessage = getDataRest?.data?.message || 'Data gagal dimuat';
 
-            $('#listData').html(`
-                <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                    <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                        <div class="alert alert-warning text-center mt-4" role="alert">
-                            ${errorMessage}
-                        </div>
-                    </div>
-                </div>
-                `);
+            $('#listData').html(`<div class="td-empty text-warning"><i class="fa fa-triangle-exclamation"></i>${errorMessage}</div>`);
             $('#countPage').text("0 - 0");
             $('#totalPage').text("0");
         }
@@ -76,42 +84,20 @@
         let print_button = '';
         let delete_button = '';
 
-        // if (hasPermission('GET /transaksi-nonfisik/detail')) {
         detail_button = `
-                <button onClick="openDetailModal('${encodeURIComponent(JSON.stringify(data))}')" class="action_button btn btn-outline-secondary btn-md" title="Detail data ${data.nota}" data-id="${data?.id}" data-container="body" data-toggle="tooltip" data-placement="top">
-                    <span class="text-dark">Detail</span>
-                    <div class="icon text-info">
-                        <i class="mb-1 fa fa-book"></i>
-                    </div>
-                </button>
-            `;
-        // }
+            <button onClick="openDetailModal('${encodeURIComponent(JSON.stringify(data))}')" class="td-act-btn td-act-detail" title="Detail data ${data.nota}" data-id="${data?.id}" data-container="body" data-toggle="tooltip" data-placement="top">
+                <i class="fa fa-book"></i><span>Detail</span>
+            </button>`;
 
-        // if (hasPermission('GET /transaksi-nonfisik/print')) {
         print_button = `
-                <button onClick="openPrintPreview('${data.id}')"
-                    class="action_button btn btn-outline-secondary btn-md"
-                    title="Cetak Nota ${data.nota}"
-                    data-id="${data?.id}" data-container="body"
-                    data-toggle="tooltip" data-placement="top">
-                    <span class="text-dark">Cetak</span>
-                    <div class="icon text-success">
-                        <i class="mb-1 fa fa-print"></i>
-                    </div>
-                </button>
-            `;
-        // }
+            <button onClick="openPrintPreview('${data.id}')" class="td-act-btn td-act-print" title="Cetak Nota ${data.nota}" data-id="${data?.id}" data-container="body" data-toggle="tooltip" data-placement="top">
+                <i class="fa fa-print"></i><span>Cetak</span>
+            </button>`;
 
-        // if (hasPermission('DELETE /transaksi-nonfisik/delete')) {
         delete_button = `
-                <button onClick="deleteData('${encodeURIComponent(JSON.stringify(data))}')" class="action_button btn btn-outline-secondary btn-md" title="Hapus data ${data.nota}" data-id="${data?.id}" data-container="body" data-toggle="tooltip" data-placement="top">
-                    <span class="text-dark">Hapus</span>
-                    <div class="icon text-danger">
-                        <i class="mb-1 fa fa-trash-alt"></i>
-                    </div>
-                </button>
-            `;
-        // }
+            <button onClick="deleteData('${encodeURIComponent(JSON.stringify(data))}')" class="td-act-btn td-act-delete" title="Hapus data ${data.nota}" data-id="${data?.id}" data-container="body" data-toggle="tooltip" data-placement="top">
+                <i class="fa fa-trash-alt"></i><span>Hapus</span>
+            </button>`;
 
         let infoText = 'Dibuat oleh:';
         let infoUser = `${data.created_by || '-'}`;
@@ -148,71 +134,50 @@
         currentPage = pagination.current_page;
         let display_from = ((defaultLimitPage * (currentPage - 1)) + 1);
         let display_to = Math.min(display_from + dataList.length - 1, pagination.total);
-        let tdClass = 'text-wrap align-top';
+
         let getDataTable = `
-        <div class="col-12">
-            <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light">
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-hover m-0">
-                            <thead class="glossy-thead">
-                                <tr>
-                                    <th scope="col" class="${tdClass} text-center" style="width:5%">No</th>
-                                    <th scope="col" class="${tdClass}" style="width:15%">Tanggal</th>
-                                    <th scope="col" class="${tdClass}" style="width:10%">Informasi</th>
-                                    <th scope="col" class="${tdClass}" style="width:15%">Nota</th>
-                                    <th scope="col" class="${tdClass}" style="width:15%">Dompet Pulsa</th>
-                                    <th scope="col" class="${tdClass} text-right" style="width:15%">Total HPP</th>
-                                    <th scope="col" class="${tdClass} text-right" style="width:15%">Total Harga Jual</th>
-                                    <th scope="col" class="${tdClass} text-center" style="width:10%">Aksi</th>
-                                </tr>
-                            </thead>
-                            <thead>
-                                <tr>
-                                    <th colspan="6" class="${tdClass} text-right"><span class="badge badge-primary">${total.hpp.format || 0}</span></th>
-                                    <th class="${tdClass} text-right"><span class="badge badge-primary">${total.harga_jual.format || 0}</span></th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody>`;
+            <table class="table td-table m-0">
+                <thead>
+                    <tr>
+                        <th class="text-center" style="width:42px;">No</th>
+                        <th>Tanggal</th>
+                        <th>Informasi</th>
+                        <th>Nota</th>
+                        <th>Dompet Pulsa</th>
+                        <th class="text-right">Total HPP</th>
+                        <th class="text-right">Total Jual</th>
+                        <th class="text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>`;
 
         dataList.forEach((element, index) => {
             const number = display_from + index;
             const hasButtons = element.detail_button || element.print_button || element.delete_button;
             const actionHTML = `
-                <div class="d-flex justify-content-center flex-column flex-sm-row align-items-center align-items-sm-start mx-3" style="gap: 0.5rem;">
+                <div class="td-act-group">
                     ${hasButtons
-                        ? `
-                            ${element.detail_button || ''}
-                            ${element.print_button || ''}
-                            ${element.delete_button || ''}
-                        `
-                        : `<i class="text-muted">Tidak ada aksi</span>`
+                        ? `${element.print_button || ''}${element.detail_button || ''}${element.delete_button || ''}`
+                        : `<span class="text-muted">-</span>`
                     }
-                </div>
-            `;
+                </div>`;
 
             getDataTable += `
-                <tr class="glossy-tr">
-                    <td class="${tdClass} text-center">${number}</td>
-                    <td class="${tdClass}">${element.created_at}</td>
-                    <td class="${tdClass}">${element.info}</td>
-                    <td class="${tdClass}">${element.nota}</td>
-                    <td class="${tdClass}">${element.dompul}</td>
-                    <td class="${tdClass} text-right">${element.format_total_hpp}</td>
-                    <td class="${tdClass} text-right">${element.format_total_harga_jual}</td>
-                    <td class="${tdClass}">${actionHTML}</td>
-                </tr>
-            `;
+                <tr>
+                    <td class="text-center text-muted">${number}</td>
+                    <td class="text-nowrap">${element.created_at}</td>
+                    <td>${element.info}</td>
+                    <td class="td-nota">${element.nota}</td>
+                    <td>${element.dompul}</td>
+                    <td class="text-right text-nowrap">${element.format_total_hpp}</td>
+                    <td class="text-right td-nominal">${element.format_total_harga_jual}</td>
+                    <td class="text-center">${actionHTML}</td>
+                </tr>`;
         });
 
         getDataTable += `
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>`;
+                </tbody>
+            </table>`;
 
         $('#listData').html(getDataTable);
         $('#totalPage').text(pagination.total);

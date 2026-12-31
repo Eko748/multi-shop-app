@@ -40,167 +40,99 @@
             @include('components.breadcrumbs')
             <div class="row">
                 <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-3 mb-2">
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="card shadow-sm border-0 m-0 rounded glossy-card tnf-saldo-card bg-light h-100">
-                                <div class="card-body d-flex flex-column justify-content-between">
-                                    <div>
-                                        <h5 class="m-0">
-                                            <i class="fa fa-wallet mr-1"></i> Sisa Saldo Digital
-                                        </h5>
-                                        <div id="countData"></div>
-                                    </div>
-                                </div>
+                    <div class="td-hero-saldo">
+                        <div class="td-hero-label">
+                            <i class="fa fa-wallet mr-1"></i> Sisa Saldo Digital
+                        </div>
+                        <div id="countData">
+                            <span class="td-skel-bar" style="width: 140px; height: 22px; opacity: 0.35;"></span>
+                        </div>
+                    </div>
+                    <div class="td-card" id="tambahData2">
+                        <div class="td-toolbar">
+                            <div class="td-toolbar-left">
+                                <h5 class="td-title">Rincian Saldo</h5>
+                            </div>
+                            <div class="td-toolbar-right">
+                                <select name="limitPage" id="limitPage2" class="form-control td-limit-select">
+                                    <option value="10">10</option>
+                                    <option value="20">20</option>
+                                    <option value="30">30</option>
+                                </select>
+                                <input class="tb-search2 form-control td-search-input is-sm" type="search" name="search"
+                                    placeholder="Cari..." aria-label="search">
                             </div>
                         </div>
-                        <div class="col-md-12">
-                            <div class="row" id="tambahData2">
-                                <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                                    <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                                        <div
-                                            class="d-flex flex-row justify-content-between align-items-center p-3 flex-wrap">
-                                            <h5 class="m-0">Rincian Saldo</h5>
-                                        </div>
-                                        <hr class="m-0">
-                                        <div class="d-flex flex-row justify-content-between align-items-center p-3 flex-wrap"
-                                            style="gap: 0.5rem;">
-                                            <select name="limitPage" id="limitPage2" class="form-control"
-                                                style="flex: 1 1 80px; max-width: 80px;">
-                                                <option value="10">10</option>
-                                                <option value="20">20</option>
-                                                <option value="30">30</option>
-                                            </select>
-                                            <input class="tb-search2 form-control ms-auto" type="search" name="search"
-                                                placeholder="Cari Data" aria-label="search"
-                                                style="flex: 1 1 100px; max-width: 200px;">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                                    <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                                        <div class="row overflow-auto" id="listData2" style="max-height: 50vh;"></div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row" id="paginateData">
-                                <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                                    <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                                        <div
-                                            class="d-flex flex-column flex-md-row justify-content-between align-items-center p-3">
-                                            <div class="text-center text-md-start mb-2 mb-md-0">
-                                                <div class="pagination">
-                                                    <div>Menampilkan <span id="countPage2">0</span> dari <span
-                                                            id="totalPage2">0</span> data</div>
-                                                </div>
-                                            </div>
-                                            <nav class="text-center text-md-end">
-                                                <ul class="pagination justify-content-center justify-content-md-end"
-                                                    id="pagination-js2">
-                                                </ul>
-                                            </nav>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                        <div class="td-list-wrap" id="listData2"></div>
+                        <div class="td-footer" id="paginateData2">
+                            <div>Menampilkan <strong id="countPage2">0</strong> / <strong id="totalPage2">0</strong></div>
+                            <nav><ul class="pagination pagination-sm justify-content-end m-0" id="pagination-js2"></ul></nav>
                         </div>
                     </div>
                 </div>
                 <div class="col-12 col-sm-12 col-md-8 col-lg-8 col-xl-9 mb-2">
-                    <div class="row" id="tambahData">
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                            <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                                <div class="d-flex flex-row justify-content-between align-items-center p-3 flex-wrap">
-                                    <h5 class="m-0">Data Transaksi</h5>
-                                    <div class="d-flex align-items-center" style="gap: 0.5rem;">
-                                        <button
-                                            class="btn-dynamic btn btn-md btn-outline-secondary d-flex align-items-center justify-content-center"
-                                            type="button" data-toggle="collapse" data-target="#filter-collapse"
-                                            aria-expanded="false" aria-controls="filter-collapse" data-container="body"
-                                            data-toggle="tooltip" data-placement="top"
-                                            style="flex: 0 0 45px; max-width: 45px;" title="Filter Data">
-                                            <i class="fa fa-filter my-1"></i>
+                    <div class="td-card" id="tambahData">
+                        <div class="td-toolbar">
+                            <div class="td-toolbar-left">
+                                <h5 class="td-title mr-1">Data Transaksi</h5>
+                                <div class="td-stat-pill">
+                                    <span class="td-stat-label">HPP</span>
+                                    <span class="td-stat-val" id="td-hpp-val">Rp 0</span>
+                                </div>
+                                <div class="td-stat-pill is-primary">
+                                    <span class="td-stat-label">Jual</span>
+                                    <span class="td-stat-val" id="td-jual-val">Rp 0</span>
+                                </div>
+                            </div>
+                            <div class="td-toolbar-right">
+                                <select name="limitPage" id="limitPage" class="form-control td-limit-select">
+                                    <option value="10">10</option>
+                                    <option value="30" selected>30</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                    <option value="200">200</option>
+                                    <option value="300">300</option>
+                                </select>
+                                <input class="tb-search form-control td-search-input" type="search" name="search"
+                                    placeholder="Cari Nota / Dompet..." aria-label="search">
+                                <button class="td-btn-filter" type="button" data-toggle="collapse"
+                                    data-target="#filter-collapse" aria-expanded="false" aria-controls="filter-collapse"
+                                    title="Filter Data">
+                                    <i class="fa fa-filter"></i>
+                                </button>
+                                <button type="button" class="td-btn-add" id="btn-add-data" onclick="openAddModal()"
+                                    title="Tambah Data {{ $menu[0] }}">
+                                    <i class="fa fa-circle-plus"></i>
+                                    <span class="d-none d-sm-inline">Tambah</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="collapse" id="filter-collapse">
+                            <form id="custom-filter" class="td-filter-drawer">
+                                <div class="d-flex flex-column flex-md-row justify-content-md-end align-items-md-center"
+                                    style="gap: 0.45rem;">
+                                    <div class="input-group w-100 w-md-auto filter-input">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                        <input class="form-control" type="text" id="daterange" name="daterange"
+                                            placeholder="Pilih rentang tanggal">
+                                    </div>
+                                    <div class="d-flex justify-content-end" style="gap: 0.4rem;">
+                                        <button class="btn btn-sm btn-success" id="tb-filter" type="submit" style="height:36px;padding:0 0.85rem;border-radius:7px;font-weight:600;">
+                                            <i class="fa fa-magnifying-glass mr-1"></i>Cari
                                         </button>
-                                        <button type="button"
-                                            class="btn btn-md btn-outline-primary d-flex align-items-center justify-content-center"
-                                            id="btn-add-data" onclick="openAddModal()" data-container="body"
-                                            data-toggle="tooltip" data-placement="top"
-                                            style="flex: 1 1 45px; max-width: 150px;"
-                                            title="Tambah Data {{ $menu[0] }}">
-                                            <i class="fa fa-circle-plus my-1"></i>
-                                            <span class="d-none d-sm-inline ml-1">Tambah Data</span>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" id="tb-reset" style="height:36px;padding:0 0.85rem;border-radius:7px;font-weight:600;">
+                                            <i class="fa fa-rotate mr-1"></i>Reset
                                         </button>
                                     </div>
                                 </div>
-                                <hr class="m-0">
-                                <div class="collapse" id="filter-collapse">
-                                    <form id="custom-filter" class="p-3">
-                                        <div class="d-flex flex-column flex-md-row justify-content-md-end align-items-md-center"
-                                            style="gap: 0.5rem;">
-                                            <div class="input-group w-100 w-md-auto filter-input">
-                                                <div class="input-group-prepend">
-                                                    <span class="input-group-text">
-                                                        <i class="fa fa-calendar"></i>
-                                                    </span>
-                                                </div>
-                                                <input class="form-control" type="text" id="daterange"
-                                                    name="daterange" placeholder="Pilih rentang tanggal">
-                                            </div>
-                                            <div class="d-flex justify-content-end" style="gap: 0.5rem;">
-                                                <button class="btn btn-info" id="tb-filter" type="submit">
-                                                    <i class="fa fa-magnifying-glass mr-1"></i>Cari
-                                                </button>
-                                                <button type="button" class="btn btn-secondary" id="tb-reset">
-                                                    <i class="fa fa-rotate mr-1"></i>Reset
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </form>
-                                    <hr class="m-0">
-                                </div>
-
-                                <div class="d-flex flex-row justify-content-between align-items-center p-3 flex-wrap"
-                                    style="gap: 0.5rem;">
-                                    <select name="limitPage" id="limitPage" class="form-control"
-                                        style="flex: 1 1 80px; max-width: 80px;">
-                                        <option value="30">30</option>
-                                        <option value="50">50</option>
-                                        <option value="100">100</option>
-                                        <option value="200">200</option>
-                                        <option value="300">300</option>
-                                    </select>
-                                    <input class="tb-search form-control ms-auto" type="search" name="search"
-                                        placeholder="Cari Data" aria-label="search"
-                                        style="flex: 1 1 100px; max-width: 200px;">
-                                </div>
-                            </div>
+                            </form>
                         </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                            <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                                <div class="row overflow-auto" id="listData" style="max-height: 50vh;"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row" id="paginateData">
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                            <div class="card shadow-sm border-0 m-0 rounded glossy-card bg-light h-100">
-                                <div class="d-flex flex-column flex-md-row justify-content-between align-items-center p-3">
-                                    <div class="text-center text-md-start mb-2 mb-md-0">
-                                        <div class="pagination">
-                                            <div>Menampilkan <span id="countPage">0</span> dari <span
-                                                    id="totalPage">0</span> data</div>
-                                        </div>
-                                    </div>
-                                    <nav class="text-center text-md-end">
-                                        <ul class="pagination justify-content-center justify-content-md-end"
-                                            id="pagination-js">
-                                        </ul>
-                                    </nav>
-                                </div>
-                            </div>
+                        <div class="td-list-wrap" id="listData"></div>
+                        <div class="td-footer" id="paginateData">
+                            <div>Menampilkan <strong id="countPage">0</strong> dari <strong id="totalPage">0</strong> data</div>
+                            <nav><ul class="pagination pagination-sm justify-content-center justify-content-md-end m-0" id="pagination-js"></ul></nav>
                         </div>
                     </div>
                 </div>

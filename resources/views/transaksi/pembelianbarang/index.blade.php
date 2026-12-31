@@ -332,7 +332,7 @@
             border: 1px solid #cbd5e1;
             border-radius: 10px;
             overflow: hidden;
-            height: 100%;
+            flex: 1 1 auto;
             display: flex;
             flex-direction: column;
         }
@@ -382,6 +382,9 @@
             border: 1px solid #cbd5e1;
             border-radius: 10px;
             overflow: hidden;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
         }
 
         .pb-level-head {
@@ -461,10 +464,8 @@
         .pb-hs-val {
             font-weight: 700;
             color: #0f172a;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 240px;
+            white-space: normal;
+            word-break: break-word;
         }
 
         .pb-hs-val.is-nota {
@@ -760,41 +761,41 @@
                                                     <span class="pb-hs-val"><span id="tipe-transaksi">-</span> / <span id="toko-group">-</span></span>
                                                 </span>
                                             </div>
-                                            <div id="item-container" class="pb-modal-panel mt-0">
-                                                <div class="item-group">
-                                                    <div class="row">
-                                                        <div class="col-md-6">
-                                                            <div class="form-group mb-2">
-                                                                <label for="id_barang" class="form-control-label">
-                                                                    <i class="fa fa-box text-success mr-1"></i>Nama Barang<sup class="text-danger">*</sup></label>
-                                                                <select name="id_barangs[]" id="id_barang"
-                                                                    class="id-barang" data-placeholder="Pilih Barang...">
-                                                                </select>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-md-3 col-6">
-                                                            <div class="form-group mb-2">
-                                                                <label for="jml_item" class="form-control-label">
-                                                                    <i class="fa fa-cubes text-success mr-1"></i>Jumlah Item<sup class="text-danger">*</sup></label>
-                                                                <input type="number" id="jml_item" min="1"
-                                                                    name="qty[]" placeholder="Contoh: 16"
-                                                                    class="form-control jumlah-item">
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-md-3 col-6">
-                                                            <div class="form-group mb-2">
-                                                                <label for="harga_barang" class="form-control-label">
-                                                                    <i class="fa fa-tag text-success mr-1"></i>Harga Barang<sup class="text-danger">*</sup></label>
-                                                                <input type="text" id="harga_barang" min="1"
-                                                                    name="harga_barang[]" placeholder="Contoh: 16000"
-                                                                    class="form-control harga-barang rupiah">
+                                            <div class="row mb-0">
+                                                <div class="col-md-6 d-flex flex-column mb-2 mb-md-0" style="gap: 0.75rem;">
+                                                    <div id="item-container" class="pb-modal-panel m-0">
+                                                        <div class="item-group">
+                                                            <div class="row">
+                                                                <div class="col-12">
+                                                                    <div class="form-group mb-2">
+                                                                        <label for="id_barang" class="form-control-label">
+                                                                            <i class="fa fa-box text-success mr-1"></i>Nama Barang<sup class="text-danger">*</sup></label>
+                                                                        <select name="id_barangs[]" id="id_barang"
+                                                                            class="id-barang" data-placeholder="Pilih Barang...">
+                                                                        </select>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-6">
+                                                                    <div class="form-group mb-2">
+                                                                        <label for="jml_item" class="form-control-label">
+                                                                            <i class="fa fa-cubes text-success mr-1"></i>Jumlah Item<sup class="text-danger">*</sup></label>
+                                                                        <input type="number" id="jml_item" min="1"
+                                                                            name="qty[]" placeholder="Contoh: 16"
+                                                                            class="form-control jumlah-item">
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-6">
+                                                                    <div class="form-group mb-2">
+                                                                        <label for="harga_barang" class="form-control-label">
+                                                                            <i class="fa fa-tag text-success mr-1"></i>Harga Barang<sup class="text-danger">*</sup></label>
+                                                                        <input type="text" id="harga_barang" min="1"
+                                                                            name="harga_barang[]" placeholder="Contoh: 16000"
+                                                                            class="form-control harga-barang rupiah">
+                                                                    </div>
+                                                                </div>
                                                             </div>
                                                         </div>
                                                     </div>
-                                                </div>
-                                            </div>
-                                            <div class="row mb-0">
-                                                <div class="col-md-5 mb-2 mb-md-0">
                                                     <div class="pb-stok-card">
                                                         <div class="pb-stok-head">
                                                             <span><i class="fa fa-warehouse text-success mr-1"></i>Detail Stok</span>
@@ -804,7 +805,7 @@
                                                                 <i class="fa fa-rotate mr-1"></i>Reset
                                                             </button>
                                                         </div>
-                                                        <div class="pb-stok-body">
+                                                        <div class="pb-stok-body justify-content-center">
                                                             <div class="pb-stok-row">
                                                                 <span class="text-muted">Stok Saat Ini</span>
                                                                 <strong class="stock">0</strong>
@@ -820,7 +821,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="col-md-7">
+                                                <div class="col-md-6">
                                                     <div class="pb-level-card">
                                                         <div class="pb-level-head">
                                                             <span><i class="fa fa-layer-group text-success mr-1"></i>Level Harga Jual</span>

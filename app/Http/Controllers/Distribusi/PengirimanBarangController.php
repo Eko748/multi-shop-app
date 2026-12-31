@@ -862,6 +862,8 @@ class PengirimanBarangController extends Controller
                         'status' => 'hilang',
                         'qty' => $qtyProblem,
                         'toko_id' => $pb->toko_asal_id,
+                        'created_at' => $waktuVerifikasi,
+                        'updated_at' => $waktuVerifikasi,
                     ]);
 
                     if ($nilaiHilang > 0) {

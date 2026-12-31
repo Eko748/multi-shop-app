@@ -14,6 +14,7 @@ use App\Models\PembelianBarangDetailAdjustment;
 use App\Models\Pengeluaran;
 use App\Models\PengeluaranTipe;
 use App\Models\ReturMember;
+use App\Models\ReturMemberDetail;
 use App\Models\ReturSupplierDetail;
 use App\Models\StockBarangBermasalah;
 use App\Models\Toko;
@@ -209,11 +210,12 @@ class LabaRugiService
         $applyDateFilter($lainnyaQuery, 'tanggal');
         $lainnya = $lainnyaQuery->sum('total_nominal');
 
-        $nilaiReturMemberQuery = KasTransaksi::where('tipe', 'out')
-            ->where('sumber_type', ReturMember::class)
+        $nilaiReturMemberQuery = KasTransaksi::where('sumber_type', ReturMember::class)
             ->where($filterToko);
         $applyDateFilter($nilaiReturMemberQuery, 'tanggal');
-        $nilaiReturMember = $nilaiReturMemberQuery->sum('total_nominal');
+        $nilaiReturMember = $nilaiReturMemberQuery
+            ->selectRaw("SUM(CASE WHEN tipe = 'out' THEN total_nominal WHEN tipe = 'in' THEN -total_nominal ELSE 0 END) as total")
+            ->value('total') ?? 0;
 
         // 1.3 Pembatalan Transaksi Bulan Ini (Langsung memotong Pendapatan Umum)
         $pembatalanTrxQuery = KasTransaksi::where('tipe', 'out')
@@ -272,17 +274,30 @@ class LabaRugiService
 
         $hppKoreksiQuery = PembelianBarangDetailAdjustment::query();
         $applyTokoDirect($hppKoreksiQuery, 'toko_id');
-        $applyDateFilter($hppKoreksiQuery, 'created_at');
+        $periodeFilter = \Carbon\Carbon::createFromDate($year, $month, 1)->format('Y-m');
+        $hppKoreksiQuery->where(function ($q) use ($isNeraca, $periodeFilter, $startDate, $endDate) {
+            if ($isNeraca) {
+                $q->where('periode_koreksi', '<=', $periodeFilter)
+                    ->orWhere(function ($sub) use ($endDate) {
+                        $sub->whereNull('periode_koreksi')->where('created_at', '<=', $endDate);
+                    });
+            } else {
+                $q->where('periode_koreksi', $periodeFilter)
+                    ->orWhere(function ($sub) use ($startDate, $endDate) {
+                        $sub->whereNull('periode_koreksi')->whereBetween('created_at', [$startDate, $endDate]);
+                    });
+            }
+        });
         $hppKoreksi = $hppKoreksiQuery->sum('nominal_laba_rugi');
 
-        $hppreturQuery = KasTransaksi::where('kas_transaksi.tipe', 'out')
-            ->where('kas_transaksi.sumber_type', ReturMember::class)
-            ->where($filterToko)
-            ->join('retur_member', 'retur_member.id', '=', 'kas_transaksi.sumber_id')
-            ->join('retur_member_detail', 'retur_member_detail.retur_id', '=', 'retur_member.id')
-            ->where('retur_member_detail.qty_refund', '>', 0);
-        $applyDateFilter($hppreturQuery, 'kas_transaksi.tanggal');
-        $hppretur = $hppreturQuery->sum('retur_member_detail.total_hpp');
+        $returMemberIdsQuery = KasTransaksi::where('tipe', 'out')
+            ->where('sumber_type', ReturMember::class)
+            ->where($filterToko);
+        $applyDateFilter($returMemberIdsQuery, 'tanggal');
+
+        $hppretur = ReturMemberDetail::whereIn('retur_id', $returMemberIdsQuery->select('sumber_id')->distinct())
+            ->where('qty_refund', '>', 0)
+            ->sum('total_hpp');
 
         // HPP Pembatalan Transaksi Bulan Ini (Langsung memotong HPP Pendapatan Umum)
         $hppPembatalanTrxQuery = KasTransaksi::where('kategori', 'HPP Pembatalan Transaksi')

@@ -312,6 +312,8 @@ class StockBarangController extends Controller
                     'status' => 'mati',
                     'toko_id' => $validated['toko_id'],
                     'qty' => $qtyDikosongkan,
+                    'created_at' => $fTanggal,
+                    'updated_at' => $fTanggal,
                 ]);
 
                 // 🔴 INTEGRASI STOCK BULANAN SERVICE (STOK KELUAR / OUT)
@@ -537,6 +539,8 @@ class StockBarangController extends Controller
                     'status' => $reduction['status'],
                     'qty' => $qtyKurangi,
                     'toko_id' => $tokoId,
+                    'created_at' => $fTanggal,
+                    'updated_at' => $fTanggal,
                 ]);
 
                 // Ambil relasi StockBarang -> Barang untuk mendapatkan jenis_barang_id

@@ -144,22 +144,21 @@
         let display_to = Math.min(display_from + dataList.length - 1, pagination.total);
 
         let getDataTable = `
-            <div class="col-12 px-0">
-                <div class="table-responsive">
-                    <table class="table table-hover table-bordered m-0" style="font-size: 0.82rem;">
-                        <thead>
-                            <tr style="background:#f1f5f9;">
-                                <th class="text-center text-nowrap" style="width: 44px;">No</th>
-                                <th>Barang</th>
-                                <th class="text-center text-nowrap">Kompensasi</th>
-                                <th class="text-center text-nowrap">Qty Retur</th>
-                                <th class="text-right text-nowrap">Total HPP</th>
-                                <th class="text-right text-nowrap">Total Refund</th>
-                                <th class="text-right text-nowrap">Selisih</th>
-                                <th class="text-center text-nowrap">Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>`;
+            <div class="table-responsive">
+                <table class="table table-hover m-0" style="font-size: 0.82rem;">
+                    <thead>
+                        <tr class="tb-head">
+                            <th class="text-center text-nowrap" style="width: 44px;">No</th>
+                            <th>Barang</th>
+                            <th class="text-center text-nowrap">Kompensasi</th>
+                            <th class="text-center text-nowrap">Qty Retur</th>
+                            <th class="text-right text-nowrap">Total HPP</th>
+                            <th class="text-right text-nowrap">Total Refund</th>
+                            <th class="text-right text-nowrap">Selisih</th>
+                            <th class="text-center text-nowrap">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>`;
 
         dataList.forEach((element, index) => {
             const number = display_from + index;
@@ -199,9 +198,8 @@
         });
 
         getDataTable += `
-                        </tbody>
-                    </table>
-                </div>
+                    </tbody>
+                </table>
             </div>`;
 
         $('#listData2').html(getDataTable);
@@ -241,7 +239,7 @@
                     Menampilkan <strong id="countPage2">0</strong> dari <strong id="totalPage2">0</strong> data
                 </div>
                 <nav>
-                    <ul class="pagination justify-content-center justify-content-md-end m-0" id="pagination-js3"></ul>
+                    <ul class="pagination justify-content-center justify-content-md-end m-0" id="pagination-js2"></ul>
                 </nav>
             </div>`;
 

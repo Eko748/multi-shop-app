@@ -130,7 +130,7 @@ class PembelianBarangService
             'id'              => $item->id,
             'nota'            => $item->nota,
             'tipe'            => $item->tipe,
-            'jenis_barang_id' => $item->kas->jenis_barang_id,
+            'jenis_barang_id' => optional($item->kas)->jenis_barang_id,
             'tanggal'         => $item->tanggal->format('Y-m-d H:i:s'),
             'kas'             => KasJenisBarangGenerate::labelForKas($item, null, true),
             'kas_id'          => $item->kas_id,

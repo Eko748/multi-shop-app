@@ -2041,6 +2041,30 @@ html.gss-dark .pb-filter-drawer {
     border-bottom-color: #1f2e40 !important;
 }
 
+html.gss-dark .pb-header-strip,
+html.gss-dark .pb-level-tip {
+    background-color: #0f1b29 !important;
+    border-color: #1f2e40 !important;
+    color: #94a3b8 !important;
+}
+
+html.gss-dark .pb-hs-val {
+    color: #f1f5f9 !important;
+}
+
+html.gss-dark .pb-hs-val.is-nota {
+    color: #6ee7b7 !important;
+}
+
+html.gss-dark .pb-hs-item + .pb-hs-item {
+    border-left-color: #2c4158 !important;
+}
+
+html.gss-dark .pb-level-tip kbd {
+    background-color: #1e293b !important;
+    color: #e2e8f0 !important;
+}
+
 html.gss-dark .pb-table thead th,
 html.gss-dark .pbd-table thead th {
     background-color: #162231 !important;

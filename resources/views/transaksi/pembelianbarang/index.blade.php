@@ -322,14 +322,82 @@
 
         .pb-level-grid {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 0.5rem;
-            padding: 0.75rem;
+            grid-template-columns: 1fr;
+            gap: 0.42rem;
+            padding: 0.65rem 0.75rem;
         }
 
-        @media (max-width: 991.98px) {
-            .pb-level-grid {
-                grid-template-columns: 1fr;
+        .pb-level-tip {
+            padding: 0.28rem 0.75rem;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.68rem;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .pb-level-tip kbd {
+            padding: 0.05rem 0.3rem;
+            font-size: 0.64rem;
+            font-weight: 700;
+            background: #e2e8f0;
+            color: #334155;
+            border-radius: 3px;
+            box-shadow: none;
+        }
+
+        .pb-header-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.45rem 0.75rem;
+            padding: 0.5rem 0.85rem;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            font-size: 0.76rem;
+            color: #334155;
+        }
+
+        .pb-hs-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.32rem;
+            min-width: 0;
+        }
+
+        .pb-hs-item + .pb-hs-item {
+            padding-left: 0.75rem;
+            border-left: 1px solid #cbd5e1;
+        }
+
+        .pb-hs-label {
+            color: #64748b;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .pb-hs-val {
+            font-weight: 700;
+            color: #0f172a;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 240px;
+        }
+
+        .pb-hs-val.is-nota {
+            color: #047857;
+            font-family: 'Consolas', 'Courier New', monospace;
+        }
+
+        @media (max-width: 767.98px) {
+            .pb-hs-item + .pb-hs-item {
+                padding-left: 0;
+                border-left: none;
             }
         }
 
@@ -593,50 +661,28 @@
                                         </div>
                                         <div class="tab-pane fade" id="detail" role="tabpanel"
                                             aria-labelledby="detail-tab">
-                                            <div class="container-fluid px-0">
-                                                <div class="row">
-                                                    <div class="col-12 col-md-6 mb-2">
-                                                        <div
-                                                            class="list-group-item d-flex justify-content-between align-items-center border rounded p-3">
-                                                            <h5 class="mb-0"><i class="fa fa-barcode"></i> Nomor &
-                                                                Tanggal Nota
-                                                            </h5>
-                                                            <span class="badge badge-primary"><strong
-                                                                    id="no-nota"></strong> / <strong
-                                                                    id="tgl-nota"></strong></span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-12 col-md-6 mb-2">
-                                                        <div
-                                                            class="list-group-item d-flex justify-content-between align-items-center border rounded p-3">
-                                                            <h5 class="mb-0"><i class="fa fa-user-tie"></i> Nama
-                                                                Suplier</h5>
-                                                            <span id="nama-supplier" class="badge badge-secondary"></span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-12 col-md-6 mb-2">
-                                                        <div
-                                                            class="list-group-item d-flex justify-content-between align-items-center border rounded p-3">
-                                                            <h5 class="mb-0"><i class="fa fa-coins"></i> Sumber
-                                                                Dana</h5>
-                                                            <span id="sumber-dana" class="badge badge-secondary"></span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-12 col-md-6 mb-2">
-                                                        <div
-                                                            class="list-group-item d-flex justify-content-between align-items-center border rounded p-3">
-                                                            <h5 class="mb-0"><i class="fa fa-layer-group"></i> Lainnya
-                                                            </h5>
-                                                            <div class="badge badge-secondary">
-                                                                <span id="tipe-transaksi"></span>
-                                                                <span> / </span>
-                                                                <span id="toko-group"></span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
+                                            <div class="pb-header-strip">
+                                                <span class="pb-hs-item">
+                                                    <i class="fa fa-barcode text-success"></i>
+                                                    <span class="pb-hs-label">Nota:</span>
+                                                    <span class="pb-hs-val is-nota"><span id="no-nota">-</span> <span class="text-muted font-weight-normal">/</span> <span id="tgl-nota">-</span></span>
+                                                </span>
+                                                <span class="pb-hs-item">
+                                                    <i class="fa fa-user-tie text-success"></i>
+                                                    <span class="pb-hs-label">Suplier:</span>
+                                                    <span class="pb-hs-val" id="nama-supplier">-</span>
+                                                </span>
+                                                <span class="pb-hs-item">
+                                                    <i class="fa fa-wallet text-success"></i>
+                                                    <span class="pb-hs-label">Kas:</span>
+                                                    <span class="pb-hs-val" id="sumber-dana">-</span>
+                                                </span>
+                                                <span class="pb-hs-item">
+                                                    <i class="fa fa-layer-group text-success"></i>
+                                                    <span class="pb-hs-val"><span id="tipe-transaksi">-</span> / <span id="toko-group">-</span></span>
+                                                </span>
                                             </div>
-                                            <div id="item-container" class="pb-modal-panel mt-2">
+                                            <div id="item-container" class="pb-modal-panel mt-0">
                                                 <div class="item-group">
                                                     <div class="row">
                                                         <div class="col-md-6">
@@ -706,6 +752,10 @@
                                                                 <i class="fa fa-circle-plus mr-1"></i>Tambah Item
                                                             </button>
                                                         </div>
+                                                        <div class="pb-level-tip">
+                                                            <i class="fa fa-circle-info text-success"></i>
+                                                            <span>Tips: gunakan tombol <kbd>Tab</kbd> untuk berpindah antar input dengan lebih stabil.</span>
+                                                        </div>
                                                         <div class="pb-level-grid">
                                                             @foreach ($LevelHarga as $index => $level)
                                                                 <div class="input-group pb-level-group">
@@ -763,7 +813,7 @@
                                                 <button type="button" id="btn-submit"
                                                     class="btn btn-primary"
                                                     style="height: 36px; border-radius: 7px; font-weight: 700;">
-                                                    <i class="fa fa-save mr-1"></i>Simpan
+                                                    <i class="fa fa-save mr-1"></i><span class="btn-text">Simpan</span>
                                                 </button>
                                             </div>
                                         </div>
@@ -1165,6 +1215,12 @@
                 return;
             }
 
+            const $barang = $('#id_barang');
+            if ($barang.hasClass('select2-hidden-accessible')) {
+                $barang.select2('destroy');
+            }
+            $barang.empty();
+
             let data = [{
                 id: '#id_barang',
                 isFilter: {
@@ -1281,63 +1337,114 @@
             });
         }
 
+        function safeParseLevelHarga(raw) {
+            if (Array.isArray(raw)) return raw;
+            if (typeof raw === 'string' && raw.trim() !== '') {
+                try {
+                    const parsed = JSON.parse(raw);
+                    return Array.isArray(parsed) ? parsed : [];
+                } catch (e) {
+                    return [];
+                }
+            }
+            return [];
+        }
+
+        function clearHeaderPreview(placeholder = '-') {
+            $('#no-nota').text(placeholder);
+            $('#tgl-nota').text(placeholder);
+            $('#nama-supplier').text(placeholder);
+            $('#toko-group').text(placeholder);
+            $('#tipe-transaksi').text(placeholder);
+            $('#sumber-dana').text(placeholder);
+        }
+
         async function openEditModal(id) {
             PBState.mode = 'edit';
             PBState.pembelianId = id;
+            PBState.header = {};
             PBState.items = [];
             PBState.addedItems.clear();
+            PBState.hppBaru = 0;
 
             resetForm();
+            resetItemInput();
+            resetBarangDetail();
+            clearHeaderPreview('Memuat...');
             setTabMode('edit');
 
-            $('#modal-title').html('<i class="fa fa-edit"></i> Edit Pembelian Barang');
+            $('#tempData').html('<tr><td colspan="6" class="text-center text-muted py-3"><i class="fa fa-spinner fa-spin mr-1"></i>Memuat item pembelian...</td></tr>');
+            $('#modal-title').html('<i class="fa fa-edit text-warning mr-1"></i> Edit Pembelian Barang');
             $('#modal-form').modal('show');
 
             await loadEditData(id);
         }
 
         async function loadEditData(id) {
+            try {
+                const res = await renderAPI('GET', '{{ route('tb.pb.temp.get') }}', {
+                    pembelian_barang_id: id,
+                    toko_id: {{ auth()->user()->toko_id }}
+                });
 
-            const res = await renderAPI('GET', '{{ route('tb.pb.temp.get') }}', {
-                pembelian_barang_id: id
-            });
+                const data = res?.data?.data;
+                if (!data) {
+                    clearHeaderPreview('-');
+                    renderTable();
+                    return notificationAlert('warning', 'Pemberitahuan', 'Data pembelian tidak ditemukan.');
+                }
 
-            const data = res.data.data;
+                Object.assign(PBState.header, {
+                    supplier: data.suplier_id,
+                    nota: data.nota,
+                    tgl: data.tanggal,
+                    tokoGroup: data.toko_group_id,
+                    kas: data.kas_id,
+                    jenis_barang_id: data.jenis_barang_id,
+                    tipe: data.tipe
+                });
 
-            Object.assign(PBState.header, {
-                supplier: data.suplier_id,
-                nota: data.nota,
-                tgl: data.tanggal,
-                tokoGroup: data.toko_group_id,
-                kas: data.kas_id,
-                jenis_barang_id: data.jenis_barang_id,
-                tipe: data.tipe
-            });
-            PBState.items = data.detail.map(d => ({
-                id_barang: String(d.barang_id),
-                qty: d.qty,
-                harga_barang: d.harga_beli,
-                subtotal: Number(d.subtotal),
-                barang_label: d.barang_label,
-                level_harga: JSON.parse(d.level_harga),
-            }));
+                const detailList = Array.isArray(data.detail) ? data.detail : [];
+                PBState.items = detailList.map(d => {
+                    const qty = Number(d.qty || 0);
+                    const harga = Number(d.harga_beli || 0);
+                    return {
+                        id_barang: String(d.barang_id),
+                        qty,
+                        harga_barang: harga,
+                        subtotal: Number(d.subtotal ?? (qty * harga)),
+                        barang_label: d.barang_label || d.barang?.nama || '-',
+                        level_harga: safeParseLevelHarga(d.level_harga),
+                    };
+                });
 
-            PBState.items.forEach(i => PBState.addedItems.add(i.id_barang));
+                PBState.items.forEach(i => PBState.addedItems.add(i.id_barang));
 
-            // preview header
-            $('#no-nota').text(data.nota);
-            $('#tgl-nota').text(data.tanggal);
-            $('#nama-supplier').text(data.suplier);
-            $('#toko-group').text(data.toko_group);
-            $('#tipe-transaksi').text(data.tipe);
-            $('#sumber-dana').text(data.kas);
+                // preview header
+                $('#no-nota').text(data.nota || '-');
+                $('#tgl-nota').text(data.tanggal || '-');
+                $('#nama-supplier').text(data.suplier || '-');
+                $('#toko-group').text(data.toko_group || '-');
+                $('#tipe-transaksi').text(data.tipe ? String(data.tipe).toUpperCase() : '-');
+                $('#sumber-dana').text(data.kas || '-');
 
-            renderTable();
-            updateSubtotal();
-            await Promise.all([
-                selectBarang(),
-                setHpp()
-            ]);
+                renderTable();
+                updateSubtotal();
+
+                if (data.jenis_barang_id) {
+                    await Promise.all([
+                        selectBarang(),
+                        setHpp()
+                    ]);
+                } else {
+                    setHpp();
+                }
+            } catch (e) {
+                console.error('LOAD EDIT ERROR', e);
+                clearHeaderPreview('-');
+                renderTable();
+                notificationAlert('error', 'Error', e?.response?.data?.message || 'Gagal memuat data edit pembelian.');
+            }
         }
 
         async function removeItem(idBarang) {
@@ -1361,19 +1468,30 @@
             const tbody = $('#tempData');
             tbody.html('');
 
+            if (!PBState.items.length) {
+                tbody.html(`
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-3" style="font-size: 0.8rem;">
+                            <i class="fa fa-box-open mr-1"></i>Belum ada item barang ditambahkan.
+                        </td>
+                    </tr>
+                `);
+                return;
+            }
+
             PBState.items.forEach((item, i) => {
                 tbody.append(`
                     <tr>
                         <td class="text-center">
-                            <button class="btn btn-danger btn-sm" onclick="removeItem('${item.id_barang}')">
+                            <button type="button" class="pb-act-btn pb-act-delete" style="height:26px;padding:0 0.45rem;" onclick="removeItem('${item.id_barang}')" title="Hapus item">
                                 <i class="fa fa-trash-alt"></i>
                             </button>
                         </td>
-                        <td class="text-center">${i+1}</td>
-                        <td>${item.barang_label}</td>
-                        <td class="text-right">${item.qty}</td>
-                        <td class="text-right">${formatRupiah(item.harga_barang)}</td>
-                        <td class="text-right">${formatRupiah(item.subtotal)}</td>
+                        <td class="text-center text-muted">${i + 1}</td>
+                        <td style="font-weight: 500; word-break: break-word;">${item.barang_label}</td>
+                        <td class="text-right"><span class="badge badge-light border font-weight-bold">${item.qty}</span></td>
+                        <td class="text-right text-nowrap">${formatRupiah(item.harga_barang)}</td>
+                        <td class="text-right text-nowrap font-weight-bold text-success">${formatRupiah(item.subtotal)}</td>
                     </tr>
                 `);
             });
@@ -1406,15 +1524,22 @@
         }
 
         function resetForm() {
-            $('form')[0].reset();
+            const form = $('#form-tambah-pembelian')[0] || $('form')[0];
+            if (form) form.reset();
+            $('#form-tambah-pembelian :input').prop('disabled', false);
             $('#tempData').empty();
             $('#subtotal').text('Rp 0');
+            clearHeaderPreview('-');
         }
 
         $('#modal-form').on('hidden.bs.modal', function() {
             PBState.mode = 'add';
+            PBState.pembelianId = null;
+            PBState.header = {};
             PBState.items = [];
             PBState.addedItems.clear();
+            PBState.hppBaru = 0;
+            clearHeaderPreview('-');
         });
 
         $('#detail-tab').on('shown.bs.tab', function() {
@@ -1553,7 +1678,7 @@
                     kas_id: PBState.header.kas,
                     nota: PBState.header.nota,
                     tanggal: PBState.header.tgl,
-                    tipe: $('#tipe').val(),
+                    tipe: PBState.header.tipe || $('#tipe').val(),
                     created_by: {{ auth()->id() }},
                     toko_id: {{ auth()->user()->toko_id }},
                 };
@@ -1593,7 +1718,7 @@
             } finally {
                 // 🔄 BALIKIN BUTTON
                 $btn.prop('disabled', false)
-                    .html('<i class="fa fa-circle-plus mr-1"></i>Add');
+                    .html('<i class="fa fa-circle-plus mr-1"></i>Tambah Item');
             }
         }
 
@@ -1710,7 +1835,7 @@
                 toko_id: "{{ auth()->user()->toko_id }}",
                 created_by: "{{ auth()->id() }}",
                 nota: PBState.header.nota,
-                tipe: $('#tipe').val(),
+                tipe: PBState.header.tipe || $('#tipe').val(),
                 supplier_id: PBState.header.supplier,
                 tanggal: PBState.header.tgl,
                 items

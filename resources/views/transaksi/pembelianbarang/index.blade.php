@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="{{ asset('css/sweetalert2.css') }}">
     @include('transaksi.pembelianbarang.css')
     <style>
-        .pb-page > .pcoded-content {
+        .pb-page>.pcoded-content {
             padding-top: 10px !important;
         }
 
@@ -152,19 +152,58 @@
             transition: all 0.15s ease;
         }
 
-        .pb-act-btn i { font-size: 0.75rem; line-height: 1; }
+        .pb-act-btn i {
+            font-size: 0.75rem;
+            line-height: 1;
+        }
 
-        .pb-act-detail { background: #f0f9ff; border-color: #bae6fd; color: #0369a1 !important; }
-        .pb-act-detail:hover { background: #0284c7; border-color: #0284c7; color: #ffffff !important; }
+        .pb-act-detail {
+            background: #f0f9ff;
+            border-color: #bae6fd;
+            color: #0369a1 !important;
+        }
 
-        .pb-act-pay { background: #ecfdf5; border-color: #a7f3d0; color: #047857 !important; }
-        .pb-act-pay:hover { background: #059669; border-color: #059669; color: #ffffff !important; }
+        .pb-act-detail:hover {
+            background: #0284c7;
+            border-color: #0284c7;
+            color: #ffffff !important;
+        }
 
-        .pb-act-edit { background: #fffbeb; border-color: #fde68a; color: #b45309 !important; }
-        .pb-act-edit:hover { background: #d97706; border-color: #d97706; color: #ffffff !important; }
+        .pb-act-pay {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            color: #047857 !important;
+        }
 
-        .pb-act-delete { background: #fef2f2; border-color: #fecaca; color: #b91c1c !important; }
-        .pb-act-delete:hover { background: #dc2626; border-color: #dc2626; color: #ffffff !important; }
+        .pb-act-pay:hover {
+            background: #059669;
+            border-color: #059669;
+            color: #ffffff !important;
+        }
+
+        .pb-act-edit {
+            background: #fffbeb;
+            border-color: #fde68a;
+            color: #b45309 !important;
+        }
+
+        .pb-act-edit:hover {
+            background: #d97706;
+            border-color: #d97706;
+            color: #ffffff !important;
+        }
+
+        .pb-act-delete {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #b91c1c !important;
+        }
+
+        .pb-act-delete:hover {
+            background: #dc2626;
+            border-color: #dc2626;
+            color: #ffffff !important;
+        }
 
         /* Shimmer Skeleton */
         .pb-skel {
@@ -177,24 +216,35 @@
             vertical-align: middle;
         }
 
-        .pb-skel-btn { height: 26px; width: 60px; border-radius: 6px; }
+        .pb-skel-btn {
+            height: 26px;
+            width: 60px;
+            border-radius: 6px;
+        }
 
         @keyframes pb-shimmer {
-            0% { background-position: 200% 0; }
-            100% { background-position: -200% 0; }
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
         }
 
         /* Modal Tambah Polish */
         #modal-form .modal-content {
             border: 1px solid #cbd5e1;
             border-radius: 12px;
-            overflow: hidden;
+            overflow: visible;
         }
 
         #modal-form .modal-header {
             background: #f8fafc;
             border-bottom: 1px solid #e2e8f0;
             padding: 0.85rem 1.2rem;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
         }
 
         #modal-form .nav-tabs {
@@ -450,7 +500,7 @@
             min-width: 0;
         }
 
-        .pb-hs-item + .pb-hs-item {
+        .pb-hs-item+.pb-hs-item {
             padding-left: 0.75rem;
             border-left: 1px solid #cbd5e1;
         }
@@ -474,7 +524,7 @@
         }
 
         @media (max-width: 767.98px) {
-            .pb-hs-item + .pb-hs-item {
+            .pb-hs-item+.pb-hs-item {
                 padding-left: 0;
                 border-left: none;
             }
@@ -563,17 +613,15 @@
                         <div class="pb-toolbar">
                             <div class="pb-toolbar-left">
                                 @if (hasAnyPermission(['PUT /transaksi-barang/pembelian/put']))
-                                    <button onclick="openAddModal()"
-                                        class="btn btn-primary text-white add-data"
+                                    <button onclick="openAddModal()" class="btn btn-primary text-white add-data"
                                         data-container="body" data-toggle="tooltip" data-placement="top"
                                         title="Tambah Data Pembelian Barang">
                                         <i class="fa fa-plus-circle"></i> Tambah
                                     </button>
                                 @endif
-                                <button class="btn-dynamic btn btn-outline-secondary" type="button"
-                                    data-toggle="collapse" data-target="#filter-collapse" aria-expanded="false"
-                                    aria-controls="filter-collapse" data-container="body"
-                                    data-placement="top" title="Filter Pembelian Barang">
+                                <button class="btn-dynamic btn btn-outline-secondary" type="button" data-toggle="collapse"
+                                    data-target="#filter-collapse" aria-expanded="false" aria-controls="filter-collapse"
+                                    data-container="body" data-placement="top" title="Filter Pembelian Barang">
                                     <i class="fa fa-filter"></i> Filter
                                 </button>
                             </div>
@@ -594,7 +642,8 @@
                         <div class="content">
                             <div class="collapse" id="filter-collapse">
                                 <div class="pb-filter-drawer">
-                                    <form id="custom-filter" class="d-flex flex-wrap align-items-center" style="gap: 0.5rem;">
+                                    <form id="custom-filter" class="d-flex flex-wrap align-items-center"
+                                        style="gap: 0.5rem;">
                                         <div class="input-group" style="width: 260px;">
                                             <div class="input-group-prepend">
                                                 <span class="input-group-text"><i class="fa fa-calendar"></i></span>
@@ -602,10 +651,12 @@
                                             <input class="form-control" type="text" id="daterange" name="daterange"
                                                 placeholder="Pilih rentang tanggal">
                                         </div>
-                                        <button class="btn btn-info px-3 font-weight-bold" id="tb-filter" type="submit" style="height: 38px;">
+                                        <button class="btn btn-info px-3 font-weight-bold" id="tb-filter" type="submit"
+                                            style="height: 38px;">
                                             <i class="fa fa-magnifying-glass mr-1"></i>Cari
                                         </button>
-                                        <button type="button" class="btn btn-secondary px-3 font-weight-bold" id="tb-reset" style="height: 38px;">
+                                        <button type="button" class="btn btn-secondary px-3 font-weight-bold"
+                                            id="tb-reset" style="height: 38px;">
                                             <i class="fa fa-rotate mr-1"></i>Reset
                                         </button>
                                     </form>
@@ -633,7 +684,8 @@
                                         <tfoot></tfoot>
                                     </table>
                                 </div>
-                                <div class="pb-footer d-flex flex-column flex-md-row justify-content-between align-items-center">
+                                <div
+                                    class="pb-footer d-flex flex-column flex-md-row justify-content-between align-items-center">
                                     <div class="text-center text-md-start mb-2 mb-md-0">
                                         Menampilkan <strong class="text-dark" id="countPage">0</strong> dari <strong
                                             class="text-dark" id="totalPage">0</strong> data
@@ -744,7 +796,9 @@
                                                 <span class="pb-hs-item">
                                                     <i class="fa fa-barcode text-success"></i>
                                                     <span class="pb-hs-label">Nota:</span>
-                                                    <span class="pb-hs-val is-nota"><span id="no-nota">-</span> <span class="text-muted font-weight-normal">/</span> <span id="tgl-nota">-</span></span>
+                                                    <span class="pb-hs-val is-nota"><span id="no-nota">-</span> <span
+                                                            class="text-muted font-weight-normal">/</span> <span
+                                                            id="tgl-nota">-</span></span>
                                                 </span>
                                                 <span class="pb-hs-item">
                                                     <i class="fa fa-user-tie text-success"></i>
@@ -758,38 +812,49 @@
                                                 </span>
                                                 <span class="pb-hs-item">
                                                     <i class="fa fa-layer-group text-success"></i>
-                                                    <span class="pb-hs-val"><span id="tipe-transaksi">-</span> / <span id="toko-group">-</span></span>
+                                                    <span class="pb-hs-val"><span id="tipe-transaksi">-</span> / <span
+                                                            id="toko-group">-</span></span>
                                                 </span>
                                             </div>
                                             <div class="row mb-0">
-                                                <div class="col-md-6 d-flex flex-column mb-2 mb-md-0" style="gap: 0.75rem;">
+                                                <div class="col-md-6 d-flex flex-column mb-2 mb-md-0"
+                                                    style="gap: 0.75rem;">
                                                     <div id="item-container" class="pb-modal-panel m-0">
                                                         <div class="item-group">
                                                             <div class="row">
                                                                 <div class="col-12">
                                                                     <div class="form-group mb-2">
                                                                         <label for="id_barang" class="form-control-label">
-                                                                            <i class="fa fa-box text-success mr-1"></i>Nama Barang<sup class="text-danger">*</sup></label>
+                                                                            <i class="fa fa-box text-success mr-1"></i>Nama
+                                                                            Barang<sup class="text-danger">*</sup></label>
                                                                         <select name="id_barangs[]" id="id_barang"
-                                                                            class="id-barang" data-placeholder="Pilih Barang...">
+                                                                            class="id-barang"
+                                                                            data-placeholder="Pilih Barang...">
                                                                         </select>
                                                                     </div>
                                                                 </div>
                                                                 <div class="col-6">
                                                                     <div class="form-group mb-2">
                                                                         <label for="jml_item" class="form-control-label">
-                                                                            <i class="fa fa-cubes text-success mr-1"></i>Jumlah Item<sup class="text-danger">*</sup></label>
-                                                                        <input type="number" id="jml_item" min="1"
-                                                                            name="qty[]" placeholder="Contoh: 16"
+                                                                            <i
+                                                                                class="fa fa-cubes text-success mr-1"></i>Jumlah
+                                                                            Item<sup class="text-danger">*</sup></label>
+                                                                        <input type="number" id="jml_item"
+                                                                            min="1" name="qty[]"
+                                                                            placeholder="Contoh: 16"
                                                                             class="form-control jumlah-item">
                                                                     </div>
                                                                 </div>
                                                                 <div class="col-6">
                                                                     <div class="form-group mb-2">
-                                                                        <label for="harga_barang" class="form-control-label">
-                                                                            <i class="fa fa-tag text-success mr-1"></i>Harga Barang<sup class="text-danger">*</sup></label>
-                                                                        <input type="text" id="harga_barang" min="1"
-                                                                            name="harga_barang[]" placeholder="Contoh: 16000"
+                                                                        <label for="harga_barang"
+                                                                            class="form-control-label">
+                                                                            <i
+                                                                                class="fa fa-tag text-success mr-1"></i>Harga
+                                                                            Barang<sup class="text-danger">*</sup></label>
+                                                                        <input type="text" id="harga_barang"
+                                                                            min="1" name="harga_barang[]"
+                                                                            placeholder="Contoh: 16000"
                                                                             class="form-control harga-barang rupiah">
                                                                     </div>
                                                                 </div>
@@ -798,7 +863,8 @@
                                                     </div>
                                                     <div class="pb-stok-card">
                                                         <div class="pb-stok-head">
-                                                            <span><i class="fa fa-warehouse text-success mr-1"></i>Detail Stok</span>
+                                                            <span><i class="fa fa-warehouse text-success mr-1"></i>Detail
+                                                                Stok</span>
                                                             <button type="button" id="reset"
                                                                 class="btn btn-sm btn-outline-secondary"
                                                                 style="height: 26px; padding: 0 0.6rem; font-size: 0.72rem; border-radius: 6px; font-weight: 600;">
@@ -824,7 +890,8 @@
                                                 <div class="col-md-6">
                                                     <div class="pb-level-card">
                                                         <div class="pb-level-head">
-                                                            <span><i class="fa fa-layer-group text-success mr-1"></i>Level Harga Jual</span>
+                                                            <span><i class="fa fa-layer-group text-success mr-1"></i>Level
+                                                                Harga Jual</span>
                                                             <button type="button" id="add-item-detail"
                                                                 class="btn btn-sm btn-success"
                                                                 style="height: 26px; padding: 0 0.75rem; font-size: 0.74rem; border-radius: 6px; font-weight: 700;">
@@ -833,13 +900,15 @@
                                                         </div>
                                                         <div class="pb-level-tip">
                                                             <i class="fa fa-circle-info text-success"></i>
-                                                            <span>Tips: gunakan tombol <kbd>Tab</kbd> untuk berpindah antar input dengan lebih stabil.</span>
+                                                            <span>Tips: gunakan tombol <kbd>Tab</kbd> untuk berpindah antar
+                                                                input dengan lebih stabil.</span>
                                                         </div>
                                                         <div class="pb-level-grid">
                                                             @foreach ($LevelHarga as $index => $level)
                                                                 <div class="input-group pb-level-group">
                                                                     <div class="input-group-prepend">
-                                                                        <span class="input-group-text pb-level-name">{{ $level->nama_level_harga }}</span>
+                                                                        <span
+                                                                            class="input-group-text pb-level-name">{{ $level->nama_level_harga }}</span>
                                                                     </div>
                                                                     <input type="hidden" name="level_nama[]"
                                                                         value="{{ $level->nama_level_harga }}">
@@ -847,7 +916,8 @@
                                                                         class="form-control level-harga rupiah"
                                                                         name="level_harga[]" placeholder="0"
                                                                         id="level_harga_{{ $index }}"
-                                                                        data-index="{{ $index }}" data-hpp-baru="0">
+                                                                        data-index="{{ $index }}"
+                                                                        data-hpp-baru="0">
                                                                     <div class="input-group-append">
                                                                         <span class="input-group-text pb-level-pct"
                                                                             id="persen_{{ $index }}">0%</span>
@@ -864,37 +934,43 @@
                                                         <thead>
                                                             <tr>
                                                                 <th class="text-center" style="width: 70px;">Action</th>
-                                                                <th class="text-center" style="width: 50px;" scope="col">No</th>
+                                                                <th class="text-center" style="width: 50px;"
+                                                                    scope="col">No</th>
                                                                 <th scope="col">Nama Barang</th>
-                                                                <th class="text-right" style="width: 80px;" scope="col">Qty</th>
-                                                                <th class="text-right" style="width: 130px;" scope="col">Harga</th>
-                                                                <th class="text-right" style="width: 140px;" scope="col">Total Harga</th>
+                                                                <th class="text-right" style="width: 80px;"
+                                                                    scope="col">Qty</th>
+                                                                <th class="text-right" style="width: 130px;"
+                                                                    scope="col">Harga</th>
+                                                                <th class="text-right" style="width: 140px;"
+                                                                    scope="col">Total Harga</th>
                                                             </tr>
                                                         </thead>
                                                         <tbody id="tempData">
                                                             <tr>
-                                                                <td colspan="6" class="text-center text-muted py-3" style="font-size: 0.8rem;">
-                                                                    <i class="fa fa-box-open mr-1"></i>Belum ada item barang ditambahkan.
+                                                                <td colspan="6" class="text-center text-muted py-3"
+                                                                    style="font-size: 0.8rem;">
+                                                                    <i class="fa fa-box-open mr-1"></i>Belum ada item
+                                                                    barang ditambahkan.
                                                                 </td>
                                                             </tr>
                                                         </tbody>
                                                         <tfoot>
                                                             <tr>
-                                                                <th scope="col" colspan="5" class="text-right">SubTotal</th>
-                                                                <th class="text-right" scope="col" id="subtotal">Rp 0</th>
+                                                                <th scope="col" colspan="5" class="text-right">
+                                                                    SubTotal</th>
+                                                                <th class="text-right" scope="col" id="subtotal">Rp 0
+                                                                </th>
                                                             </tr>
                                                         </tfoot>
                                                     </table>
                                                 </div>
                                             </div>
                                             <div class="pb-modal-actions">
-                                                <button type="button" id="cancel-button"
-                                                    class="pb-btn-cancel"
+                                                <button type="button" id="cancel-button" class="pb-btn-cancel"
                                                     data-bs-dismiss="modal" aria-label="Close">
                                                     <i class="fa fa-times"></i><span>Cancel</span>
                                                 </button>
-                                                <button type="button" id="btn-submit"
-                                                    class="pb-btn-save">
+                                                <button type="button" id="btn-submit" class="pb-btn-save">
                                                     <i class="fa fa-save"></i><span class="btn-text">Simpan</span>
                                                 </button>
                                             </div>
@@ -1453,7 +1529,9 @@
             clearHeaderPreview('Memuat...');
             setTabMode('edit');
 
-            $('#tempData').html('<tr><td colspan="6" class="text-center text-muted py-3"><i class="fa fa-spinner fa-spin mr-1"></i>Memuat item pembelian...</td></tr>');
+            $('#tempData').html(
+                '<tr><td colspan="6" class="text-center text-muted py-3"><i class="fa fa-spinner fa-spin mr-1"></i>Memuat item pembelian...</td></tr>'
+                );
             $('#modal-title').html('<i class="fa fa-edit text-warning mr-1"></i> Edit Pembelian Barang');
             $('#modal-form').modal('show');
 

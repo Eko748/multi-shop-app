@@ -198,22 +198,100 @@
         }
 
         #modal-form .nav-tabs {
-            border-bottom: 1px solid #cbd5e1;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            padding: 4px;
+            border-bottom: 1px solid #e2e8f0;
         }
 
         #modal-form .nav-tabs .nav-link {
             font-weight: 600;
-            font-size: 0.84rem;
+            font-size: 0.82rem;
             color: #64748b;
             border: none;
-            border-bottom: 2px solid transparent;
-            padding: 0.55rem 1rem;
+            border-radius: 6px;
+            padding: 0.42rem 0.95rem;
+            line-height: 1.25;
+            transition: all 0.15s ease;
+        }
+
+        #modal-form .nav-tabs .nav-link:hover:not(.active):not(.disabled) {
+            color: #334155;
+            background: rgba(255, 255, 255, 0.55);
         }
 
         #modal-form .nav-tabs .nav-link.active {
-            color: #059669;
-            background: transparent;
-            border-bottom-color: #059669;
+            color: #047857;
+            background: #ffffff;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.04);
+        }
+
+        #modal-form .nav-tabs .nav-link.disabled {
+            color: #94a3b8;
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .pb-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 0.55rem;
+            margin-top: 1rem;
+            padding-top: 0.85rem;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .pb-btn-cancel,
+        .pb-btn-save {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            height: 38px;
+            padding: 0 1.05rem;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            line-height: 1;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .pb-btn-cancel {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        .pb-btn-cancel:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+            color: #1e293b;
+        }
+
+        .pb-btn-save {
+            background: #059669;
+            border: 1px solid #059669;
+            color: #ffffff;
+            font-weight: 700;
+            box-shadow: 0 1px 2px rgba(5, 150, 105, 0.25);
+        }
+
+        .pb-btn-save:hover {
+            background: #047857;
+            border-color: #047857;
+            color: #ffffff;
+        }
+
+        .pb-btn-save:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
         }
 
         #modal-form .tab-content {
@@ -793,6 +871,11 @@
                                                             </tr>
                                                         </thead>
                                                         <tbody id="tempData">
+                                                            <tr>
+                                                                <td colspan="6" class="text-center text-muted py-3" style="font-size: 0.8rem;">
+                                                                    <i class="fa fa-box-open mr-1"></i>Belum ada item barang ditambahkan.
+                                                                </td>
+                                                            </tr>
                                                         </tbody>
                                                         <tfoot>
                                                             <tr>
@@ -803,24 +886,20 @@
                                                     </table>
                                                 </div>
                                             </div>
-                                            <div class="d-flex justify-content-end mt-3" style="gap: 0.5rem;">
+                                            <div class="pb-modal-actions">
                                                 <button type="button" id="cancel-button"
-                                                    class="btn btn-secondary btn-close"
-                                                    data-bs-dismiss="modal" aria-label="Close"
-                                                    style="height: 36px; border-radius: 7px; font-weight: 600;">
-                                                    <i class="fa fa-times mr-1"></i>Cancel
+                                                    class="pb-btn-cancel"
+                                                    data-bs-dismiss="modal" aria-label="Close">
+                                                    <i class="fa fa-times"></i><span>Cancel</span>
                                                 </button>
                                                 <button type="button" id="btn-submit"
-                                                    class="btn btn-primary"
-                                                    style="height: 36px; border-radius: 7px; font-weight: 700;">
-                                                    <i class="fa fa-save mr-1"></i><span class="btn-text">Simpan</span>
+                                                    class="pb-btn-save">
+                                                    <i class="fa fa-save"></i><span class="btn-text">Simpan</span>
                                                 </button>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="modal-footer">
                             </div>
                         </div>
                     </div>
@@ -1527,7 +1606,7 @@
             const form = $('#form-tambah-pembelian')[0] || $('form')[0];
             if (form) form.reset();
             $('#form-tambah-pembelian :input').prop('disabled', false);
-            $('#tempData').empty();
+            renderTable();
             $('#subtotal').text('Rp 0');
             clearHeaderPreview('-');
         }

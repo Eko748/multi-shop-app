@@ -2065,6 +2065,57 @@ html.gss-dark .pb-level-tip kbd {
     color: #e2e8f0 !important;
 }
 
+html.gss-dark #modal-form .nav-tabs {
+    background-color: #0e1824 !important;
+    border-color: #1f2e40 !important;
+}
+
+html.gss-dark #modal-form .nav-tabs .nav-link {
+    color: #94a3b8 !important;
+}
+
+html.gss-dark #modal-form .nav-tabs .nav-link:hover:not(.active):not(.disabled) {
+    color: #e2e8f0 !important;
+    background-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+html.gss-dark #modal-form .nav-tabs .nav-link.active {
+    background-color: #172738 !important;
+    color: #6ee7b7 !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 1px #2c4158 !important;
+}
+
+html.gss-dark #modal-form .nav-tabs .nav-link.disabled {
+    color: #475569 !important;
+}
+
+html.gss-dark .pb-modal-actions {
+    border-top-color: #1f2e40 !important;
+}
+
+html.gss-dark .pb-btn-cancel {
+    background-color: #162231 !important;
+    border-color: #2c4158 !important;
+    color: #cbd5e1 !important;
+}
+
+html.gss-dark .pb-btn-cancel:hover {
+    background-color: #1e2f42 !important;
+    border-color: #3d5673 !important;
+    color: #f1f5f9 !important;
+}
+
+html.gss-dark .pb-btn-save {
+    background-color: #059669 !important;
+    border-color: #059669 !important;
+    color: #ffffff !important;
+}
+
+html.gss-dark .pb-btn-save:hover {
+    background-color: #047857 !important;
+    border-color: #047857 !important;
+}
+
 html.gss-dark .pb-table thead th,
 html.gss-dark .pbd-table thead th {
     background-color: #162231 !important;

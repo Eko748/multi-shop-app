@@ -345,6 +345,7 @@ class LabaRugiService
 
         // Exclude pengeluaran_tipe_id: 11 (Aset), 12 (Bagi Hasil Mitra), 13 (Bagi Hasil Pusat), 14 (Laba Dibagikan Owner), 15 (Potongan Pendapatan Umum)
         $jenisList = PengeluaranTipe::whereNotIn('id', [11, 12, 13, 14, 15])->get();
+        $handledTipeIds = array_merge($jenisList->pluck('id')->all(), [11, 12, 13, 14, 15]);
 
         foreach ($jenisList as $index => $jenis) {
             $nilai = isset($pengeluaran[$jenis->id]) ? (int) $pengeluaran[$jenis->id]->total : 0;
@@ -353,6 +354,14 @@ class LabaRugiService
                 'value' => $nilai,
             ];
             $totalBeban += $nilai;
+        }
+
+        // Tangkap pengeluaran dengan pengeluaran_tipe_id NULL atau tidak terdaftar (selain 11-15)
+        $pengeluaranLainnyaTakTerkategori = 0;
+        foreach ($pengeluaran as $tipeId => $row) {
+            if ($tipeId === '' || $tipeId === null || ! in_array((int) $tipeId, $handledTipeIds, true)) {
+                $pengeluaranLainnyaTakTerkategori += (int) $row->total;
+            }
         }
 
         $stockHilangQuery = StockBarangBermasalah::query()
@@ -399,6 +408,15 @@ class LabaRugiService
             $totalBeban += $stockMati;
         }
 
+        if ($pengeluaranLainnyaTakTerkategori > 0) {
+            $nextNumber++;
+            $bebanOperasional[] = [
+                'label' => '3.'.$nextNumber.' Pengeluaran Lainnya',
+                'value' => (int) $pengeluaranLainnyaTakTerkategori,
+            ];
+            $totalBeban += $pengeluaranLainnyaTakTerkategori;
+        }
+
         $bebanOperasional[] = [
             'label' => 'Total Beban Operasional',
             'value' => (int) $totalBeban,
@@ -416,11 +434,11 @@ class LabaRugiService
         $labaOperasional = $totalPendapatan - $total_hpp - $totalBeban;
 
         if ($isMitra) {
-            $total_labarugi = $labaOperasional - $totalDividenBagiHasil;
+            $total_labarugi = $labaOperasional - $totalDividenBagiHasil - $labaDibagikanOwner;
         } elseif ($isChild) {
-            $total_labarugi = $labaOperasional - $labaDibagikanOwner;
+            $total_labarugi = $labaOperasional - $labaDibagikanOwner - $totalDividenBagiHasil;
         } else {
-            $total_labarugi = $labaOperasional;
+            $total_labarugi = $labaOperasional - $labaDibagikanOwner - $totalDividenBagiHasil;
         }
 
         if ($isNeraca) {
@@ -504,13 +522,20 @@ class LabaRugiService
                 $labelMitra .= " {$singkatanToko}";
             }
 
+            $rowsDividen = [
+                ['4.1 Bagi Hasil Pusat', RupiahGenerate::build($bagiHasilTokoUtama)],
+                [$labelMitra, RupiahGenerate::build($bagiHasilOwner)],
+            ];
+
+            if ($labaDibagikanOwner > 0) {
+                $rowsDividen[] = ['4.3 Laba Dibagikan Owner', RupiahGenerate::build($labaDibagikanOwner)];
+            }
+
+            $rowsDividen[] = ['Total Bagi Hasil/Dividen', RupiahGenerate::build($totalDividenBagiHasil + $labaDibagikanOwner)];
+
             $laporan[] = [
                 'IV. Bagi Hasil/Dividen',
-                [
-                    ['4.1 Bagi Hasil Pusat', RupiahGenerate::build($bagiHasilTokoUtama)],
-                    [$labelMitra, RupiahGenerate::build($bagiHasilOwner)],
-                    ['Total Bagi Hasil/Dividen', RupiahGenerate::build($totalDividenBagiHasil)],
-                ],
+                $rowsDividen,
             ];
 
             $laporan[] = [

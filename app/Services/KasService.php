@@ -137,6 +137,10 @@ class KasService
         $tahunNow = $fTanggal->year;
         $bulanNow = $fTanggal->month;
 
+        $labaTanggal = $tanggal ? Carbon::parse($tanggal) : $fTanggal;
+        $tahunLaba = $labaTanggal->year;
+        $bulanLaba = $labaTanggal->month;
+
         /*------------------------------------------
         | 1. CEK BULAN TERAKHIR UNTUK CLOSING
         -------------------------------------------*/
@@ -192,8 +196,8 @@ class KasService
             $labaRugi = LabaRugi::firstOrCreate(
                 [
                     'toko_id' => $tokoId,
-                    'tahun' => $tahunNow,
-                    'bulan' => $bulanNow,
+                    'tahun' => $tahunLaba,
+                    'bulan' => $bulanLaba,
                 ],
                 [
                     'pendapatan' => 0,
@@ -219,7 +223,7 @@ class KasService
             $labaRugiTahunan = LabaRugiTahunan::firstOrCreate(
                 [
                     'toko_id' => $tokoId,
-                    'tahun' => $tahunNow,
+                    'tahun' => $tahunLaba,
                 ],
                 [
                     'pendapatan' => 0,
@@ -392,6 +396,10 @@ class KasService
         $tahunNow = $fTanggal->year;
         $bulanNow = $fTanggal->month;
 
+        $labaTanggal = $tanggal ? Carbon::parse($tanggal) : $fTanggal;
+        $tahunLaba = $labaTanggal->year;
+        $bulanLaba = $labaTanggal->month;
+
         // 1️⃣ tutup bulan terakhir jika perlu
         $lastHistory = KasSaldoHistory::where('kas_id', $kas->id)
             ->orderBy('tahun', 'desc')
@@ -440,12 +448,12 @@ class KasService
 
         if ($selisih != 0) {
             $labaRugi = LabaRugi::firstOrCreate(
-                ['toko_id' => $kas->toko_id, 'tahun' => $tahunNow, 'bulan' => $bulanNow],
+                ['toko_id' => $kas->toko_id, 'tahun' => $tahunLaba, 'bulan' => $bulanLaba],
                 ['pendapatan' => 0, 'beban' => 0, 'laba_bersih' => 0]
             );
 
             $labaRugiTahunan = LabaRugiTahunan::firstOrCreate(
-                ['toko_id' => $kas->toko_id, 'tahun' => $tahunNow],
+                ['toko_id' => $kas->toko_id, 'tahun' => $tahunLaba],
                 ['pendapatan' => 0, 'beban' => 0, 'laba_bersih' => 0]
             );
 
